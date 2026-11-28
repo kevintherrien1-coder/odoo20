@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="partner_image_editor.ImageEditorDialog">
+        <Dialog size="'lg'" title="this.title">
+            <div class="o_partner_image_editor_stage">
+                <img t-ref="this.imageRef" class="o_partner_image_editor_image" alt="Photo to edit"/>
+            </div>
+            <div class="o_partner_image_editor_toolbar d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <div class="btn-group" role="group" aria-label="Aspect ratio">
+                    <t t-foreach="this.ratios" t-as="ratio" t-key="ratio.id">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: this.state.ratio === ratio.id }"
+                            t-att-disabled="!this.state.isReady"
+                            t-on-click="() => this.setRatio(ratio)">
+                            <t t-out="ratio.label"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-secondary" title="Zoom in" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(0.1)"><i class="oi oi-fw" data-icon="zoom_in"/></button>
+                    <button type="button" class="btn btn-secondary" title="Zoom out" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(-0.1)"><i class="oi oi-fw" data-icon="zoom_out"/></button>
+                </div>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-secondary" title="Rotate left" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(-90)"><i class="oi oi-fw" data-icon="undo"/></button>
+                    <button type="button" class="btn btn-secondary" title="Rotate right" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(90)"><i class="oi oi-fw" data-icon="redo"/></button>
+                </div>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-secondary" title="Flip horizontally" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleX')"><i class="oi oi-fw" data-icon="arrow_range"/></button>
+                    <button type="button" class="btn btn-secondary" title="Flip vertically" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleY')"><i class="oi oi-fw" data-icon="height"/></button>
+                </div>
+                <button type="button" class="btn btn-secondary" t-att-disabled="!this.state.isReady" t-on-click="this.reset">
+                    <i class="oi oi-fw" data-icon="refresh"/> Reset
+                </button>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-att-disabled="!this.state.isReady or this.state.isSaving" t-on-click="this.onSave">Save</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

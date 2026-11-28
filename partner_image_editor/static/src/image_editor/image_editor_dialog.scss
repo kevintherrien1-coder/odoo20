@@ -1,0 +1,10 @@
+.o_partner_image_editor_stage {
+    height: 50vh;
+    background-color: var(--bs-tertiary-bg);
+}
+
+// Cropper.js mesure le parent de l'image: elle doit rester un bloc limité à sa largeur.
+.o_partner_image_editor_image {
+    display: block;
+    max-width: 100%;
+}

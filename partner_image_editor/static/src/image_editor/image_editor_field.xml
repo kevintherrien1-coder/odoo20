@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="partner_image_editor.ImageEditorField" t-inherit="web.ContactImageField" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_clear_file_button')]" position="before">
+            <button
+                t-if="this.canEdit()"
+                class="o_partner_image_editor_button btn btn-secondary o_btn_circle"
+                data-tooltip="Crop and edit"
+                aria-label="Crop and edit"
+                t-on-click.prevent.stop="this.onEdit">
+                <i class="oi oi-fw" data-icon="crop"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

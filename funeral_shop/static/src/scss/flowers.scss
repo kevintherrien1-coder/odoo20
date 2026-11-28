@@ -35,3 +35,14 @@
     margin-top: 12px;
     font-size: 18px;
 }
+
+.o_funeral_flowers_form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: start;
+}
+
+.o_funeral_flowers_card_message {
+    white-space: pre-line;
+}

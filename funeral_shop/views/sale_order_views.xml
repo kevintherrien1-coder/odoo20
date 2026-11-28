@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">sale.order.view.form.inherit.funeral.shop</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page name="funeral_flowers" string="Fleurs" invisible="not funeral_booking_id">
+                    <group>
+                        <field name="funeral_booking_id" readonly="1"/>
+                        <field name="funeral_supplier_id" readonly="1"/>
+                        <field name="funeral_sender"/>
+                        <field name="funeral_card_message"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

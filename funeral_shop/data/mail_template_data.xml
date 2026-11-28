@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_funeral_order" model="mail.template">
+        <field name="name">Fleurs : bon de commande au fleuriste</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="subject">Commande de fleurs {{ object.name }} : à confirmer</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 13px;">
+    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+    <p>Voici le bon de commande <strong t-out="object.name"/> de <t t-out="object.company_id.name"/>.</p>
+    <ul>
+        <li t-foreach="object.order_line" t-as="line">
+            <t t-out="line.product_qty"/> x <t t-out="line.product_id.name"/>
+        </li>
+    </ul>
+    <p>
+        <strong>En mémoire de :</strong> <t t-out="object.funeral_deceased_id.name"/><br/>
+        <strong>Lieu :</strong> <t t-out="object.funeral_location_id.name"/>
+        <t t-if="object.funeral_room_id">, <t t-out="object.funeral_room_id.name"/></t><br/>
+        <t t-if="object.funeral_address"><strong>Adresse :</strong> <t t-out="object.funeral_address"/><br/></t>
+        <strong>Début du rassemblement :</strong> <t t-out="object.funeral_when"/><br/>
+        <strong>Livraison demandée :</strong> <t t-out="object.funeral_delivery_when"/><br/>
+        <t t-if="object.funeral_card_message">
+            <strong>Message de la carte :</strong> <t t-out="object.funeral_card_message"/><br/>
+        </t>
+        <t t-if="object.funeral_sender"><strong>De la part de :</strong> <t t-out="object.funeral_sender"/><br/></t>
+        <strong>Montant :</strong> <t t-out="format_amount(object.amount_total, object.currency_id)"/>
+    </p>
+    <p>
+        <a t-att-href="object.funeral_confirm_url"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            Confirmer la commande
+        </a>
+    </p>
+</div>
+        </field>
+    </record>
+</odoo>

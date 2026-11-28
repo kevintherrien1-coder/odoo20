@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="supplier_order_page" name="Commande au fleuriste">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Commande de fleurs</t>
+            <t t-set="no_index_page" t-value="True"/>
+            <div id="wrap" class="o_funeral_page">
+                <div class="container o_funeral_flowers">
+                    <h1 class="o_funeral_h2">Bon de commande <t t-out="order.name"/></h1>
+                    <div t-if="order.state != 'purchase'" class="alert alert-warning" role="status">
+                        Cette commande n'est pas active. Communiquez avec nous avant de la préparer.
+                    </div>
+                    <div t-elif="order.acknowledged" class="alert alert-success" role="status">
+                        Merci, la commande est confirmée.
+                    </div>
+                    <t t-call="funeral_shop.supplier_order_details"/>
+                    <ul>
+                        <li t-foreach="order.order_line" t-as="line">
+                            <t t-out="int(line.product_qty) if line.product_qty == int(line.product_qty) else line.product_qty"/>
+                            x <t t-out="line.product_id.name"/>
+                        </li>
+                    </ul>
+                    <form t-if="order.state == 'purchase' and not order.acknowledged" method="post"
+                          t-attf-action="/fleuriste/commande/#{order.id}/confirmer">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="access_token" t-att-value="access_token"/>
+                        <button type="submit" class="o_funeral_btn">Confirmer la commande</button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Also printed on the purchase order. -->
+    <template id="supplier_order_details" name="Détails de livraison des fleurs">
+        <dl class="o_funeral_flowers_details">
+            <dt>En mémoire de</dt>
+            <dd t-out="order.funeral_deceased_id.name"/>
+            <dt>Lieu</dt>
+            <dd>
+                <t t-out="order.funeral_location_id.name"/>
+                <t t-if="order.funeral_room_id">, <t t-out="order.funeral_room_id.name"/></t>
+                <t t-if="order.funeral_address"><br/><t t-out="order.funeral_address"/></t>
+            </dd>
+            <dt>Début du rassemblement</dt>
+            <dd t-out="order.funeral_when"/>
+            <dt>Livraison demandée</dt>
+            <dd t-out="order.funeral_delivery_when"/>
+            <t t-if="order.funeral_card_message">
+                <dt>Message de la carte</dt>
+                <dd class="o_funeral_flowers_card_message" t-out="order.funeral_card_message"/>
+            </t>
+            <t t-if="order.funeral_sender">
+                <dt>De la part de</dt>
+                <dd t-out="order.funeral_sender"/>
+            </t>
+        </dl>
+    </template>
+
+    <template id="report_purchaseorder_document" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//div[@id='informations']" position="after">
+            <t t-if="o.funeral_booking_id" t-call="funeral_shop.supplier_order_details">
+                <t t-set="order" t-value="o"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

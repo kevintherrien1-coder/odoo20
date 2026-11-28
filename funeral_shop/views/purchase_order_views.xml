@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.view.form.inherit.funeral.shop</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="funeral_flowers" string="Fleurs" invisible="not funeral_booking_id">
+                    <group>
+                        <group>
+                            <field name="funeral_booking_id"/>
+                            <field name="funeral_deceased_id"/>
+                            <field name="funeral_location_id"/>
+                            <field name="funeral_room_id"/>
+                            <field name="funeral_address"/>
+                        </group>
+                        <group>
+                            <field name="funeral_when"/>
+                            <field name="funeral_delivery_when"/>
+                            <field name="funeral_sender"/>
+                            <field name="funeral_card_message"/>
+                            <field name="acknowledged" string="Confirmé par le fleuriste" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -22,6 +22,8 @@ class TestObituaryFlowers(HttpCase):
             'name': name,
             'list_price': 50,
             'sale_ok': True,
+            'is_funeral_flower': True,
+            'type': 'consu',
             'is_published': True,
             'seller_ids': [Command.create({'partner_id': supplier.id})],
         } for name, supplier in (('Bouquet desservi', cls.florist), ('Bouquet ailleurs', other))])

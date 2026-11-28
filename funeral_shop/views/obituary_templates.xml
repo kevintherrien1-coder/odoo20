@@ -25,6 +25,10 @@
                         <t t-else="">Livraison : </t>
                         <span t-out="delivery_fee" t-options="{'widget': 'monetary', 'display_currency': fee_currency}"/>.
                     </p>
+                    <div t-if="conflict_product_id" class="alert alert-warning" role="alert">
+                        Votre panier contient déjà d'autres articles. Pour commander ces fleurs, il doit être vidé :
+                        cochez la case sous le produit choisi, puis ajoutez-le de nouveau.
+                    </div>
                     <div class="o_funeral_flowers_grid">
                         <article t-foreach="products" t-as="product" class="o_funeral_flowers_card">
                             <img t-attf-src="/web/image/product.template/#{product.id}/image_512"
@@ -32,7 +36,27 @@
                             <h2 class="o_funeral_flowers_name" t-out="product.name"/>
                             <p t-out="prices[product.id]['price_reduce']"
                                t-options="{'widget': 'monetary', 'display_currency': price_currency}"/>
-                            <a t-att-href="product.website_url" class="o_funeral_btn">Voir le produit</a>
+                            <form t-att-action="cart_url" method="post" class="o_funeral_flowers_form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <t t-set="variants" t-value="product.product_variant_ids"/>
+                                <select t-if="len(variants) &gt; 1" name="product_id" class="form-select"
+                                        aria-label="Modèle">
+                                    <option t-foreach="variants" t-as="variant" t-att-value="variant.id"
+                                            t-out="variant.display_name"/>
+                                </select>
+                                <input t-else="" type="hidden" name="product_id" t-att-value="variants.id"/>
+                                <label class="form-label" t-attf-for="card_message_#{product.id}">Message de la carte</label>
+                                <textarea t-attf-id="card_message_#{product.id}" name="card_message"
+                                          class="form-control" rows="3" maxlength="500" t-out="card_message"/>
+                                <label class="form-label" t-attf-for="sender_#{product.id}">De la part de</label>
+                                <input type="text" t-attf-id="sender_#{product.id}" name="sender"
+                                       class="form-control" maxlength="100" required="required" t-att-value="sender"/>
+                                <label t-if="conflict_product_id" class="form-check">
+                                    <input type="checkbox" name="replace" value="1" class="form-check-input"/>
+                                    <span class="form-check-label">Vider mon panier</span>
+                                </label>
+                                <button type="submit" class="o_funeral_btn o_funeral_btn_block">Ajouter au panier</button>
+                            </form>
                         </article>
                     </div>
                 </div>

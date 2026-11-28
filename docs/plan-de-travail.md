@@ -56,10 +56,11 @@ On commite après chaque étape. Tests :
 - **Bouton des fleurs** (`funeral_shop`, 28 novembre) : bouton seulement si un fournisseur
   dessert le lieu, que son délai est respecté et qu'il a des produits publiés
   (`product.supplierinfo`) ; la page n'affiche que ces produits.
-- **Boutique, à faire (plan détaillé d'abord)** : lier le panier à un rassemblement,
-  revérifier à l'ajout au panier et au paiement, facturer les frais de la desserte, lieu en
-  adresse de livraison, commande au fournisseur. La boutique générale (`/shop`) montre
-  encore tous les produits.
+- **Commandes de fleurs** (`funeral_shop` 20.0.2.0.0, 28 novembre) : plan dans
+  `docs/plan-boutique.md`, codé et testé. Avant la mise en ligne : moteur PDF
+  (wkhtmltopdf, sans lui une vente payée n'est pas confirmée), serveur de courriel sortant,
+  adresse publique du site (`web.base.url`), vrai fournisseur de paiement, taxes et pays de
+  la société. La boutique générale (`/shop`) montre encore les fleurs.
 
 ### Reste à faire
 

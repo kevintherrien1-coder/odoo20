@@ -7,6 +7,8 @@
             <calendar string="Réservations des salles" date_start="date_start" date_stop="date_end"
                       color="room_id" mode="week" event_limit="5" quick_create="0">
                 <field name="room_id" filters="1"/>
+                <field name="event_type" filters="1"/>
+                <field name="deceased_id"/>
                 <field name="event_id"/>
                 <field name="user_id"/>
             </calendar>
@@ -22,6 +24,8 @@
                 <field name="date_end"/>
                 <field name="room_id"/>
                 <field name="name"/>
+                <field name="event_type" optional="show"/>
+                <field name="deceased_id" optional="show"/>
                 <field name="event_id" optional="show"/>
                 <field name="user_id" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
@@ -46,7 +50,7 @@
                     Choisissez d'autres heures ou une autre salle.
                 </div>
                 <div class="alert alert-info mb-0" role="status" invisible="not event_id">
-                    Cette réservation suit l'événement funéraire : changez la salle et les heures dans l'événement.
+                    Cette réservation suit l'événement funéraire : modifiez-la à partir de l'événement.
                 </div>
                 <sheet>
                     <div class="oe_title">
@@ -60,9 +64,10 @@
                             <field name="date_end" readonly="event_id"/>
                         </group>
                         <group>
+                            <field name="deceased_id" readonly="event_id" options="{'no_create': True}"/>
+                            <field name="event_type" readonly="event_id"/>
                             <field name="user_id"/>
                             <field name="event_id" invisible="not event_id"/>
-                            <field name="deceased_id" invisible="not event_id"/>
                         </group>
                     </group>
                     <group string="Réservations en conflit" invisible="not conflict_booking_ids">
@@ -89,6 +94,7 @@
             <search string="Réservations des salles">
                 <field name="name"/>
                 <field name="room_id"/>
+                <field name="deceased_id"/>
                 <field name="event_id"/>
                 <filter name="filter_confirmed" string="Réservées" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="filter_cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
@@ -98,6 +104,8 @@
                 <filter name="filter_mine" string="Mes réservations" domain="[('user_id', '=', uid)]"/>
                 <group>
                     <filter name="groupby_room" string="Salle" context="{'group_by': 'room_id'}"/>
+                    <filter name="groupby_event_type" string="Type d'événement" context="{'group_by': 'event_type'}"/>
+                    <filter name="groupby_deceased" string="Défunt" context="{'group_by': 'deceased_id'}"/>
                 </group>
             </search>
         </field>

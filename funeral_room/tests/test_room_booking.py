@@ -21,6 +21,7 @@ class TestRoomBooking(BaseCommon):
             'date_end': '2099-12-03 18:00:00',
         })
         cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
+        cls.other_deceased = cls.env['res.partner'].create({'name': 'Paul Gagnon', 'is_deceased': True})
 
     def _book(self, start, end, room=None, **vals):
         return self.Booking.create({
@@ -132,6 +133,42 @@ class TestRoomBooking(BaseCommon):
     def test_event_with_room_needs_an_end(self):
         with self.assertRaises(ValidationError):
             self._event('2099-12-04 15:00:00', False)
+
+    def test_booking_without_event_keeps_deceased_and_type(self):
+        booking = self._book(
+            '2099-12-05 15:00:00', '2099-12-05 16:00:00',
+            deceased_id=self.deceased.id, event_type='reception',
+        )
+        booking.name = 'Buffet'
+        self.assertEqual(booking.deceased_id, self.deceased)
+        self.assertEqual(booking.event_type, 'reception')
+
+    def test_booking_follows_event_deceased_and_type(self):
+        event = self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
+        booking = event.room_booking_ids
+        self.assertEqual(booking.deceased_id, self.deceased)
+        self.assertEqual(booking.event_type, 'funeral')
+
+        event.write({'event_type': 'burial', 'deceased_id': self.other_deceased.id})
+        self.assertEqual(booking.deceased_id, self.other_deceased)
+        self.assertEqual(booking.event_type, 'burial')
+
+    def test_deceased_opens_calendar_of_all_bookings(self):
+        self.assertEqual(self.deceased.room_booking_count, 0)
+        self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
+        self.deceased.invalidate_recordset(['room_booking_count'])
+        self.assertEqual(self.deceased.room_booking_count, 1)
+
+        action = self.deceased.action_view_room_calendar()
+        self.assertTrue(action['view_mode'].startswith('calendar'))
+        self.assertFalse(action.get('domain'))
+        booking = self.Booking.with_context(action['context']).create({
+            'name': 'Buffet',
+            'room_id': self.chapel.id,
+            'date_start': '2099-12-06 15:00:00',
+            'date_end': '2099-12-06 16:00:00',
+        })
+        self.assertEqual(booking.deceased_id, self.deceased)
 
     def test_room_booking_count(self):
         self.assertEqual(self.salon.booking_count, 1)

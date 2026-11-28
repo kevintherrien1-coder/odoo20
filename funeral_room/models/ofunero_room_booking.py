@@ -31,7 +31,22 @@ class OfuneroRoomBooking(models.Model):
         ondelete='cascade',
         readonly=True,
     )
-    deceased_id = fields.Many2one(related='event_id.deceased_id', string='Défunt')
+    deceased_id = fields.Many2one(
+        'res.partner',
+        string='Défunt',
+        domain=[('is_deceased', '=', True)],
+        compute='_compute_event_values',
+        store=True,
+        readonly=False,
+        index='btree_not_null',
+    )
+    event_type = fields.Selection(
+        selection='_selection_event_type',
+        string="Type d'événement",
+        compute='_compute_event_values',
+        store=True,
+        readonly=False,
+    )
     notes = fields.Text(string='Notes')
     conflict_booking_ids = fields.Many2many(
         'ofunero.room.booking',
@@ -48,11 +63,22 @@ class OfuneroRoomBooking(models.Model):
         "Un événement funéraire ne peut réserver qu'une seule salle.",
     )
 
+    @api.depends('event_id.deceased_id', 'event_id.event_type')
+    def _compute_event_values(self):
+        # Without an event, both values are the ones entered on the booking.
+        for booking in self:
+            event = booking.event_id
+            booking.deceased_id = event.deceased_id if event else booking.deceased_id
+            booking.event_type = event.event_type if event else booking.event_type
+
     @api.depends('room_id', 'room_id.preparation_time', 'date_start', 'date_end', 'state')
     def _compute_conflict_booking_ids(self):
         conflicts = self._get_conflicting_bookings()
         for booking in self:
             booking.conflict_booking_ids = conflicts.get(booking, self.browse())
+
+    def _selection_event_type(self):
+        return self.env['ofunero.service.event']._fields['event_type']._description_selection(self.env)
 
     @api.constrains('room_id', 'date_start', 'date_end', 'state')
     def _check_room_availability(self):

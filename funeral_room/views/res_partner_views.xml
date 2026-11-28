@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.funeral.room</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_room_calendar" type="object" class="oe_stat_button"
+                        icon="calendar_today" invisible="not is_deceased">
+                    <field name="room_booking_count" widget="statinfo" string="Salles"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

@@ -44,6 +44,10 @@ On commite après chaque étape. 32 tests passent
     lien Itinéraire et bouton « Envoyer des fleurs » attendent la boutique. On garde
     `location` d'ici là.
 
+- **Réservation des salles** (`funeral_room`, 28 novembre) : salles, réservations en
+  calendrier, conflit refusé (temps de préparation par salle), réservation automatique depuis
+  un événement. 15 tests. Le lieu de l'événement (`location`) reste un texte libre.
+
 ### Reste à faire
 
 1. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,

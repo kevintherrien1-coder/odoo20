@@ -4,7 +4,7 @@ argument-hint: "[module, par défaut tous les funeral_*]"
 ---
 
 Modules visés : $ARGUMENTS. Si rien n'est indiqué, prends `funeral_deceased`,
-`funeral_events` et `funeral_condolences`.
+`funeral_room` et `funeral_condolences`.
 
 Fais-en la revue avec les skills `odoo-review` et `odoo-security`.
 

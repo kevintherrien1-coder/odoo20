@@ -23,17 +23,20 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 | Adresse de la page | `get_obituary_url()` | ✅ | `/avis-de-deces/<slug>-<id>` |
 | Icônes (lampion, arbre, fleurs, message) | gabarit `funeral_deceased.icon` | ✅ | `t-call` avec `kind` et `size`. |
 
-## Événements (`ofunero.service.event`, module `funeral_events`)
+## Rassemblements (`ofunero.room.booking`, module `funeral_room`)
+
+Le canevas nomme ce modèle `ofunero.service.event`. Il a été remplacé par la réservation de
+salle (choix de Kevin, 28 novembre).
 
 | Bloc | Champ | État | Note |
 |---|---|---|---|
 | Jour, date, mois | `date_start` | ✅ | En heure locale (`_to_local`). |
-| Titre (Exposition, Cérémonie) | `event_type` | ✅ | Libellé de la sélection (`funeral` = « Cérémonie », comme le canevas). |
+| Titre (Exposition, Cérémonie) | `event_type` | ✅ | Libellé de la sélection (`funeral` = « Cérémonie »). « Rassemblement » si vide. |
 | Heures (14 h à 21 h) | `date_start`, `date_end` | ✅ | Format québécois, « Jeudi 3 décembre · 14 h à 21 h ». |
-| Lieu et adresse | `location` (Char) | 🟡 | Un seul champ texte. Le modèle du lieu sera fait avec la boutique : c'est aussi le lieu de livraison (emplacement interne ou externe, à trancher). |
-| Lien Itinéraire | `location` | 🟡 | Google Maps, adresse encodée. À refaire sur le lieu de livraison (boutique). |
+| Lieu et adresse | `room_id` (nom, `address`) ou `location` | 🟡 | Le lieu de livraison sera fait avec la boutique. |
+| Lien Itinéraire | adresse de la salle ou `location` | 🟡 | Google Maps, adresse encodée. |
 | Bouton « Envoyer des fleurs » | — | ⏸ | Reporté à la boutique en ligne. |
-| Filtre | `state = confirmed` | ✅ | Créé en `draft`, à confirmer dans le formulaire. Fin ≥ début (contrainte). |
+| Filtre | `show_on_obituary`, `state = confirmed` | ✅ | Coché par défaut pour une cérémonie avec défunt. L'objet et les notes ne sont jamais publiés. |
 
 ## Messages de sympathie (`ofunero.condolence`, module `funeral_condolences`)
 

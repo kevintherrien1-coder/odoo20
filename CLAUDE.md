@@ -63,15 +63,14 @@ Copiés tels quels de `C:/Dev/Odoo20/skills`. Utilise-les systématiquement :
 - `odoo-web-guidelines` : JS, SCSS et gabarits Owl sous `static/`
 - `odoo-security` : contrôleurs, routes `auth='public'`, `sudo()`, `ir.access`
 - `odoo-review` : revue d'un module ou d'un diff
-- `odoo-git` : format des messages de commit (`[ADD] funeral_events: ...`)
+- `odoo-git` : format des messages de commit (`[ADD] funeral_room: ...`)
 
 ## Modules du dépôt
 
 | Module | Rôle | Dépend de |
 |---|---|---|
 | `funeral_deceased` | Étend `res.partner` (défunt, dates, lieux, `heading_label`, `obituary_html`, photo dans `image_1920`; pas de biographie), page publique `/avis-de-deces/<slug>-<id>`, gabarit d'icône `funeral_deceased.icon` | `website` |
-| `funeral_events` | Modèle `ofunero.service.event` (exposition, funérailles, réception, inhumation) et son bloc sur la page | `funeral_deceased` |
-| `funeral_room` | Modèles `ofunero.room` (capacité, temps de préparation) et `ofunero.room.booking` (calendrier, chevauchement refusé), menu « Salles ». Un événement avec `room_id` crée et suit sa réservation (brouillon et confirmé réservent, annulé libère). La réservation porte `deceased_id` et `event_type` (repris de l'événement s'il y en a un); bouton « Salles » sur le défunt. | `funeral_events` |
+| `funeral_room` | Modèles `ofunero.room` (adresse, capacité, temps de préparation) et `ofunero.room.booking` (salle ou lieu externe, calendrier, chevauchement refusé), menu « Salles », bouton « Salles » sur le défunt, bloc des rassemblements sur la page (réservations `show_on_obituary`, cochées par défaut pour les cérémonies). Remplace l'ancien module des événements. | `funeral_deceased` |
 | `funeral_condolences` | Modèle `ofunero.condolence` (auteur saisi, `relation`, visibilité, modération), formulaire public et bloc des messages | `funeral_deceased` |
 | `partner_image_editor` | Bouton d'édition sur la photo d'un contact : recadrage, rotation, retournement, zoom (Cropper.js de `html_editor`), fond de couleur, dégradé ou image (`image_composer.js`) et retrait du fond (`background_remover.js` : MODNet + onnxruntime-web dans `static/lib/`, chargés au premier usage). Tout dans le navigateur. Tests hoot : `/web/tests?debug=assets&filter=@partner_image_editor`. | `web`, `html_editor` |
 | `vending` | Machine distributrice (projet séparé : n'y touche pas sans demande explicite) | `product`, `stock`, `website`, `payment` |

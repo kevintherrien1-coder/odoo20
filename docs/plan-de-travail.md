@@ -2,8 +2,8 @@
 
 ## État au 28 novembre 2026 (à lire en premier)
 
-On commite après chaque étape. 32 tests passent
-(`--test-tags /funeral_deceased,/funeral_events,/funeral_condolences`).
+On commite après chaque étape. Tests :
+`--test-tags /funeral_deceased,/funeral_room,/funeral_condolences`.
 
 ### Fait
 
@@ -44,10 +44,11 @@ On commite après chaque étape. 32 tests passent
     lien Itinéraire et bouton « Envoyer des fleurs » attendent la boutique. On garde
     `location` d'ici là.
 
-- **Réservation des salles** (`funeral_room`, 28 novembre) : salles, réservations en
-  calendrier, conflit refusé (temps de préparation par salle), réservation automatique depuis
-  un événement. Défunt et type sur chaque réservation, bouton « Salles » sur le défunt
-  (calendrier). 18 tests. Synchro Outlook non faite. Le lieu de l'événement (`location`) reste un texte libre.
+- **Réservation des salles** (`funeral_room`, 28 novembre) : la réservation remplace les
+  événements (module `funeral_events` désinstallé et retiré). Salle ou lieu externe,
+  calendrier, conflit refusé, bouton « Salles » sur le défunt, case « Afficher sur l'avis
+  de décès » (cochée par défaut pour les cérémonies). Synchro Outlook non faite. Les étapes
+  plus bas qui nomment `funeral_events` sont historiques.
 
 ### Reste à faire
 

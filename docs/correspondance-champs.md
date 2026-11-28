@@ -33,8 +33,8 @@ salle (choix de Kevin, 28 novembre).
 | Jour, date, mois | `date_start` | ✅ | En heure locale (`_to_local`). |
 | Titre (Exposition, Cérémonie) | `event_type` | ✅ | Libellé de la sélection (`funeral` = « Cérémonie »). « Rassemblement » si vide. |
 | Heures (14 h à 21 h) | `date_start`, `date_end` | ✅ | Format québécois, « Jeudi 3 décembre · 14 h à 21 h ». |
-| Lieu et adresse | `room_id` (nom, `address`) ou `location` | 🟡 | Le lieu de livraison sera fait avec la boutique. |
-| Lien Itinéraire | adresse de la salle ou `location` | 🟡 | Google Maps, adresse encodée. |
+| Lieu et adresse | `location_id` (nom, adresse du contact), `room_id` | ✅ | Le lieu sera aussi l'adresse de livraison de la boutique. |
+| Lien Itinéraire | nom et adresse du lieu | ✅ | Google Maps, adresse encodée. |
 | Bouton « Envoyer des fleurs » | — | ⏸ | Reporté à la boutique en ligne. |
 | Filtre | `show_on_obituary`, `state = confirmed` | ✅ | Coché par défaut pour une cérémonie avec défunt. L'objet et les notes ne sont jamais publiés. |
 

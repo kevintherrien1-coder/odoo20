@@ -50,6 +50,15 @@ On commite après chaque étape. Tests :
   de décès » (cochée par défaut pour les cérémonies). Synchro Outlook non faite. Les étapes
   plus bas qui nomment `funeral_events` sont historiques.
 
+- **Lieux et fournisseurs** (`funeral_room` 20.0.3.0.0, 28 novembre) : lieu (contact) >
+  salles, réservation sur un lieu, dessertes par fournisseur. Migration des données
+  existantes vers le contact de la société.
+- **Boutique, à faire avec Kevin (plan détaillé d'abord)** : sur chaque rassemblement de
+  l'avis, bouton « Envoyer des fleurs » seulement si un fournisseur dessert le lieu, que
+  son délai est respecté et qu'il a des produits en vente (`product.supplierinfo`) ;
+  afficher uniquement ces produits ; revérifier à l'ajout au panier et au paiement ; une
+  commande vise un rassemblement, le lieu devient l'adresse de livraison.
+
 ### Reste à faire
 
 1. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,

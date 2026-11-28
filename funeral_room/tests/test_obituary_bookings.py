@@ -12,6 +12,12 @@ class TestObituaryBookings(HttpCase):
             'is_deceased': True,
             'obituary_published': True,
         })
+        cls.church = cls.env['res.partner'].create({
+            'name': 'Église Saint-Michel',
+            'is_funeral_location': True,
+            'street': '12 rue Principale & fils',
+            'city': 'Montréal',
+        })
         # Stored in UTC: 19:00 to 02:00 UTC is 14 h to 21 h in Montreal (EST).
         cls.booking = cls.env['ofunero.room.booking'].create({
             'name': 'Note interne',
@@ -19,7 +25,7 @@ class TestObituaryBookings(HttpCase):
             'event_type': 'funeral',
             'date_start': '2099-12-03 19:00:00',
             'date_end': '2099-12-04 02:00:00',
-            'location': 'Église Saint-Michel, 12 rue Principale & fils',
+            'location_id': cls.church.id,
         })
         cls.env.ref('base.default_website').company_id.partner_id.tz = 'America/Toronto'
 
@@ -43,12 +49,12 @@ class TestObituaryBookings(HttpCase):
     def test_internal_name_is_not_published(self):
         self.assertNotIn('Note interne', self._get_page())
 
-    def test_room_name_and_address(self):
-        room = self.env['ofunero.room'].create({'name': 'Salon Aurore', 'address': '5 avenue des Pins'})
+    def test_location_room_and_address(self):
+        room = self.env['ofunero.room'].create({'name': 'Sous-sol', 'location_id': self.church.id})
         self.booking.room_id = room
         page = self._get_page()
-        self.assertIn('Salon Aurore', page)
-        self.assertIn('query=5+avenue+des+Pins', page)
+        self.assertIn('Sous-sol', page)
+        self.assertIn('12 rue Principale &amp; fils, Montréal', page)
 
     def test_unchecked_booking_is_hidden(self):
         self.booking.show_on_obituary = False

@@ -12,8 +12,19 @@ class OfuneroRoomBooking(models.Model):
     _order = 'date_start asc, id asc'
 
     name = fields.Char(string='Objet', required=True)
+    location_id = fields.Many2one(
+        'res.partner',
+        string='Lieu',
+        required=True,
+        index=True,
+        domain=[('is_funeral_location', '=', True)],
+        ondelete='restrict',
+        compute='_compute_location_id',
+        store=True,
+        readonly=False,
+        precompute=True,
+    )
     room_id = fields.Many2one('ofunero.room', string='Salle', index=True, ondelete='restrict')
-    location = fields.Char(string='Lieu externe', help="Église, cimetière ou autre lieu hors du salon.")
     date_start = fields.Datetime(string='Début', required=True)
     date_end = fields.Datetime(string='Fin')
     state = fields.Selection(
@@ -60,6 +71,12 @@ class OfuneroRoomBooking(models.Model):
         "La fin d'une réservation doit suivre son début.",
     )
 
+    @api.depends('room_id.location_id')
+    def _compute_location_id(self):
+        # Without a room, the location is the one entered on the booking.
+        for booking in self:
+            booking.location_id = booking.room_id.location_id or booking.location_id
+
     @api.depends('event_type', 'deceased_id')
     def _compute_show_on_obituary(self):
         # Only ceremonies are announced by default: the rest may be private.
@@ -72,12 +89,16 @@ class OfuneroRoomBooking(models.Model):
         for booking in self:
             booking.conflict_booking_ids = conflicts.get(booking, self.browse())
 
-    @api.constrains('room_id', 'location', 'date_end')
+    @api.constrains('room_id', 'location_id', 'date_end')
     def _check_place(self):
-        for booking in self:
-            if not booking.room_id and not booking.location:
-                raise ValidationError(self.env._("Choisissez une salle ou indiquez un lieu externe."))
-            if booking.room_id and not booking.date_end:
+        for booking in self.filtered('room_id'):
+            if booking.room_id.location_id != booking.location_id:
+                raise ValidationError(self.env._(
+                    "La salle %(room)s n'appartient pas au lieu %(location)s.",
+                    room=booking.room_id.name,
+                    location=booking.location_id.name,
+                ))
+            if not booking.date_end:
                 raise ValidationError(self.env._("Indiquez l'heure de fin pour réserver une salle."))
 
     @api.constrains('show_on_obituary', 'deceased_id')
@@ -106,6 +127,11 @@ class OfuneroRoomBooking(models.Model):
                 end=format_datetime(self.env, other.date_end, dt_format='short'),
                 name=other.name,
             ))
+
+    @api.onchange('location_id')
+    def _onchange_location_id(self):
+        if self.room_id and self.room_id.location_id != self.location_id:
+            self.room_id = False
 
     def action_confirm(self):
         self.state = 'confirmed'

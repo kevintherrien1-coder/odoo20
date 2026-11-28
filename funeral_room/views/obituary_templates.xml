@@ -14,6 +14,7 @@
                     <time class="o_funeral_event_time" t-att-datetime="event['datetime_iso']" t-out="event['when']"/>
                     <address t-if="event['location']" class="o_funeral_event_place">
                         <t t-out="event['location']"/><br/>
+                        <t t-if="event['room']"><t t-out="event['room']"/><br/></t>
                         <t t-if="event['address']"><t t-out="event['address']"/><br/></t>
                         <a t-att-href="event['map_url']" target="_blank" rel="noopener">Itinéraire</a>
                     </address>

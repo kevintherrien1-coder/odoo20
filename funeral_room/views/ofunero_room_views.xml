@@ -7,6 +7,7 @@
             <list string="Salles">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="location_id"/>
                 <field name="capacity"/>
                 <field name="preparation_time"/>
                 <field name="booking_count"/>
@@ -28,11 +29,11 @@
                     <widget name="web_ribbon" text="Archivée" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="ex. Salon Aurore"/></h1>
+                        <h1><field name="name" placeholder="ex. Salon A"/></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="address" placeholder="ex. 12, rue Principale, Montréal"/>
+                            <field name="location_id" context="{'default_is_funeral_location': True, 'default_is_company': True}"/>
                             <field name="capacity"/>
                             <field name="preparation_time"/>
                         </group>
@@ -55,7 +56,11 @@
         <field name="arch" type="xml">
             <search string="Salles">
                 <field name="name"/>
+                <field name="location_id"/>
                 <filter name="filter_archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="groupby_location" string="Lieu" context="{'group_by': 'location_id'}"/>
+                </group>
             </search>
         </field>
     </record>

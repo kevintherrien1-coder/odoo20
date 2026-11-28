@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_delivery_service_view_list" model="ir.ui.view">
+        <field name="name">ofunero.delivery.service.view.list</field>
+        <field name="model">ofunero.delivery.service</field>
+        <field name="arch" type="xml">
+            <list string="Dessertes" editable="bottom">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="supplier_id"/>
+                <field name="location_id"/>
+                <field name="delivery_fee"/>
+                <field name="notice_hours"/>
+                <field name="instructions" optional="show"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_delivery_service_view_search" model="ir.ui.view">
+        <field name="name">ofunero.delivery.service.view.search</field>
+        <field name="model">ofunero.delivery.service</field>
+        <field name="arch" type="xml">
+            <search string="Dessertes">
+                <field name="supplier_id"/>
+                <field name="location_id"/>
+                <filter name="filter_archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="groupby_supplier" string="Fournisseur" context="{'group_by': 'supplier_id'}"/>
+                    <filter name="groupby_location" string="Lieu" context="{'group_by': 'location_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_delivery_service_action" model="ir.actions.act_window">
+        <field name="name">Dessertes</field>
+        <field name="res_model">ofunero.delivery.service</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Indiquez quels fournisseurs livrent à chaque lieu.
+            </p>
+        </field>
+    </record>
+</odoo>

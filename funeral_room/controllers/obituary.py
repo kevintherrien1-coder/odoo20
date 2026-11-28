@@ -36,9 +36,11 @@ class RoomBookingObituaryController(DeceasedObituaryController):
                 hours = '%s à %s' % (hours, format_time_fr(end))
             weekday = WEEKDAYS_FR[start.weekday()]
             month = MONTHS_FR[start.month - 1]
-            room = booking.room_id
-            place = room.name if room else booking.location
-            address = room.address if room else ''
+            location = booking.location_id
+            address = ', '.join(filter(None, [
+                location.street, location.street2, location.city,
+                location.state_id.code, location.zip,
+            ]))
             result.append({
                 'title': type_labels.get(booking.event_type, 'Rassemblement'),
                 'weekday': weekday,
@@ -46,9 +48,10 @@ class RoomBookingObituaryController(DeceasedObituaryController):
                 'month': month,
                 'datetime_iso': start.isoformat(timespec='minutes'),
                 'when': '%s %d %s · %s' % (weekday.capitalize(), start.day, month, hours),
-                'location': place,
-                'address': address or '',
+                'location': location.name,
+                'room': booking.room_id.name or '',
+                'address': address,
                 'map_url': 'https://www.google.com/maps/search/?api=1&query=%s'
-                           % quote_plus(address or place),
+                           % quote_plus(', '.join(filter(None, [location.name, address]))),
             })
         return result

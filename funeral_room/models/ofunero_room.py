@@ -4,12 +4,19 @@ from odoo import api, fields, models
 class OfuneroRoom(models.Model):
     _name = 'ofunero.room'
     _description = 'Salle'
-    _order = 'sequence, name, id'
+    _order = 'location_id, sequence, name, id'
 
     name = fields.Char(string='Nom', required=True)
     sequence = fields.Integer(string='Séquence', default=10)
     active = fields.Boolean(string='Active', default=True)
-    address = fields.Char(string='Adresse', help="Adresse affichée sur l'avis de décès, avec le lien Itinéraire.")
+    location_id = fields.Many2one(
+        'res.partner',
+        string='Lieu',
+        required=True,
+        index=True,
+        domain=[('is_funeral_location', '=', True)],
+        ondelete='restrict',
+    )
     capacity = fields.Integer(string='Capacité', help="Nombre de personnes que la salle peut accueillir.")
     preparation_time = fields.Integer(
         string='Temps de préparation (minutes)',
@@ -29,6 +36,11 @@ class OfuneroRoom(models.Model):
         'CHECK (capacity >= 0)',
         "La capacité ne peut pas être négative.",
     )
+
+    @api.depends('name', 'location_id.name')
+    def _compute_display_name(self):
+        for room in self:
+            room.display_name = ' / '.join(filter(None, [room.location_id.name, room.name]))
 
     @api.depends('booking_ids.state', 'booking_ids.date_end')
     def _compute_booking_count(self):

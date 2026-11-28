@@ -5,4 +5,8 @@
               action="ofunero_room_booking_action" sequence="10"/>
     <menuitem id="ofunero_room_menu" name="Salles" parent="ofunero_room_menu_root"
               action="ofunero_room_action" sequence="20"/>
+    <menuitem id="res_partner_menu_location" name="Lieux" parent="ofunero_room_menu_root"
+              action="res_partner_action_location" sequence="30"/>
+    <menuitem id="ofunero_delivery_service_menu" name="Dessertes" parent="ofunero_room_menu_root"
+              action="ofunero_delivery_service_action" sequence="40"/>
 </odoo>

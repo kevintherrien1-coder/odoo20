@@ -1,3 +1,4 @@
 id,name,model_id,group_id/id,operation,domain
+access_ofunero_delivery_service_internal,ofunero.delivery.service.internal,ofunero.delivery.service,base.group_user,crud,
 access_ofunero_room_internal,ofunero.room.internal,ofunero.room,base.group_user,crud,
 access_ofunero_room_booking_internal,ofunero.room.booking.internal,ofunero.room.booking,base.group_user,crud,

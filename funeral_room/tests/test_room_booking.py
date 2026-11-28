@@ -12,8 +12,14 @@ class TestRoomBooking(BaseCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.Booking = cls.env['ofunero.room.booking']
-        cls.salon = cls.env['ofunero.room'].create({'name': 'Salon Aurore', 'capacity': 80})
-        cls.chapel = cls.env['ofunero.room'].create({'name': 'Chapelle'})
+        cls.home, cls.cemetery = cls.env['res.partner'].create([
+            {'name': 'Salon funéraire ABC', 'is_funeral_location': True},
+            {'name': 'Cimetière Saint-Michel', 'is_funeral_location': True},
+        ])
+        cls.salon, cls.chapel = cls.env['ofunero.room'].create([
+            {'name': 'Salon Aurore', 'capacity': 80, 'location_id': cls.home.id},
+            {'name': 'Chapelle', 'location_id': cls.home.id},
+        ])
         cls.booking = cls.Booking.create({
             'name': 'Exposition Tremblay',
             'room_id': cls.salon.id,
@@ -21,6 +27,7 @@ class TestRoomBooking(BaseCommon):
             'date_end': '2099-12-03 18:00:00',
         })
         cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
+        cls.florist = cls.env['res.partner'].create({'name': 'Fleuriste'})
 
     def _book(self, start, end, room=None, **vals):
         return self.Booking.create({
@@ -77,17 +84,32 @@ class TestRoomBooking(BaseCommon):
         })
         self.assertEqual(draft.conflict_booking_ids._origin, self.booking)
 
-    def test_room_or_location_is_required(self):
-        with self.assertRaises(ValidationError):
+    def test_location_is_required(self):
+        with mute_logger('odoo.sql_db'), self.assertRaises(Exception):
             self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', room_id=False)
+
+    def test_room_sets_the_location(self):
+        self.assertEqual(self.booking.location_id, self.home)
+        self.assertEqual(self.salon.display_name, 'Salon funéraire ABC / Salon Aurore')
+
+    def test_room_of_another_location_is_refused(self):
+        with self.assertRaisesRegex(ValidationError, "n'appartient pas au lieu"):
+            self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', location_id=self.cemetery.id)
+
+    def test_delivery_service_is_unique_per_location(self):
+        vals = {'location_id': self.home.id, 'supplier_id': self.florist.id, 'delivery_fee': 15}
+        service = self.env['ofunero.delivery.service'].create(vals)
+        self.assertEqual(self.home.delivery_service_ids, service)
+        with mute_logger('odoo.sql_db'), self.assertRaises(Exception):
+            self.env['ofunero.delivery.service'].create(vals)
 
     def test_room_needs_an_end(self):
         with self.assertRaises(ValidationError):
             self._book('2099-12-05 15:00:00', False)
 
-    def test_external_location_needs_no_end_and_never_conflicts(self):
+    def test_booking_without_room_needs_no_end_and_never_conflicts(self):
         for _unused in range(2):
-            self._book('2099-12-03 15:00:00', False, room_id=False, location='Cimetière')
+            self._book('2099-12-03 15:00:00', False, room_id=False, location_id=self.cemetery.id)
 
     def test_only_ceremonies_are_announced_by_default(self):
         ceremony = self._book(

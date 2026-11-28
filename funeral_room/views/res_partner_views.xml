@@ -11,6 +11,91 @@
                     <field name="room_booking_count" widget="statinfo" string="Salles"/>
                 </button>
             </div>
+            <notebook position="inside">
+                <page name="funeral_location" string="Lieu de rassemblement" invisible="is_deceased">
+                    <group>
+                        <group>
+                            <field name="is_funeral_location"/>
+                            <field name="funeral_location_type" invisible="not is_funeral_location"
+                                   required="is_funeral_location"/>
+                            <field name="is_internal_location" invisible="not is_funeral_location"/>
+                        </group>
+                    </group>
+                    <group string="Salles" invisible="not is_funeral_location">
+                        <field name="room_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="name"/>
+                                <field name="capacity"/>
+                                <field name="preparation_time"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Fournisseurs qui livrent ici" invisible="not is_funeral_location">
+                        <field name="delivery_service_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="supplier_id"/>
+                                <field name="delivery_fee"/>
+                                <field name="notice_hours"/>
+                                <field name="instructions"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </notebook>
         </field>
+    </record>
+
+    <record id="res_partner_view_search" model="ir.ui.view">
+        <field name="name">res.partner.view.search.funeral.location</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Lieux">
+                <field name="name"/>
+                <field name="city"/>
+                <filter name="filter_internal" string="Internes" domain="[('is_internal_location', '=', True)]"/>
+                <group>
+                    <filter name="groupby_type" string="Type" context="{'group_by': 'funeral_location_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="res_partner_view_list" model="ir.ui.view">
+        <field name="name">res.partner.view.list.funeral.location</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Lieux">
+                <field name="name"/>
+                <field name="funeral_location_type"/>
+                <field name="street"/>
+                <field name="city"/>
+                <field name="is_internal_location" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="res_partner_action_location" model="ir.actions.act_window">
+        <field name="name">Lieux</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_funeral_location', '=', True)]</field>
+        <field name="context">{'default_is_funeral_location': True, 'default_is_company': True}</field>
+        <field name="search_view_id" ref="res_partner_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajoutez les lieux de rassemblement (salon funéraire, église, cimetière).
+            </p>
+        </field>
+    </record>
+
+    <record id="res_partner_action_location_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="res_partner_view_list"/>
+        <field name="act_window_id" ref="res_partner_action_location"/>
     </record>
 </odoo>

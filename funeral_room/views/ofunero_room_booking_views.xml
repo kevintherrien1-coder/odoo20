@@ -9,7 +9,7 @@
                 <field name="room_id" filters="1"/>
                 <field name="event_type" filters="1"/>
                 <field name="deceased_id"/>
-                <field name="location"/>
+                <field name="location_id" filters="1"/>
                 <field name="user_id"/>
             </calendar>
         </field>
@@ -22,11 +22,11 @@
             <list string="Réservations des salles" decoration-muted="state == 'cancelled'">
                 <field name="date_start"/>
                 <field name="date_end"/>
+                <field name="location_id"/>
                 <field name="room_id"/>
                 <field name="name"/>
                 <field name="event_type" optional="show"/>
                 <field name="deceased_id" optional="show"/>
-                <field name="location" optional="show"/>
                 <field name="show_on_obituary" optional="show"/>
                 <field name="user_id" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
@@ -57,9 +57,9 @@
                     </div>
                     <group>
                         <group>
-                            <field name="room_id" options="{'no_create': True}"/>
-                            <field name="location" invisible="room_id" required="not room_id"
-                                   placeholder="ex. Église Saint-Michel, 5, rue de l'Église"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="room_id" options="{'no_create': True}"
+                                   domain="[('location_id', '=?', location_id)]"/>
                             <field name="date_start"/>
                             <field name="date_end" required="room_id"/>
                         </group>
@@ -95,7 +95,7 @@
                 <field name="name"/>
                 <field name="room_id"/>
                 <field name="deceased_id"/>
-                <field name="location"/>
+                <field name="location_id"/>
                 <filter name="filter_confirmed" string="Réservées" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="filter_cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
@@ -105,6 +105,7 @@
                         domain="[('date_end', '>=', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter name="filter_mine" string="Mes réservations" domain="[('user_id', '=', uid)]"/>
                 <group>
+                    <filter name="groupby_location" string="Lieu" context="{'group_by': 'location_id'}"/>
                     <filter name="groupby_room" string="Salle" context="{'group_by': 'room_id'}"/>
                     <filter name="groupby_event_type" string="Type" context="{'group_by': 'event_type'}"/>
                     <filter name="groupby_deceased" string="Défunt" context="{'group_by': 'deceased_id'}"/>

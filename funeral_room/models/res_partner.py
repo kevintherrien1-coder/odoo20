@@ -4,6 +4,19 @@ from odoo import api, fields, models
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
+    is_funeral_location = fields.Boolean(string='Lieu de rassemblement')
+    funeral_location_type = fields.Selection(
+        selection=[
+            ('funeral_home', 'Salon funéraire'),
+            ('church', 'Église'),
+            ('cemetery', 'Cimetière'),
+            ('other', 'Autre'),
+        ],
+        string='Type de lieu',
+    )
+    is_internal_location = fields.Boolean(string='Établissement interne')
+    room_ids = fields.One2many('ofunero.room', 'location_id', string='Salles')
+    delivery_service_ids = fields.One2many('ofunero.delivery.service', 'location_id', string='Dessertes')
     room_booking_ids = fields.One2many('ofunero.room.booking', 'deceased_id', string='Réservations de salle')
     room_booking_count = fields.Integer(
         string='Nombre de réservations de salle',

@@ -1,3 +1,6 @@
+from unittest.mock import patch
+
+from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
@@ -101,6 +104,26 @@ class TestObituaryCondolences(HttpCase):
         response = self._submit(website_url='http://spam.example.com')
         self.assertIn('condolence=sent', response.url)
         self.assertFalse(self._messages())
+
+    def test_failed_captcha_creates_nothing(self):
+        actions = []
+
+        def _verify_request_recaptcha_token(self, action):
+            actions.append(action)
+            raise UserError("CAPTCHA test")
+
+        with patch.object(self.env.registry['ir.http'], '_verify_request_recaptcha_token',
+                          _verify_request_recaptcha_token):
+            response = self._submit()
+        self.assertEqual(actions, ['funeral_condolence'])
+        self.assertIn('condolence=captcha', response.url)
+        self.assertIn('La vérification anti-robot a échoué.', response.text)
+        self.assertFalse(self._messages())
+
+    def test_form_has_captcha_and_presets(self):
+        text = self.url_open(self.deceased.get_obituary_url()).text
+        self.assertIn('data-captcha="funeral_condolence"', text)
+        self.assertIn('Sincères condoléances à toute la famille.', text)
 
     @mute_logger('odoo.http')
     def test_csrf_token_is_required(self):

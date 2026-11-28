@@ -1,4 +1,5 @@
 from odoo import http
+from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import email_normalize
 
@@ -27,7 +28,9 @@ class CondolenceObituaryController(DeceasedObituaryController):
             'condolence_name_max_length': AUTHOR_NAME_MAX_LENGTH,
             'condolence_message_max_length': MESSAGE_MAX_LENGTH,
             'condolence_relations': self._get_relation_selection(),
-            'condolence_status': kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error') else '',
+            'condolence_status': (
+                kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error', 'captcha') else ''
+            ),
         })
         return values
 
@@ -96,6 +99,11 @@ class CondolenceObituaryController(DeceasedObituaryController):
         if post.get(HONEYPOT_FIELD):
             # Pretend success so that the bot learns nothing.
             return request.redirect('%s?condolence=sent#o_funeral_condolence_form' % url)
+        try:
+            # Inactive (always passes) while no reCAPTCHA key is configured.
+            request.env['ir.http']._verify_request_recaptcha_token('funeral_condolence')
+        except UserError:
+            return request.redirect('%s?condolence=captcha#o_funeral_condolence_form' % url)
         values = self._get_condolence_values(post)
         if values is None:
             return request.redirect('%s?condolence=error#o_funeral_condolence_form' % url)

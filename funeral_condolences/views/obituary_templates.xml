@@ -34,7 +34,11 @@
                     Le message n'a pas pu être envoyé. Vérifiez votre nom, votre courriel et la longueur
                     du message, puis réessayez.
                 </div>
-                <form class="o_funeral_fields" t-att-action="condolence_form_action" method="post">
+                <div t-elif="condolence_status == 'captcha'" class="o_funeral_notice o_funeral_notice_error" role="alert">
+                    La vérification anti-robot a échoué. Patientez quelques secondes, puis réessayez.
+                </div>
+                <form class="o_funeral_fields o_funeral_condolence_form" t-att-action="condolence_form_action"
+                      method="post" data-captcha="funeral_condolence">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="o_funeral_hp" aria-hidden="true">
                         <label for="o_funeral_field_hp">Ne pas remplir ce champ</label>
@@ -67,9 +71,26 @@
                         </select>
                     </div>
                     <div>
-                        <label for="o_funeral_field_message" class="o_funeral_label">
-                            Votre message de sympathie <span class="o_funeral_req">*</span>
-                        </label>
+                        <div class="o_funeral_msghead">
+                            <label for="o_funeral_field_message" class="o_funeral_label">
+                                Votre message de sympathie <span class="o_funeral_req">*</span>
+                            </label>
+                            <div class="o_funeral_presets">
+                                <span class="o_funeral_presets_label">Besoin d’inspiration :</span>
+                                <button type="button" class="o_funeral_chipbtn o_funeral_preset"
+                                        data-text="Nos pensées les plus douces vous accompagnent dans cette épreuve. Recevez l’expression de nos plus sincères sympathies.">
+                                    Classique
+                                </button>
+                                <button type="button" class="o_funeral_chipbtn o_funeral_preset"
+                                        data-text="Je garde un souvenir chaleureux de sa générosité et de son sourire, qui resteront gravés dans nos cœurs. Toutes mes pensées vous accompagnent.">
+                                    Souvenir chaleureux
+                                </button>
+                                <button type="button" class="o_funeral_chipbtn o_funeral_preset"
+                                        data-text="Sincères condoléances à toute la famille.">
+                                    Sobre &amp; court
+                                </button>
+                            </div>
+                        </div>
                         <textarea class="o_funeral_input" id="o_funeral_field_message" name="message" rows="5"
                                   required="required" t-att-maxlength="condolence_message_max_length"/>
                         <label class="o_funeral_check">

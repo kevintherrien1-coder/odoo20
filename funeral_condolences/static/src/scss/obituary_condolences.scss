@@ -112,6 +112,47 @@
     }
 }
 
+.o_funeral_msghead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+
+    .o_funeral_label {
+        margin: 0;
+    }
+}
+
+.o_funeral_presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.o_funeral_presets_label {
+    color: $o-funeral-color-muted;
+    font-size: 14px;
+}
+
+.o_funeral_chipbtn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #EFEBE3;
+    color: $o-funeral-color-text;
+    font: 400 14px $o-funeral-font-body;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: #E4DED2;
+    }
+}
+
 .o_funeral_check {
     display: flex;
     gap: 10px;

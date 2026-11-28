@@ -1,6 +1,6 @@
 {
     'name': 'Gestion des messages de sympathie',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Sales/CRM',
     'summary': 'Messages de sympathie publiés par les proches d’un défunt',
     'description': """
@@ -15,7 +15,7 @@ Un contact (res.partner) publie un message en hommage à un défunt
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
-    'depends': ['funeral_deceased'],
+    'depends': ['funeral_deceased', 'google_recaptcha'],
     'data': [
         'security/ir.access.csv',
         'views/ofunero_condolence_views.xml',
@@ -25,6 +25,7 @@ Un contact (res.partner) publie un message en hommage à un défunt
     'assets': {
         'web.assets_frontend': [
             'funeral_condolences/static/src/scss/obituary_condolences.scss',
+            'funeral_condolences/static/src/interactions/condolence_presets.js',
         ],
     },
     'installable': True,

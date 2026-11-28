@@ -29,7 +29,7 @@ Un contact (res.partner) publie un message en hommage à un défunt
         ],
     },
     'installable': True,
-    'application': True,
+    'application': False,
     'auto_install': False,
     'license': 'LGPL-3',
 }

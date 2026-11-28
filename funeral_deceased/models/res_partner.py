@@ -2,6 +2,7 @@ import re
 import unicodedata
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import is_html_empty
 
 
@@ -43,6 +44,12 @@ class ResPartner(models.Model):
     def _compute_has_obituary(self):
         for partner in self:
             partner.has_obituary = not is_html_empty(partner.obituary_html)
+
+    @api.constrains('birth_date', 'death_date')
+    def _check_death_after_birth(self):
+        for partner in self:
+            if partner.birth_date and partner.death_date and partner.death_date < partner.birth_date:
+                raise ValidationError(self.env._("La date de décès ne peut pas précéder la date de naissance."))
 
     @staticmethod
     def _slugify(text):

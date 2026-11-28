@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 from odoo.addons.funeral_deceased.controllers.obituary import (
@@ -71,6 +72,19 @@ class TestObituaryPage(HttpCase):
         partner = self.env['res.partner'].create({'name': 'Vivant', 'obituary_published': True})
         response = self.url_open(partner.get_obituary_url())
         self.assertEqual(response.status_code, 404)
+
+    def test_wrong_slug_redirects_to_canonical_url(self):
+        response = self.url_open(
+            '/avis-de-deces/ancien-nom-%d?condolence=sent' % self.deceased.id,
+            allow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 301)
+        self.assertTrue(response.headers['Location'].endswith(
+            '%s?condolence=sent' % self.deceased.get_obituary_url()))
+
+    def test_death_before_birth_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.deceased.death_date = '1941-01-01'
 
     def test_photo_of_unpublished_obituary_is_not_found(self):
         self.deceased.obituary_published = False

@@ -82,6 +82,12 @@ class TestObituaryCondolences(HttpCase):
         text = self.url_open(self.deceased.get_obituary_url()).text
         self.assertNotIn('o_funeral_mcard_rel', text)
 
+    def test_condolence_count(self):
+        self._submit()
+        self._submit(author_name='Luc')
+        self.deceased.invalidate_recordset(['condolence_count'])
+        self.assertEqual(self.deceased.condolence_count, 2)
+
     def test_private_message(self):
         self._submit(is_private='1')
         self.assertEqual(self._messages().visibility, 'family')

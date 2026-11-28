@@ -60,6 +60,9 @@ class TestObituaryEvents(HttpCase):
         response = self.url_open(self.deceased.get_obituary_url())
         self.assertIn('Cérémonie', response.text)
 
+    def test_event_count(self):
+        self.assertEqual(self.deceased.event_count, 1)
+
     def test_end_before_start_is_rejected(self):
         with self.assertRaises(ValidationError):
             self.event.date_end = '2026-12-03 18:00:00'

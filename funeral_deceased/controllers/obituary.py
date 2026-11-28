@@ -83,6 +83,11 @@ class DeceasedObituaryController(http.Controller):
         partner = self._get_obituary_partner(slug)
         if not partner:
             return request.not_found()
+        canonical_url = partner.get_obituary_url()
+        if '/avis-de-deces/%s' % slug != canonical_url:
+            # Old or mistyped name in the address: one canonical page per obituary.
+            query = request.httprequest.query_string.decode()
+            return request.redirect('%s?%s' % (canonical_url, query) if query else canonical_url, code=301)
         values = self._prepare_obituary_values(partner, **kwargs)
         return request.render('funeral_deceased.deceased_obituary_page', values)
 

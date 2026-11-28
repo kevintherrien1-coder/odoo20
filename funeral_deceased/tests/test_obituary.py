@@ -5,7 +5,6 @@ from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.addons.funeral_deceased.controllers.obituary import (
     format_date_fr,
     format_time_fr,
-    split_paragraphs,
 )
 
 
@@ -19,10 +18,6 @@ class TestObituaryFormat(TransactionCase):
     def test_format_time_fr(self):
         self.assertEqual(format_time_fr(datetime(2026, 12, 3, 14, 0)), '14 h')
         self.assertEqual(format_time_fr(datetime(2026, 12, 3, 14, 5)), '14 h 05')
-
-    def test_split_paragraphs(self):
-        self.assertEqual(split_paragraphs("Un.\n\n  Deux. \n"), ['Un.', 'Deux.'])
-        self.assertEqual(split_paragraphs(False), [])
 
 
 @tagged('post_install', '-at_install')

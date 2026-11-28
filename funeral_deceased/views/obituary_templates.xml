@@ -76,12 +76,6 @@
 
                     <div id="o_funeral_main" class="o_funeral_main">
                         <div t-if="obituary_html" class="o_funeral_avis" t-out="obituary_html"/>
-                        <section t-if="biography_paragraphs" class="o_funeral_bio" aria-labelledby="o_funeral_bio_title">
-                            <h2 id="o_funeral_bio_title" class="o_funeral_h2">Sa vie</h2>
-                            <div class="o_funeral_avis">
-                                <p t-foreach="biography_paragraphs" t-as="paragraph" t-out="paragraph"/>
-                            </div>
-                        </section>
                     </div>
                 </div>
             </div>

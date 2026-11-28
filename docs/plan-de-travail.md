@@ -26,6 +26,9 @@ Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaq
   `funeral_deceased` 20.0.1.2.0 ; `funeral_events` et `funeral_condolences` réinstallés
   (données de test supprimées). Les modules gardent leur nom `funeral_*`.
 - Gabarit d'icône `funeral_deceased.icon` prêt pour les étapes 6 et 7.
+- **Retraits du 28 novembre** : bloc « Sa vie » et champ `biography`, ancienne maquette
+  `docs/maquette/` (seul le canevas épinglé fait foi) ; bloc « Faire un don en son nom »
+  retiré du plan pour l'instant.
 - **Retrait de `plant_tree`** (28 novembre, sans migration) : les gestes (arbre, don) seront
   repensés avec la boutique en ligne et l'achat commémoratif (étape 8).
 
@@ -42,15 +45,13 @@ Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaq
 3. **Étape 7 (formulaire JS)** : champ « Lien avec le défunt », boutons d'inspiration,
    reCAPTCHA (`google_recaptcha` installé, jeton côté client). Seule l'option « Message
    seulement » active.
-4. **Bloc « Faire un don en son nom »** : `donation_partner_id`, `donation_url` sur le défunt.
-5. **Restes de l'audit** :
-   - modération réservée à un groupe `funeral_condolences.group_condolence_moderator`
-     (aujourd'hui tout employé peut publier, et lit les messages « famille ») ;
+4. **Restes de l'audit** (la modération reste ouverte à tous les employés, y compris la
+   lecture des messages « famille » : choix de Kevin, pas de groupe dédié) :
    - `application: True` sur `funeral_events` et `funeral_condolences` → `False` ;
    - compteurs `event_count` / `condolence_count` en `_read_group` au lieu de `len()` ;
    - contrainte `death_date >= birth_date` ;
    - redirection 301 vers l'adresse canonique si le slug ne correspond pas au nom.
-6. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
+5. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
    Kevin travaille à part. Ne pas commencer sans sa demande.
 
 Pour chaque étape : ouvre Claude Code dans `C:\Dev\custom-addons\odoo20`, passe en **mode plan**
@@ -109,12 +110,12 @@ Garde le rapport. Les étapes 2 et suivantes en tiennent compte.
 > skill odoo-guidelines « Anchor view inheritance ») et du contrôleur. Renomme `main.py`
 > selon la convention. Aucun changement visuel à cette étape.
 
-## Étape 4 : page sur `website.layout` et styles de la maquette
+## Étape 4 : page sur `website.layout` et styles du canevas
 
-> Reproduis la structure de `docs/maquette/avis-deces.html` dans le gabarit de
+> Reproduis la structure de le canevas épinglé dans le gabarit de
 > `funeral_deceased` : bandeau (heading_label, nom, années), colonne de gauche (photo,
 > Imprimer/Partager) et texte de l'avis. La page doit hériter de `website.layout` (le
-> header/footer de la maquette ne sont que des représentations). Déplace le CSS dans
+> header/footer du canevas ne sont que des représentations). Déplace le CSS dans
 > `static/src/scss/` (déclaré dans `assets` du manifeste, règles SCSS du skill
 > odoo-web-guidelines), polices Fraunces et Inter copiées dans `static/` (pas de Google
 > Fonts). Ajoute le champ `heading_label`. Passe `obituary` en Html si c'est justifié (dis-moi
@@ -122,7 +123,7 @@ Garde le rapport. Les étapes 2 et suivantes en tiennent compte.
 
 ## Étape 5 : bloc des événements
 
-> Dans `funeral_events`, ajoute à la page les cartes d'événements de la maquette (date en
+> Dans `funeral_events`, ajoute à la page les cartes d'événements du canevas (date en
 > colonne, titre, heures au format « 14 h à 21 h », lieu, adresse, lien Itinéraire, bouton
 > Envoyer des fleurs). Propose le modèle de données pour le lieu (garder `location` ou passer
 > à `venue_partner_id`) et attends mon choix.
@@ -135,9 +136,9 @@ Garde le rapport. Les étapes 2 et suivantes en tiennent compte.
 
 ## Étape 7 : formulaire et comportement JS
 
-> Refais le formulaire de la maquette (nom, courriel, lien, message, boutons d'inspiration,
-> message privé, choix du geste avec le résumé). Le comportement de la balise `<script>` de la
-> maquette doit être réécrit avec le pattern JS public d'Odoo 20 : trouve comment
+> Refais le formulaire du canevas (nom, courriel, lien, message, boutons d'inspiration,
+> message privé, choix du geste avec le résumé). Le comportement du script du
+> canevas doit être réécrit avec le pattern JS public d'Odoo 20 : trouve comment
 > `addons/website` le fait aujourd'hui et montre-moi l'exemple avant de coder. Pour l'instant,
 > seule l'option « Message seulement » est active (les gestes payants viennent à l'étape 8).
 

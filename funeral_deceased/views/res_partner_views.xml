@@ -30,9 +30,6 @@
                         <field name="heading_label" placeholder="En souvenir de"/>
                         <field name="obituary_html" nolabel="1" colspan="2"/>
                     </group>
-                    <group string="Biographie">
-                        <field name="biography" nolabel="1" colspan="2"/>
-                    </group>
                 </page>
             </xpath>
         </field>

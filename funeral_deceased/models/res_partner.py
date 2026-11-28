@@ -28,11 +28,6 @@ class ResPartner(models.Model):
         sanitize=True,
         help="Texte de l'avis de décès publié sur le site.",
     )
-    biography = fields.Text(
-        string='Biographie',
-        translate=True,
-        help="Récit de la vie du défunt, affiché dans la section « Sa vie ».",
-    )
     has_obituary = fields.Boolean(
         string='A un avis de décès',
         compute='_compute_has_obituary',

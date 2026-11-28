@@ -69,7 +69,7 @@ Copiés tels quels de `C:/Dev/Odoo20/skills`. Utilise-les systématiquement :
 
 | Module | Rôle | Dépend de |
 |---|---|---|
-| `funeral_deceased` | Étend `res.partner` (défunt, dates, lieux, `heading_label`, `obituary_html`, photo dans `image_1920`), page publique `/avis-de-deces/<slug>-<id>`, gabarit d'icône `funeral_deceased.icon` | `website` |
+| `funeral_deceased` | Étend `res.partner` (défunt, dates, lieux, `heading_label`, `obituary_html`, photo dans `image_1920`; pas de biographie), page publique `/avis-de-deces/<slug>-<id>`, gabarit d'icône `funeral_deceased.icon` | `website` |
 | `funeral_events` | Modèle `ofunero.service.event` (exposition, funérailles, réception, inhumation) et son bloc sur la page | `funeral_deceased` |
 | `funeral_condolences` | Modèle `ofunero.condolence` (auteur saisi, visibilité, modération, `plant_tree`), formulaire public et bloc des messages | `funeral_deceased` |
 | `vending` | Machine distributrice (projet séparé : n'y touche pas sans demande explicite) | `product`, `stock`, `website`, `payment` |
@@ -86,10 +86,10 @@ contact de la société du site, `America/Toronto` par défaut).
 
 ## Page d'avis de décès : référence visuelle
 
-- Référence approuvée : le canevas de design « Avis de décès – base Odoo 20 »
+- Seule référence : le canevas de design épinglé « Avis de décès – base Odoo 20 »
   (https://claude.ai/artifact/Czeghsw4TBtGmKWNDkJyVF, fichier `project/Main.dc.html`, icônes
-  dans `project/Icone.dc.html`). Il remplace `docs/maquette/avis-deces.html` en cas d'écart,
-  y compris pour les noms de modèles et de champs. Il sert de **spécification** : reproduis
+  dans `project/Icone.dc.html`), y compris pour les noms de modèles et de champs. L'ancienne
+  maquette HTML a été supprimée. Il sert de **spécification** : reproduis
   le rendu et le comportement, mais en vrai QWeb, en SCSS déclaré dans `assets` et avec le
   pattern JS d'Odoo 20. Ne le colle pas tel quel.
 - Correspondance entre blocs et champs, et champs manquants : `docs/correspondance-champs.md`.

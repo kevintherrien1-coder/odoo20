@@ -174,9 +174,13 @@ $o-funeral-breakpoint: 900px;
     }
 }
 
-.o_funeral_avis p {
-    margin: 0 0 18px;
-    font-size: 18px;
+.o_funeral_avis {
+    margin-bottom: 56px;
+
+    p {
+        margin: 0 0 18px;
+        font-size: 18px;
+    }
 }
 
 .o_funeral_h2 {
@@ -185,10 +189,6 @@ $o-funeral-breakpoint: 900px;
     font-family: $o-funeral-font-title;
     font-size: 32px;
     font-weight: 400;
-}
-
-.o_funeral_bio {
-    margin-bottom: 56px;
 }
 
 .o_funeral_icon {

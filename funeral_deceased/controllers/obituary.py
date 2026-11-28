@@ -30,11 +30,6 @@ def format_time_fr(value):
     return '%d h' % value.hour
 
 
-def split_paragraphs(text):
-    """Split a plain text field into its non-empty lines, one per paragraph."""
-    return [line.strip() for line in (text or '').splitlines() if line.strip()]
-
-
 class DeceasedObituaryController(http.Controller):
 
     def _get_obituary_tz(self):
@@ -79,7 +74,6 @@ class DeceasedObituaryController(http.Controller):
             'birth_year': partner.birth_date.year if partner.birth_date else '',
             'death_year': partner.death_date.year if partner.death_date else '',
             'obituary_html': '' if is_html_empty(partner.obituary_html) else partner.obituary_html,
-            'biography_paragraphs': split_paragraphs(partner.biography),
             'has_photo': has_photo,
             'photo_url': '/avis-de-deces/%d/photo' % partner.id if has_photo else '',
         }

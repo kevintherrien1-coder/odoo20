@@ -5,8 +5,8 @@ argument-hint: <numéro ou description de l'étape>
 
 Étape à réaliser : $ARGUMENTS (voir `docs/plan-de-travail.md`).
 
-1. Lis les fichiers concernés, la maquette `docs/maquette/avis-deces.html` et
-   `docs/correspondance-champs.md` si l'étape touche la page publique.
+1. Lis les fichiers concernés et, si l'étape touche la page publique, le canevas épinglé
+   « Avis de décès – base Odoo 20 » (voir CLAUDE.md) et `docs/correspondance-champs.md`.
 2. Vérifie dans `C:/Dev/Odoo20` comment Odoo 20 fait la même chose (trouve un exemple réel).
 3. Présente un plan court : fichiers créés ou modifiés, champs, routes et tests. **Attends
    mon OK.**

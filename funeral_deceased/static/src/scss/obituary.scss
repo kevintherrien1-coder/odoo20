@@ -84,6 +84,10 @@ $o-funeral-breakpoint: 900px;
 }
 
 .o_funeral_side {
+    // The website styles make every <section> (the hero) position: relative,
+    // which paints it over a static column: lift the overlapping column.
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 20px;

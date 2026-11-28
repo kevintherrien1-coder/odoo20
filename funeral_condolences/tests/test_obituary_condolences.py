@@ -60,6 +60,25 @@ class TestObituaryCondolences(HttpCase):
         self.assertEqual(message.author_name, 'Imposteur')
         self.assertFalse(message.author_id)
 
+    def test_relation_is_stored_and_shown(self):
+        self._submit(relation='neighbor')
+        message = self._messages()
+        self.assertEqual(message.relation, 'neighbor')
+        message.action_publish()
+        text = self.url_open(self.deceased.get_obituary_url()).text
+        self.assertIn('<div class="o_funeral_mcard_rel">Voisin(e) / Connaissance</div>', text)
+
+    def test_unknown_relation_is_ignored(self):
+        response = self._submit(relation='admin')
+        self.assertIn('condolence=sent', response.url)
+        self.assertFalse(self._messages().relation)
+
+    def test_other_relation_is_not_shown(self):
+        self._submit(relation='other')
+        self._messages().action_publish()
+        text = self.url_open(self.deceased.get_obituary_url()).text
+        self.assertNotIn('o_funeral_mcard_rel', text)
+
     def test_private_message(self):
         self._submit(is_private='1')
         self.assertEqual(self._messages().visibility, 'family')

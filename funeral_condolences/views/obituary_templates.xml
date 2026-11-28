@@ -8,7 +8,11 @@
                 <ul t-if="condolences" class="o_funeral_mgrid">
                     <li t-foreach="condolences" t-as="condolence" class="o_funeral_mcard">
                         <div class="o_funeral_mcard_head">
-                            <h3 class="o_funeral_mcard_name" t-out="condolence['author']"/>
+                            <div>
+                                <h3 class="o_funeral_mcard_name" t-out="condolence['author']"/>
+                                <div t-if="condolence['relation']" class="o_funeral_mcard_rel"
+                                     t-out="condolence['relation']"/>
+                            </div>
                             <time class="o_funeral_mcard_date" t-att-datetime="condolence['date_iso']"
                                   t-out="condolence['date']"/>
                         </div>
@@ -51,6 +55,16 @@
                         </label>
                         <input class="o_funeral_input" type="email" id="o_funeral_field_email" name="author_email"
                                autocomplete="email" required="required" maxlength="254"/>
+                    </div>
+                    <div>
+                        <label for="o_funeral_field_relation" class="o_funeral_label">
+                            Lien avec le défunt ou la famille
+                        </label>
+                        <select class="o_funeral_input" id="o_funeral_field_relation" name="relation">
+                            <option value="">Choisir…</option>
+                            <option t-foreach="condolence_relations" t-as="relation"
+                                    t-att-value="relation[0]" t-out="relation[1]"/>
+                        </select>
                     </div>
                     <div>
                         <label for="o_funeral_field_message" class="o_funeral_label">

@@ -41,6 +41,18 @@ class OfuneroCondolence(models.Model):
         help="Contact Odoo associé par un employé, le cas échéant. "
              "Le formulaire public ne le remplit jamais.",
     )
+    relation = fields.Selection(
+        selection=[
+            ('friend', 'Ami(e) de la famille'),
+            ('colleague', 'Ancien(ne) collègue'),
+            ('student', 'Ancien(ne) élève'),
+            ('family', 'Membre de la famille'),
+            ('neighbor', 'Voisin(e) / Connaissance'),
+            ('other', 'Autre'),
+        ],
+        string='Lien avec le défunt',
+        help="Lien indiqué par l'auteur, affiché sous son nom (sauf « Autre »).",
+    )
     message = fields.Text(
         string='Message',
         required=True,

@@ -26,9 +26,15 @@ class CondolenceObituaryController(DeceasedObituaryController):
             'condolence_honeypot_field': HONEYPOT_FIELD,
             'condolence_name_max_length': AUTHOR_NAME_MAX_LENGTH,
             'condolence_message_max_length': MESSAGE_MAX_LENGTH,
+            'condolence_relations': self._get_relation_selection(),
             'condolence_status': kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error') else '',
         })
         return values
+
+    def _get_relation_selection(self):
+        """Return the (value, label) pairs of ofunero.condolence.relation."""
+        field = request.env['ofunero.condolence']._fields['relation']
+        return field._description_selection(request.env)
 
     def _get_obituary_condolences(self, partner):
         # sudo: ofunero.condolence is not readable by the public user; only
@@ -39,14 +45,17 @@ class CondolenceObituaryController(DeceasedObituaryController):
             ('state', '=', 'published'),
             ('visibility', 'in', ('public', 'anonymous')),
         ], order='date desc, id desc')
+        relation_labels = dict(self._get_relation_selection())
         result = []
         for message in messages:
             local_date = self._to_local(message.date)
+            show_relation = message.relation and message.relation != 'other'
             result.append({
                 'author': (
                     request.env._("Un proche") if message.visibility == 'anonymous'
                     else message.author_name
                 ),
+                'relation': relation_labels[message.relation] if show_relation else '',
                 'date': format_date_fr(local_date),
                 'date_iso': local_date.date().isoformat(),
                 'message': message.message,
@@ -64,9 +73,14 @@ class CondolenceObituaryController(DeceasedObituaryController):
             return None
         if not email or len(email) > EMAIL_MAX_LENGTH:
             return None
+        # Optional: an unknown value is ignored rather than rejecting the message.
+        relation = post.get('relation')
+        if relation not in dict(self._get_relation_selection()):
+            relation = False
         return {
             'author_name': author_name,
             'author_email': email,
+            'relation': relation,
             'message': message,
             'visibility': 'family' if post.get('is_private') else 'public',
             'state': 'draft',

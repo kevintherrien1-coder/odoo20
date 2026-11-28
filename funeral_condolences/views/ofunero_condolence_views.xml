@@ -13,6 +13,7 @@
                 <field name="author_name"/>
                 <field name="author_email" optional="hide"/>
                 <field name="author_id" optional="hide"/>
+                <field name="relation" optional="show"/>
                 <field name="visibility"/>
                 <field name="state" widget="badge"/>
             </list>
@@ -45,6 +46,7 @@
                             <field name="date"/>
                         </group>
                         <group>
+                            <field name="relation"/>
                             <field name="visibility"/>
                             <field name="moderated_by" readonly="1"/>
                         </group>

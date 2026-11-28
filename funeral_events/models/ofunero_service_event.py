@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class OfuneroServiceEvent(models.Model):
@@ -19,7 +20,7 @@ class OfuneroServiceEvent(models.Model):
     event_type = fields.Selection(
         selection=[
             ('visitation', 'Exposition'),
-            ('funeral', 'Funérailles'),
+            ('funeral', 'Cérémonie'),
             ('reception', 'Réception'),
             ('burial', 'Inhumation'),
             ('other', 'Autre'),
@@ -39,6 +40,21 @@ class OfuneroServiceEvent(models.Model):
             ('cancelled', 'Annulé'),
         ],
         string='État',
-        default='confirmed',
+        default='draft',
         required=True,
     )
+
+    @api.constrains('date_start', 'date_end')
+    def _check_dates(self):
+        for event in self:
+            if event.date_end and event.date_end < event.date_start:
+                raise ValidationError(self.env._("La fin d'un événement ne peut pas précéder son début."))
+
+    def action_confirm(self):
+        self.state = 'confirmed'
+
+    def action_cancel(self):
+        self.state = 'cancelled'
+
+    def action_draft(self):
+        self.state = 'draft'

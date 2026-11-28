@@ -1,3 +1,4 @@
+from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 
 
@@ -44,3 +45,21 @@ class TestObituaryEvents(HttpCase):
         response = self.url_open(self.deceased.get_obituary_url())
         self.assertNotIn('Jeudi 3 décembre', response.text)
         self.assertIn('Les dates des rassemblements seront annoncées prochainement.', response.text)
+
+    def test_new_event_is_draft(self):
+        event = self.env['ofunero.service.event'].create({
+            'name': 'Messe',
+            'deceased_id': self.deceased.id,
+            'event_type': 'funeral',
+            'date_start': '2026-12-04 16:00:00',
+            'location': 'Église Saint-Michel',
+        })
+        self.assertEqual(event.state, 'draft')
+        event.action_confirm()
+        self.assertEqual(event.state, 'confirmed')
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertIn('Cérémonie', response.text)
+
+    def test_end_before_start_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.event.date_end = '2026-12-03 18:00:00'

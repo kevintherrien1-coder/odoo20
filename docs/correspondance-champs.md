@@ -29,11 +29,11 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 | Bloc | Champ | État | Note |
 |---|---|---|---|
 | Jour, date, mois | `date_start` | ✅ | En heure locale (`_to_local`). |
-| Titre (Exposition, Cérémonie) | `event_type` | 🟡 | Libellé de la sélection. Le canevas dit « Cérémonie », la sélection dit « Funérailles » : à trancher (étape 5). |
+| Titre (Exposition, Cérémonie) | `event_type` | 🟡 | Libellé de la sélection. Le canevas dit « Cérémonie », la sélection dit « Funérailles » : on suit le canevas (étape 5). |
 | Heures (14 h à 21 h) | `date_start`, `date_end` | ✅ | Format québécois, « Jeudi 3 décembre · 14 h à 21 h ». |
-| Lieu et adresse | `location` (Char) | 🟡 | Un seul champ texte. Le canevas sépare le nom du lieu et l'adresse : `venue_partner_id` proposé (étape 5). |
-| Lien Itinéraire | `location` | ✅ | Google Maps, adresse encodée. |
-| Bouton « Envoyer des fleurs » | — | ❌ | `flower_url` proposé (étape 5). Lié plus tard au module de vente en ligne. |
+| Lieu et adresse | `location` (Char) | 🟡 | Un seul champ texte. Le modèle du lieu sera fait avec la boutique : c'est aussi le lieu de livraison (emplacement interne ou externe, à trancher). |
+| Lien Itinéraire | `location` | 🟡 | Google Maps, adresse encodée. À refaire sur le lieu de livraison (boutique). |
+| Bouton « Envoyer des fleurs » | — | ❌ | Reporté à la boutique en ligne. |
 | Filtre | `state = confirmed` | ✅ | Défaut actuel `confirmed` : passer à `draft` (étape 5). |
 
 ## Messages de sympathie (`ofunero.condolence`, module `funeral_condolences`)

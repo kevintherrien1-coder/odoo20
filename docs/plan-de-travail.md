@@ -31,13 +31,11 @@ Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaq
 
 ### Reste à faire, dans l'ordre
 
-1. **Étape 5 (événements)** : en attente des choix de Kevin :
-   - lieu : `venue_partner_id` (Many2one `res.partner`, nom + adresse du contact,
-     recommandé) ou garder `location` + champ `address` ;
-   - bouton « Envoyer des fleurs » : `flower_url` facultatif par événement (recommandé),
-     adresse unique dans les paramètres du site, ou pas de bouton pour l'instant ;
-   - libellé de `funeral` : « Cérémonie » (canevas) ou « Funérailles » (actuel).
-   Inclure aussi : `state` par défaut `draft` et contrainte `date_end >= date_start`.
+1. **Étape 5 (événements)**, réduite : libellé de `funeral` selon le canevas
+   (« Cérémonie »), `state` par défaut `draft` et contrainte `date_end >= date_start`.
+   Reportés à la boutique en ligne (décision du 28 novembre) : modèle du lieu (le lieu de
+   l'événement sera le lieu de livraison, emplacement interne ou externe à trancher), lien
+   Itinéraire refait sur ce lieu, bouton « Envoyer des fleurs ». On garde `location` d'ici là.
 2. **Étape 6 (messages)** : `relation` et grille des messages. Pas de `tribute_type`, de
    compteurs, de mur commémoratif ni de puces de geste : reportés à l'achat commémoratif
    (étape 8).

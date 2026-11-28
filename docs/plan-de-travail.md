@@ -2,8 +2,8 @@
 
 ## État au 28 novembre 2026 (à lire en premier)
 
-Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaque étape.
-22 tests passent (`--test-tags /funeral_deceased,/funeral_events,/funeral_condolences`).
+On commite après chaque étape. 32 tests passent
+(`--test-tags /funeral_deceased,/funeral_events,/funeral_condolences`).
 
 ### Fait
 
@@ -20,38 +20,35 @@ Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaq
   (`aside#o_funeral_side`, `div#o_funeral_main`) par `funeral_events` et
   `funeral_condolences`.
 - **Étape 4 (page de base)** : faite. Bandeau (`heading_label`, nom, années), photo,
-  Imprimer/Partager (interaction JS), texte de l'avis, « Sa vie ».
+  Imprimer/Partager (interaction JS), texte de l'avis.
 - **Adoption des noms du canevas** : `ofunero.service.event`, `ofunero.condolence`,
   `image_1920` (photo du défunt = avatar du contact), `obituary_html` (Html). Migration
-  `funeral_deceased` 20.0.1.2.0 ; `funeral_events` et `funeral_condolences` réinstallés
-  (données de test supprimées). Les modules gardent leur nom `funeral_*`.
-- Gabarit d'icône `funeral_deceased.icon` prêt pour les étapes 6 et 7.
-- **Retraits du 28 novembre** : bloc « Sa vie » et champ `biography`, ancienne maquette
-  `docs/maquette/` (seul le canevas épinglé fait foi) ; bloc « Faire un don en son nom »
-  retiré du plan pour l'instant.
-- **Retrait de `plant_tree`** (28 novembre, sans migration) : les gestes (arbre, don) seront
-  repensés avec la boutique en ligne et l'achat commémoratif (étape 8).
+  `funeral_deceased` 20.0.1.2.0. Les modules gardent leur nom `funeral_*`.
+- **Étape 5 (événements), réduite** : libellé « Cérémonie », événements créés en `draft`
+  (boutons Confirmer / Annuler / Remettre en brouillon), contrainte `date_end >= date_start`.
+- **Étape 6 (messages)** : champ `relation` (sélection facultative, validée côté serveur),
+  affiché sous le nom de l'auteur sauf « Autre ».
+- **Étape 7 (formulaire)** : select « Lien avec le défunt », boutons d'inspiration
+  (interaction `funeral_condolences.condolence_presets`), reCAPTCHA v3 par `google_recaptcha`
+  (`data-captcha="funeral_condolence"` + `_verify_request_recaptcha_token` dans le
+  contrôleur ; inactif tant qu'aucune clé n'est configurée).
+- **Restes de l'audit** : `application: False`, compteurs en `_read_group`, contrainte
+  `death_date >= birth_date`, redirection 301 vers l'adresse canonique. La modération reste
+  ouverte à tous les employés, y compris la lecture des messages « famille » (choix de Kevin).
+- **Retraits et reports du 28 novembre** :
+  - bloc « Sa vie » et champ `biography` ; ancienne maquette `docs/maquette/` (seul le
+    canevas épinglé fait foi) ; bloc « Faire un don en son nom » retiré pour l'instant ;
+  - `plant_tree` retiré sans migration : gestes (arbre, don), compteurs, mur commémoratif et
+    puces de geste attendent l'achat commémoratif (étape 8) ;
+  - modèle du lieu (aussi lieu de livraison, emplacement interne ou externe à trancher),
+    lien Itinéraire et bouton « Envoyer des fleurs » attendent la boutique. On garde
+    `location` d'ici là.
 
-### Reste à faire, dans l'ordre
+### Reste à faire
 
-1. **Étape 5 (événements)**, réduite : libellé de `funeral` selon le canevas
-   (« Cérémonie »), `state` par défaut `draft` et contrainte `date_end >= date_start`.
-   Reportés à la boutique en ligne (décision du 28 novembre) : modèle du lieu (le lieu de
-   l'événement sera le lieu de livraison, emplacement interne ou externe à trancher), lien
-   Itinéraire refait sur ce lieu, bouton « Envoyer des fleurs ». On garde `location` d'ici là.
-2. **Étape 6 (messages)** : `relation` et grille des messages. Pas de `tribute_type`, de
-   compteurs, de mur commémoratif ni de puces de geste : reportés à l'achat commémoratif
-   (étape 8).
-3. **Étape 7 (formulaire JS)** : champ « Lien avec le défunt », boutons d'inspiration,
-   reCAPTCHA (`google_recaptcha` installé, jeton côté client). Seule l'option « Message
-   seulement » active.
-4. **Restes de l'audit** (la modération reste ouverte à tous les employés, y compris la
-   lecture des messages « famille » : choix de Kevin, pas de groupe dédié) :
-   - `application: True` sur `funeral_events` et `funeral_condolences` → `False` ;
-   - compteurs `event_count` / `condolence_count` en `_read_group` au lieu de `len()` ;
-   - contrainte `death_date >= birth_date` ;
-   - redirection 301 vers l'adresse canonique si le slug ne correspond pas au nom.
-5. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
+1. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
+   select, reCAPTCHA avec une vraie clé).
+2. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
    Kevin travaille à part. Ne pas commencer sans sa demande.
 
 Pour chaque étape : ouvre Claude Code dans `C:\Dev\custom-addons\odoo20`, passe en **mode plan**

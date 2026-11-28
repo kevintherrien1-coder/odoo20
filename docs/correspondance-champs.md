@@ -28,12 +28,12 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 | Bloc | Champ | État | Note |
 |---|---|---|---|
 | Jour, date, mois | `date_start` | ✅ | En heure locale (`_to_local`). |
-| Titre (Exposition, Cérémonie) | `event_type` | 🟡 | Libellé de la sélection. Le canevas dit « Cérémonie », la sélection dit « Funérailles » : on suit le canevas (étape 5). |
+| Titre (Exposition, Cérémonie) | `event_type` | ✅ | Libellé de la sélection (`funeral` = « Cérémonie », comme le canevas). |
 | Heures (14 h à 21 h) | `date_start`, `date_end` | ✅ | Format québécois, « Jeudi 3 décembre · 14 h à 21 h ». |
 | Lieu et adresse | `location` (Char) | 🟡 | Un seul champ texte. Le modèle du lieu sera fait avec la boutique : c'est aussi le lieu de livraison (emplacement interne ou externe, à trancher). |
 | Lien Itinéraire | `location` | 🟡 | Google Maps, adresse encodée. À refaire sur le lieu de livraison (boutique). |
-| Bouton « Envoyer des fleurs » | — | ❌ | Reporté à la boutique en ligne. |
-| Filtre | `state = confirmed` | ✅ | Défaut actuel `confirmed` : passer à `draft` (étape 5). |
+| Bouton « Envoyer des fleurs » | — | ⏸ | Reporté à la boutique en ligne. |
+| Filtre | `state = confirmed` | ✅ | Créé en `draft`, à confirmer dans le formulaire. Fin ≥ début (contrainte). |
 
 ## Messages de sympathie (`ofunero.condolence`, module `funeral_condolences`)
 
@@ -41,10 +41,10 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 |---|---|---|---|
 | Nom de l'auteur | `author_name` | ✅ | Saisi dans le formulaire. « Un proche » si `visibility = anonymous`. `author_id` : facultatif, rempli seulement par un employé. |
 | Courriel | `author_email` | ✅ | Obligatoire, normalisé, jamais affiché. |
-| Lien (Voisins, Ancienne élève…) | `relation` | ❌ | Selection (friend, colleague, student, family, neighbor, other). Select du formulaire dans le canevas. |
+| Lien (Voisins, Ancienne élève…) | `relation` | ✅ | Selection facultative (friend, colleague, student, family, neighbor, other), libellés du select du canevas. Pas affiché si vide ou « Autre ». |
 | Date | `date` | ✅ | « 25 novembre 2026 », en heure locale. |
 | Texte | `message` | ✅ | Affiché entre « ». |
-| Puce de geste (lampion, arbre, fleurs) | — | ❌ | `plant_tree` retiré le 28 novembre 2026, sans migration. Les gestes (arbre, don) seront repensés avec la boutique en ligne et l'achat commémoratif (étape 8). |
+| Puce de geste (lampion, arbre, fleurs) | — | ⏸ | `plant_tree` retiré le 28 novembre 2026, sans migration. Les gestes (arbre, don) seront repensés avec la boutique en ligne et l'achat commémoratif (étape 8). |
 | Case « Message privé » | `visibility = family` | ✅ | Coché → `family`. |
 | Modération | `state` | ✅ | Créé en `draft`, affiché si `published`. |
 
@@ -52,18 +52,18 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 
 | Bloc | Calcul | État |
 |---|---|---|
-| Compteurs (3 lampions, 2 arbres, 2 bouquets) | À définir avec l'achat commémoratif (étape 8) | ❌ |
-| Mur commémoratif | À définir avec l'achat commémoratif (étape 8) | ❌ |
+| Compteurs (3 lampions, 2 arbres, 2 bouquets) | À définir avec l'achat commémoratif (étape 8) | ⏸ |
+| Mur commémoratif | À définir avec l'achat commémoratif (étape 8) | ⏸ |
 
 ## Formulaire (canevas)
 
 | Élément | État | Note |
 |---|---|---|
 | Nom, courriel, message, message privé | ✅ | Validation serveur, champ piège, CSRF. |
-| Lien avec le défunt | ❌ | Avec `relation`. |
-| Boutons d'inspiration (Classique, Souvenir chaleureux, Sobre & court) | ❌ | JS (étape 7). |
-| Choix du geste, résumé, zone de paiement | ❌ | Module de vente en ligne (étape 8, à part). |
-| reCAPTCHA | ❌ | `google_recaptcha` est installé ; demande le jeton côté client (étape 7). |
+| Lien avec le défunt | ✅ | Select avec `relation`, option vide « Choisir… ». |
+| Boutons d'inspiration (Classique, Souvenir chaleureux, Sobre & court) | ✅ | Interaction `funeral_condolences.condolence_presets`. Textes dans le gabarit (`data-text`), tournés au neutre (pas « elle »). |
+| Choix du geste, résumé, zone de paiement | ⏸ | Module de vente en ligne (étape 8, à part). |
+| reCAPTCHA | ✅ | v3 par `google_recaptcha` : `data-captcha="funeral_condolence"`, vérifié dans le contrôleur. Inactif tant qu'aucune clé n'est configurée. |
 
 ## Gestes payants (paiement)
 

@@ -3,6 +3,7 @@ import { loadBundle } from "@web/core/assets";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { removeBackground } from "./background_remover";
 import {
     composeBackground,
     effectiveBackground,
@@ -15,6 +16,18 @@ const MAX_SIZE = 1920;
 const PREVIEW_SIZE = 240;
 // Formats qui peuvent contenir de la transparence.
 const ALPHA_MIMETYPES = ["image/png", "image/webp", "image/gif"];
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @returns {Promise<string>} un lien temporaire vers le canvas en PNG, à révoquer
+ */
+async function toObjectUrl(canvas) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) {
+        throw new Error("The canvas could not be encoded");
+    }
+    return URL.createObjectURL(blob);
+}
 
 export class ImageEditorDialog extends Component {
     static template = "partner_image_editor.ImageEditorDialog";
@@ -55,6 +68,8 @@ export class ImageEditorDialog extends Component {
             ratio: "square",
             isReady: false,
             isSaving: false,
+            removeBackground: false,
+            isRemoving: false,
             background: "none",
             color: "#ffffff",
             gradientFrom: "#ffffff",
@@ -63,7 +78,11 @@ export class ImageEditorDialog extends Component {
             hasBackgroundImage: false,
         });
         this.cropper = null;
-        this.objectUrl = null;
+        // La photo d'origine, orientée selon son EXIF, et son lien temporaire.
+        this.sourceCanvas = null;
+        this.sourceUrl = null;
+        // La même photo découpée, calculée à la première demande puis gardée.
+        this.cutoutUrl = null;
         // Image de fond choisie par l'utilisateur: hors de `state`, ce n'est pas un état réactif.
         this.backgroundImage = null;
         this.previewFrame = null;
@@ -85,7 +104,16 @@ export class ImageEditorDialog extends Component {
             }
             const blob = await response.blob();
             this.keepAlpha = ALPHA_MIMETYPES.includes(blob.type);
-            this.objectUrl = URL.createObjectURL(blob);
+            // Le navigateur applique l'orientation EXIF en dessinant la photo. On travaille
+            // ensuite sur cette copie: l'originale et la découpée ont ainsi les mêmes
+            // dimensions et la même orientation.
+            this.sourceCanvas = await this.decodePhoto(blob);
+            const sourceUrl = await toObjectUrl(this.sourceCanvas);
+            if (this.isDestroyed) {
+                URL.revokeObjectURL(sourceUrl);
+                return;
+            }
+            this.sourceUrl = sourceUrl;
             const image = this.imageRef();
             if (this.isDestroyed || !image) {
                 return;
@@ -93,7 +121,7 @@ export class ImageEditorDialog extends Component {
             await new Promise((resolve, reject) => {
                 image.onload = resolve;
                 image.onerror = reject;
-                image.src = this.objectUrl;
+                image.src = this.sourceUrl;
             });
             if (this.isDestroyed) {
                 return;
@@ -125,9 +153,32 @@ export class ImageEditorDialog extends Component {
         }
         this.cropper?.destroy();
         this.cropper = null;
-        if (this.objectUrl) {
-            URL.revokeObjectURL(this.objectUrl);
-            this.objectUrl = null;
+        for (const url of [this.sourceUrl, this.cutoutUrl]) {
+            if (url) {
+                URL.revokeObjectURL(url);
+            }
+        }
+        this.sourceUrl = null;
+        this.cutoutUrl = null;
+    }
+
+    /**
+     * @param {Blob} blob
+     * @returns {Promise<HTMLCanvasElement>}
+     */
+    async decodePhoto(blob) {
+        const url = URL.createObjectURL(blob);
+        try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            canvas.getContext("2d").drawImage(image, 0, 0);
+            return canvas;
+        } finally {
+            URL.revokeObjectURL(url);
         }
     }
 
@@ -155,6 +206,45 @@ export class ImageEditorDialog extends Component {
 
     reset() {
         this.cropper.reset();
+    }
+
+    //--------------------------------------------------------------------------
+    // Découpage
+    //--------------------------------------------------------------------------
+
+    async toggleRemoveBackground(enabled) {
+        this.state.removeBackground = enabled;
+        this.state.isRemoving = true;
+        try {
+            if (enabled && !this.cutoutUrl) {
+                const cutout = await removeBackground(this.sourceCanvas);
+                const cutoutUrl = await toObjectUrl(cutout);
+                if (this.isDestroyed) {
+                    URL.revokeObjectURL(cutoutUrl);
+                    return;
+                }
+                this.cutoutUrl = cutoutUrl;
+            }
+            if (this.isDestroyed) {
+                return;
+            }
+            // Les deux photos ont la même taille: le cadre, la rotation et le zoom restent.
+            this.cropper.replace(enabled ? this.cutoutUrl : this.sourceUrl, true);
+            // `replace` n'avertit pas quand la nouvelle image est prête.
+            await this.cropper.image.decode();
+            this.schedulePreview();
+        } catch (error) {
+            if (this.isDestroyed) {
+                return;
+            }
+            console.error(error);
+            this.state.removeBackground = !enabled;
+            this.notification.add(_t("The background could not be removed."), {
+                type: "danger",
+            });
+        } finally {
+            this.state.isRemoving = false;
+        }
     }
 
     //--------------------------------------------------------------------------
@@ -242,7 +332,8 @@ export class ImageEditorDialog extends Component {
         if (!cropped) {
             return null;
         }
-        const background = effectiveBackground(this.getBackground(), this.keepAlpha);
+        const keepAlpha = this.keepAlpha || this.state.removeBackground;
+        const background = effectiveBackground(this.getBackground(), keepAlpha);
         return { canvas: composeBackground(cropped, background), background };
     }
 
@@ -262,7 +353,7 @@ export class ImageEditorDialog extends Component {
     //--------------------------------------------------------------------------
 
     async onSave() {
-        if (!this.state.isReady || this.state.isSaving) {
+        if (!this.state.isReady || this.state.isSaving || this.state.isRemoving) {
             return;
         }
         this.state.isSaving = true;

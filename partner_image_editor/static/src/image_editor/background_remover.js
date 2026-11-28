@@ -6,6 +6,7 @@
  * 0 (fond) et 1 (personne) par pixel: c'est ce qui garde les cheveux fins.
  */
 import { loadJS } from "@web/core/assets";
+import { Mutex } from "@web/core/utils/concurrency";
 
 const LIB_PATH = "/partner_image_editor/static/lib";
 const MODEL_PATH = `${LIB_PATH}/modnet/model.onnx`;
@@ -15,6 +16,9 @@ const MAX_LONG_SIDE = 1024;
 const SIZE_MULTIPLE = 32;
 
 let sessionPromise = null;
+// La session n'accepte pas deux calculs simultanés (ex.: dialogue fermé puis rouvert
+// pendant un découpage): ils sont faits un à la fois.
+const mutex = new Mutex();
 
 /**
  * Taille de la photo donnée au modèle. Les proportions sont conservées à l'arrondi
@@ -108,8 +112,6 @@ function getSession() {
 }
 
 /**
- * Un seul découpage à la fois: la session n'accepte pas deux calculs simultanés.
- *
  * @param {HTMLCanvasElement} source la photo
  * @returns {Promise<HTMLCanvasElement>} la photo sans son arrière-plan
  */
@@ -129,7 +131,7 @@ export async function removeBackground(source) {
         toInputTensor(context.getImageData(0, 0, width, height)),
         [1, 3, height, width]
     );
-    const outputs = await session.run({ [session.inputNames[0]]: input });
+    const outputs = await mutex.exec(() => session.run({ [session.inputNames[0]]: input }));
     const { data } = outputs[session.outputNames[0]];
     return applyMatte(source, { data, width, height });
 }

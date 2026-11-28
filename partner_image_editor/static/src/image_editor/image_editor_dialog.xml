@@ -48,6 +48,24 @@
                     </div>
 
                     <div>
+                        <div class="form-check form-switch">
+                            <input
+                                type="checkbox"
+                                role="switch"
+                                id="o_partner_image_editor_remove"
+                                class="form-check-input"
+                                t-att-checked="this.state.removeBackground"
+                                t-att-disabled="!this.state.isReady or this.state.isRemoving or this.state.isSaving"
+                                t-on-change="(ev) => this.toggleRemoveBackground(ev.target.checked)"/>
+                            <label class="form-check-label fw-bold" for="o_partner_image_editor_remove">Remove background</label>
+                        </div>
+                        <div t-if="this.state.isRemoving and this.state.removeBackground" class="text-muted small" role="status">
+                            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"/>
+                            Removing the background…
+                        </div>
+                    </div>
+
+                    <div>
                         <div class="fw-bold mb-2">Background</div>
                         <div class="btn-group w-100 mb-2" role="group" aria-label="Background type">
                             <t t-foreach="this.backgrounds" t-as="background" t-key="background.id">
@@ -129,7 +147,7 @@
                 </div>
             </div>
             <t t-set-slot="footer">
-                <button type="button" class="btn btn-primary" t-att-disabled="!this.state.isReady or this.state.isSaving" t-on-click="this.onSave">Save</button>
+                <button type="button" class="btn btn-primary" t-att-disabled="!this.state.isReady or this.state.isSaving or this.state.isRemoving" t-on-click="this.onSave">Save</button>
                 <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Discard</button>
             </t>
         </Dialog>

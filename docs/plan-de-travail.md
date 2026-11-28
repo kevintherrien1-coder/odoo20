@@ -53,11 +53,13 @@ On commite après chaque étape. Tests :
 - **Lieux et fournisseurs** (`funeral_room` 20.0.3.0.0, 28 novembre) : lieu (contact) >
   salles, réservation sur un lieu, dessertes par fournisseur. Migration des données
   existantes vers le contact de la société.
-- **Boutique, à faire avec Kevin (plan détaillé d'abord)** : sur chaque rassemblement de
-  l'avis, bouton « Envoyer des fleurs » seulement si un fournisseur dessert le lieu, que
-  son délai est respecté et qu'il a des produits en vente (`product.supplierinfo`) ;
-  afficher uniquement ces produits ; revérifier à l'ajout au panier et au paiement ; une
-  commande vise un rassemblement, le lieu devient l'adresse de livraison.
+- **Bouton des fleurs** (`funeral_shop`, 28 novembre) : bouton seulement si un fournisseur
+  dessert le lieu, que son délai est respecté et qu'il a des produits publiés
+  (`product.supplierinfo`) ; la page n'affiche que ces produits.
+- **Boutique, à faire (plan détaillé d'abord)** : lier le panier à un rassemblement,
+  revérifier à l'ajout au panier et au paiement, facturer les frais de la desserte, lieu en
+  adresse de livraison, commande au fournisseur. La boutique générale (`/shop`) montre
+  encore tous les produits.
 
 ### Reste à faire
 

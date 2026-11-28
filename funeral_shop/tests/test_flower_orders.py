@@ -155,6 +155,13 @@ class TestFlowerOrders(HttpCase):
             self.assertIn(expected, mail.body_html)
         self.assertFalse(cart.activity_ids)
 
+    def test_purchase_report_shows_the_delivery_details(self):
+        _cart, purchase = self._confirmed_order()
+        html, _kind = self.env['ir.actions.report']._render_qweb_html(
+            'purchase.action_report_purchase_order', purchase.ids)
+        for expected in ('Jeanne Tremblay', 'Salon funéraire ABC', 'Livraison demandée'):
+            self.assertIn(expected, html.decode())
+
     def test_two_sales_give_two_purchase_orders(self):
         _first, first_purchase = self._confirmed_order()
         _second, second_purchase = self._confirmed_order()

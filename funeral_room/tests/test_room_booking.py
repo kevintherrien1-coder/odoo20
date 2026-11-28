@@ -21,7 +21,6 @@ class TestRoomBooking(BaseCommon):
             'date_end': '2099-12-03 18:00:00',
         })
         cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
-        cls.other_deceased = cls.env['res.partner'].create({'name': 'Paul Gagnon', 'is_deceased': True})
 
     def _book(self, start, end, room=None, **vals):
         return self.Booking.create({
@@ -29,18 +28,6 @@ class TestRoomBooking(BaseCommon):
             'room_id': (room or self.salon).id,
             'date_start': start,
             'date_end': end,
-            **vals,
-        })
-
-    def _event(self, start, end, room=None, **vals):
-        return self.env['ofunero.service.event'].create({
-            'name': 'Cérémonie',
-            'deceased_id': self.deceased.id,
-            'event_type': 'funeral',
-            'date_start': start,
-            'date_end': end,
-            'location': 'Salon',
-            'room_id': (room or self.salon).id,
             **vals,
         })
 
@@ -90,75 +77,37 @@ class TestRoomBooking(BaseCommon):
         })
         self.assertEqual(draft.conflict_booking_ids._origin, self.booking)
 
-    def test_event_books_its_room(self):
-        event = self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
-        booking = event.room_booking_ids
-        self.assertEqual(len(booking), 1)
-        self.assertEqual(booking.room_id, self.salon)
-        self.assertEqual(booking.name, 'Cérémonie')
-
-        event.write({'date_start': '2099-12-04 17:00:00', 'date_end': '2099-12-04 18:00:00', 'room_id': self.chapel.id})
-        self.assertEqual(booking.room_id, self.chapel)
-        self.assertEqual(str(booking.date_start), '2099-12-04 17:00:00')
-
-        event.action_cancel()
-        self.assertEqual(booking.state, 'cancelled')
-        event.action_draft()
-        self.assertEqual(booking.state, 'confirmed')
-
-        event.room_id = False
-        self.assertFalse(booking.exists())
-
-    def test_event_in_a_booked_room_is_refused(self):
-        with self.assertRaisesRegex(ValidationError, 'Exposition Tremblay'):
-            self._event('2099-12-03 16:00:00', '2099-12-03 17:00:00')
-
-    def test_event_moved_on_its_own_hours_is_not_a_conflict(self):
-        event = self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
-        self.assertFalse(event.room_conflict_warning)
-        event.date_end = '2099-12-04 16:30:00'
-        self.assertFalse(event.room_conflict_warning)
-
-    def test_event_form_warns_about_conflict(self):
-        event = self.env['ofunero.service.event'].new({
-            'name': 'Cérémonie',
-            'deceased_id': self.deceased.id,
-            'date_start': '2099-12-03 16:00:00',
-            'date_end': '2099-12-03 17:00:00',
-            'location': 'Salon',
-            'room_id': self.salon.id,
-        })
-        self.assertIn('Exposition Tremblay', event.room_conflict_warning)
-
-    def test_event_with_room_needs_an_end(self):
+    def test_room_or_location_is_required(self):
         with self.assertRaises(ValidationError):
-            self._event('2099-12-04 15:00:00', False)
+            self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', room_id=False)
 
-    def test_booking_without_event_keeps_deceased_and_type(self):
-        booking = self._book(
+    def test_room_needs_an_end(self):
+        with self.assertRaises(ValidationError):
+            self._book('2099-12-05 15:00:00', False)
+
+    def test_external_location_needs_no_end_and_never_conflicts(self):
+        for _unused in range(2):
+            self._book('2099-12-03 15:00:00', False, room_id=False, location='Cimetière')
+
+    def test_only_ceremonies_are_announced_by_default(self):
+        ceremony = self._book(
             '2099-12-05 15:00:00', '2099-12-05 16:00:00',
-            deceased_id=self.deceased.id, event_type='reception',
+            deceased_id=self.deceased.id, event_type='funeral',
         )
-        booking.name = 'Buffet'
-        self.assertEqual(booking.deceased_id, self.deceased)
-        self.assertEqual(booking.event_type, 'reception')
+        self.assertTrue(ceremony.show_on_obituary)
+        ceremony.event_type = 'reception'
+        self.assertFalse(ceremony.show_on_obituary)
+        ceremony.show_on_obituary = True
+        self.assertTrue(ceremony.show_on_obituary)
 
-    def test_booking_follows_event_deceased_and_type(self):
-        event = self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
-        booking = event.room_booking_ids
-        self.assertEqual(booking.deceased_id, self.deceased)
-        self.assertEqual(booking.event_type, 'funeral')
-
-        event.write({'event_type': 'burial', 'deceased_id': self.other_deceased.id})
-        self.assertEqual(booking.deceased_id, self.other_deceased)
-        self.assertEqual(booking.event_type, 'burial')
+    def test_ceremony_without_deceased_is_not_announced(self):
+        booking = self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', event_type='funeral')
+        self.assertFalse(booking.show_on_obituary)
+        with self.assertRaises(ValidationError):
+            booking.show_on_obituary = True
 
     def test_deceased_opens_calendar_of_all_bookings(self):
         self.assertEqual(self.deceased.room_booking_count, 0)
-        self._event('2099-12-04 15:00:00', '2099-12-04 16:00:00')
-        self.deceased.invalidate_recordset(['room_booking_count'])
-        self.assertEqual(self.deceased.room_booking_count, 1)
-
         action = self.deceased.action_view_room_calendar()
         self.assertTrue(action['view_mode'].startswith('calendar'))
         self.assertFalse(action.get('domain'))
@@ -169,6 +118,8 @@ class TestRoomBooking(BaseCommon):
             'date_end': '2099-12-06 16:00:00',
         })
         self.assertEqual(booking.deceased_id, self.deceased)
+        self.deceased.invalidate_recordset(['room_booking_count'])
+        self.assertEqual(self.deceased.room_booking_count, 1)
 
     def test_room_booking_count(self):
         self.assertEqual(self.salon.booking_count, 1)

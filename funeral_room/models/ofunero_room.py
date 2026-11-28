@@ -9,6 +9,7 @@ class OfuneroRoom(models.Model):
     name = fields.Char(string='Nom', required=True)
     sequence = fields.Integer(string='Séquence', default=10)
     active = fields.Boolean(string='Active', default=True)
+    address = fields.Char(string='Adresse', help="Adresse affichée sur l'avis de décès, avec le lien Itinéraire.")
     capacity = fields.Integer(string='Capacité', help="Nombre de personnes que la salle peut accueillir.")
     preparation_time = fields.Integer(
         string='Temps de préparation (minutes)',

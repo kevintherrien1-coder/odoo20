@@ -12,9 +12,10 @@ class OfuneroRoomBooking(models.Model):
     _order = 'date_start asc, id asc'
 
     name = fields.Char(string='Objet', required=True)
-    room_id = fields.Many2one('ofunero.room', string='Salle', required=True, index=True, ondelete='restrict')
+    room_id = fields.Many2one('ofunero.room', string='Salle', index=True, ondelete='restrict')
+    location = fields.Char(string='Lieu externe', help="Église, cimetière ou autre lieu hors du salon.")
     date_start = fields.Datetime(string='Début', required=True)
-    date_end = fields.Datetime(string='Fin', required=True)
+    date_end = fields.Datetime(string='Fin')
     state = fields.Selection(
         selection=[
             ('confirmed', 'Réservée'),
@@ -25,25 +26,25 @@ class OfuneroRoomBooking(models.Model):
         required=True,
     )
     user_id = fields.Many2one('res.users', string='Responsable', default=lambda self: self.env.user)
-    event_id = fields.Many2one(
-        'ofunero.service.event',
-        string='Événement funéraire',
-        ondelete='cascade',
-        readonly=True,
-    )
     deceased_id = fields.Many2one(
         'res.partner',
         string='Défunt',
         domain=[('is_deceased', '=', True)],
-        compute='_compute_event_values',
-        store=True,
-        readonly=False,
         index='btree_not_null',
     )
     event_type = fields.Selection(
-        selection='_selection_event_type',
-        string="Type d'événement",
-        compute='_compute_event_values',
+        selection=[
+            ('visitation', 'Exposition'),
+            ('funeral', 'Cérémonie'),
+            ('reception', 'Réception'),
+            ('burial', 'Inhumation'),
+            ('other', 'Autre'),
+        ],
+        string='Type',
+    )
+    show_on_obituary = fields.Boolean(
+        string="Afficher sur l'avis de décès",
+        compute='_compute_show_on_obituary',
         store=True,
         readonly=False,
     )
@@ -58,18 +59,12 @@ class OfuneroRoomBooking(models.Model):
         'CHECK (date_end > date_start)',
         "La fin d'une réservation doit suivre son début.",
     )
-    _event_unique = models.UniqueIndex(
-        '(event_id) WHERE event_id IS NOT NULL',
-        "Un événement funéraire ne peut réserver qu'une seule salle.",
-    )
 
-    @api.depends('event_id.deceased_id', 'event_id.event_type')
-    def _compute_event_values(self):
-        # Without an event, both values are the ones entered on the booking.
+    @api.depends('event_type', 'deceased_id')
+    def _compute_show_on_obituary(self):
+        # Only ceremonies are announced by default: the rest may be private.
         for booking in self:
-            event = booking.event_id
-            booking.deceased_id = event.deceased_id if event else booking.deceased_id
-            booking.event_type = event.event_type if event else booking.event_type
+            booking.show_on_obituary = booking.event_type == 'funeral' and bool(booking.deceased_id)
 
     @api.depends('room_id', 'room_id.preparation_time', 'date_start', 'date_end', 'state')
     def _compute_conflict_booking_ids(self):
@@ -77,8 +72,18 @@ class OfuneroRoomBooking(models.Model):
         for booking in self:
             booking.conflict_booking_ids = conflicts.get(booking, self.browse())
 
-    def _selection_event_type(self):
-        return self.env['ofunero.service.event']._fields['event_type']._description_selection(self.env)
+    @api.constrains('room_id', 'location', 'date_end')
+    def _check_place(self):
+        for booking in self:
+            if not booking.room_id and not booking.location:
+                raise ValidationError(self.env._("Choisissez une salle ou indiquez un lieu externe."))
+            if booking.room_id and not booking.date_end:
+                raise ValidationError(self.env._("Indiquez l'heure de fin pour réserver une salle."))
+
+    @api.constrains('show_on_obituary', 'deceased_id')
+    def _check_obituary_deceased(self):
+        if any(booking.show_on_obituary and not booking.deceased_id for booking in self):
+            raise ValidationError(self.env._("Choisissez un défunt pour afficher la réservation sur son avis de décès."))
 
     @api.constrains('room_id', 'date_start', 'date_end', 'state')
     def _check_room_availability(self):

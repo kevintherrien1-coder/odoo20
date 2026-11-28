@@ -1,0 +1,76 @@
+// Event cards in the left column of the obituary page. Variables come from
+// funeral_deceased/static/src/scss/obituary.scss (same bundle).
+
+.o_funeral_event {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid $o-funeral-color-line;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.o_funeral_event_date {
+    display: flex;
+    flex: 0 0 92px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 6px;
+    background: #E6EBE1;
+    color: $o-funeral-color-dark;
+    text-align: center;
+}
+
+.o_funeral_event_dow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.o_funeral_event_day {
+    font-family: $o-funeral-font-title;
+    font-size: 34px;
+    line-height: 1.1;
+}
+
+.o_funeral_event_month {
+    font-size: 14px;
+}
+
+.o_funeral_event_body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+}
+
+.o_funeral_event_title {
+    margin: 0;
+    color: $o-funeral-color-text;
+    font-family: $o-funeral-font-body;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.o_funeral_event_time {
+    color: $o-funeral-color-muted;
+    font-size: 15px;
+}
+
+.o_funeral_event_place {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid $o-funeral-color-line;
+    color: $o-funeral-color-muted;
+    font-size: 14px;
+    font-style: normal;
+}
+
+.o_funeral_event_empty {
+    color: $o-funeral-color-muted;
+    font-size: 15px;
+}

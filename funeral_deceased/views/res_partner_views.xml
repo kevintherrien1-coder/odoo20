@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_funeral_deceased" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.funeral.deceased</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_obituary" type="object"
+                        class="oe_stat_button" icon="fa-file-text"
+                        invisible="not is_deceased or not has_obituary">
+                    <div class="o_form_field o_stat_info">Avis de décès</div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook/page[@name='internal_notes']" position="before">
+                <page name="funeral_info" string="Informations funéraires">
+                    <group>
+                        <group string="Identité">
+                            <field name="is_deceased"/>
+                            <field name="birth_date"/>
+                            <field name="death_date"/>
+                        </group>
+                        <group string="Lieux">
+                            <field name="birth_place"/>
+                            <field name="death_place"/>
+                        </group>
+                    </group>
+                    <group string="Avis de décès">
+                        <field name="obituary_published"/>
+                        <field name="heading_label" placeholder="En souvenir de"/>
+                        <field name="obituary_html" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Biographie">
+                        <field name="biography" nolabel="1" colspan="2"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filtre "Défunts" dans la recherche des Contacts -->
+    <record id="view_res_partner_filter_deceased" model="ir.ui.view">
+        <field name="name">res.partner.filter.inherit.deceased</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="deceased" string="Défunts"
+                        domain="[('is_deceased', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vue liste des défunts -->
+    <record id="view_res_partner_deceased_list" model="ir.ui.view">
+        <field name="name">res.partner.deceased.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Défunts">
+                <field name="avatar_128" widget="image" options="{'size': [32, 32]}" optional="show"/>
+                <field name="name"/>
+                <field name="birth_date"/>
+                <field name="death_date"/>
+                <field name="death_place" optional="hide"/>
+                <field name="is_deceased"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action Défunts -->
+    <record id="action_res_partner_deceased" model="ir.actions.act_window">
+        <field name="name">Défunts</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_deceased', '=', True)]</field>
+        <field name="view_id" ref="view_res_partner_deceased_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajoutez les personnes décédées et leurs informations commémoratives.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Défunts -->
+    <menuitem id="menu_deceased" name="Défunts"
+              action="action_res_partner_deceased" sequence="35"/>
+
+</odoo>

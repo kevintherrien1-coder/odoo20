@@ -1,0 +1,95 @@
+from odoo import http
+from odoo.http import request
+from odoo.tools import email_normalize
+
+from odoo.addons.funeral_condolences.models.ofunero_condolence import (
+    AUTHOR_NAME_MAX_LENGTH,
+    MESSAGE_MAX_LENGTH,
+)
+from odoo.addons.funeral_deceased.controllers.obituary import (
+    DeceasedObituaryController,
+    format_date_fr,
+)
+
+# Hidden field that humans never see nor fill: a value means a bot.
+HONEYPOT_FIELD = 'website_url'
+EMAIL_MAX_LENGTH = 254
+
+
+class CondolenceObituaryController(DeceasedObituaryController):
+
+    def _prepare_obituary_values(self, partner, **kwargs):
+        values = super()._prepare_obituary_values(partner, **kwargs)
+        values.update({
+            'condolences': self._get_obituary_condolences(partner),
+            'condolence_form_action': '%s/message' % values['obituary_url'],
+            'condolence_honeypot_field': HONEYPOT_FIELD,
+            'condolence_name_max_length': AUTHOR_NAME_MAX_LENGTH,
+            'condolence_message_max_length': MESSAGE_MAX_LENGTH,
+            'condolence_status': kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error') else '',
+        })
+        return values
+
+    def _get_obituary_condolences(self, partner):
+        # sudo: ofunero.condolence is not readable by the public user; only
+        # the published, non-private messages of a published obituary are
+        # read, and only the values below are exported to the page.
+        messages = request.env['ofunero.condolence'].sudo().search([
+            ('deceased_id', '=', partner.id),
+            ('state', '=', 'published'),
+            ('visibility', 'in', ('public', 'anonymous')),
+        ], order='date desc, id desc')
+        result = []
+        for message in messages:
+            local_date = self._to_local(message.date)
+            result.append({
+                'author': (
+                    request.env._("Un proche") if message.visibility == 'anonymous'
+                    else message.author_name
+                ),
+                'date': format_date_fr(local_date),
+                'date_iso': local_date.date().isoformat(),
+                'message': message.message,
+            })
+        return result
+
+    def _get_condolence_values(self, post):
+        """Validate the public form and return the values to create, or None."""
+        author_name = (post.get('author_name') or '').strip()
+        message = (post.get('message') or '').strip()
+        email = email_normalize((post.get('author_email') or '').strip())
+        if not author_name or len(author_name) > AUTHOR_NAME_MAX_LENGTH:
+            return None
+        if not message or len(message) > MESSAGE_MAX_LENGTH:
+            return None
+        if not email or len(email) > EMAIL_MAX_LENGTH:
+            return None
+        return {
+            'author_name': author_name,
+            'author_email': email,
+            'message': message,
+            'visibility': 'family' if post.get('is_private') else 'public',
+            'state': 'draft',
+        }
+
+    @http.route('/avis-de-deces/<string:slug>/message', type='http', auth='public',
+                website=True, methods=['POST'])
+    def condolence_submit(self, slug, **post):
+        partner = self._get_obituary_partner(slug)
+        if not partner:
+            return request.not_found()
+        url = partner.get_obituary_url()
+        if post.get(HONEYPOT_FIELD):
+            # Pretend success so that the bot learns nothing.
+            return request.redirect('%s?condolence=sent#o_funeral_condolence_form' % url)
+        values = self._get_condolence_values(post)
+        if values is None:
+            return request.redirect('%s?condolence=error#o_funeral_condolence_form' % url)
+        # sudo: the public user cannot create ofunero.condolence. Values are
+        # whitelisted by _get_condolence_values, the state is forced to draft
+        # (published only after moderation) and the obituary is published.
+        request.env['ofunero.condolence'].sudo().create({
+            **values,
+            'deceased_id': partner.id,
+        })
+        return request.redirect('%s?condolence=sent#o_funeral_condolence_form' % url)

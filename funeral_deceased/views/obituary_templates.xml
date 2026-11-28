@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Public obituary page. Other funeral modules add their blocks by
+        inheriting this template on the ids "o_funeral_side" (left column)
+        and "o_funeral_main" (main column).
+    -->
+    <!--
+        Commemorative icon, shared by the funeral modules.
+        Call with: kind ('lampion', 'arbre', 'fleurs' or 'message'), size (px).
+    -->
+    <template id="icon" name="Icône commémorative">
+        <t t-set="size" t-value="size or 56"/>
+        <svg t-if="kind == 'lampion'" class="o_funeral_icon" t-att-width="size" t-att-height="size"
+             viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="28" fill="#F8EBDD"/>
+            <rect x="21" y="29" width="14" height="16" rx="3" fill="#EAD7B5"/>
+            <path d="M28 10c4 5 5 8 5 11a5 5 0 0 1-10 0c0-3 1-6 5-11z" fill="#F2A93B"/>
+            <path d="M28 17c2 2.5 2.5 4 2.5 5.5a2.5 2.5 0 0 1-5 0c0-1.5.5-3 2.5-5.5z" fill="#FFD98A"/>
+        </svg>
+        <svg t-elif="kind == 'arbre'" class="o_funeral_icon" t-att-width="size" t-att-height="size"
+             viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="28" fill="#E4EBDF"/>
+            <rect x="26" y="33" width="4" height="12" rx="1" fill="#A07A52"/>
+            <circle cx="28" cy="21" r="10" fill="#6B9166"/>
+            <circle cx="20" cy="30" r="7" fill="#7FA37A"/>
+            <circle cx="36" cy="30" r="7" fill="#7FA37A"/>
+        </svg>
+        <svg t-elif="kind == 'fleurs'" class="o_funeral_icon" t-att-width="size" t-att-height="size"
+             viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="28" fill="#F7E6E9"/>
+            <path d="M28 30v15" stroke="#6B9166" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M28 40c-5 0-7-3-7-5 5 0 7 2 7 5z" fill="#7FA37A"/>
+            <circle cx="28" cy="14" r="5" fill="#E58AA0"/>
+            <circle cx="34.7" cy="19.8" r="5" fill="#E58AA0"/>
+            <circle cx="32.1" cy="26.7" r="5" fill="#E58AA0"/>
+            <circle cx="23.9" cy="26.7" r="5" fill="#E58AA0"/>
+            <circle cx="21.3" cy="19.8" r="5" fill="#E58AA0"/>
+            <circle cx="28" cy="21" r="4" fill="#F6C453"/>
+        </svg>
+        <svg t-elif="kind == 'message'" class="o_funeral_icon" t-att-width="size" t-att-height="size"
+             viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="28" fill="#F1EEE7"/>
+            <rect x="15" y="19" width="26" height="18" rx="3" fill="none" stroke="#7A5C2E" stroke-width="2"/>
+            <path d="M15 22l13 9 13-9" fill="none" stroke="#7A5C2E" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+    </template>
+
+    <template id="deceased_obituary_page" name="Avis de décès">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="name"/>
+            <div id="wrap" class="o_funeral_page">
+                <section class="o_funeral_hero" aria-labelledby="o_funeral_hero_name">
+                    <div class="o_funeral_hero_pre" t-out="heading_label"/>
+                    <h1 id="o_funeral_hero_name" class="o_funeral_hero_name" t-out="name"/>
+                    <div t-if="birth_year or death_year" class="o_funeral_hero_dates">
+                        <t t-out="birth_year"/><t t-if="birth_year and death_year"> – </t><t t-out="death_year"/>
+                    </div>
+                </section>
+
+                <div class="o_funeral_layout">
+                    <aside id="o_funeral_side" class="o_funeral_side" aria-label="Informations pratiques">
+                        <div class="o_funeral_photo">
+                            <img t-if="has_photo" class="o_funeral_photo_img" t-att-src="photo_url" t-att-alt="name"/>
+                            <svg t-else="" viewBox="0 0 220 260" role="img" aria-label="Aucune photo">
+                                <circle cx="110" cy="100" r="52" fill="#F7F4EE" opacity=".75"/>
+                                <path d="M10 260c0-70 46-100 100-100s100 30 100 100z" fill="#F7F4EE" opacity=".75"/>
+                            </svg>
+                        </div>
+                        <div class="o_funeral_tools d-print-none">
+                            <button type="button" class="o_funeral_btn" data-action="print">Imprimer</button>
+                            <button type="button" class="o_funeral_btn o_funeral_btn_ghost" data-action="share"
+                                    t-att-data-url="obituary_url">Partager</button>
+                        </div>
+                    </aside>
+
+                    <div id="o_funeral_main" class="o_funeral_main">
+                        <div t-if="obituary_html" class="o_funeral_avis" t-out="obituary_html"/>
+                        <section t-if="biography_paragraphs" class="o_funeral_bio" aria-labelledby="o_funeral_bio_title">
+                            <h2 id="o_funeral_bio_title" class="o_funeral_h2">Sa vie</h2>
+                            <div class="o_funeral_avis">
+                                <p t-foreach="biography_paragraphs" t-as="paragraph" t-out="paragraph"/>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

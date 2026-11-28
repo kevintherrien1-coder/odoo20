@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="deceased_obituary_page" inherit_id="funeral_deceased.deceased_obituary_page"
+              name="Avis de décès : événements">
+        <xpath expr="//aside[@id='o_funeral_side']" position="inside">
+            <article t-foreach="events" t-as="event" class="o_funeral_event">
+                <div class="o_funeral_event_date" aria-hidden="true">
+                    <span class="o_funeral_event_dow" t-out="event['weekday']"/>
+                    <span class="o_funeral_event_day" t-out="event['day']"/>
+                    <span class="o_funeral_event_month" t-out="event['month']"/>
+                </div>
+                <div class="o_funeral_event_body">
+                    <h3 class="o_funeral_event_title" t-out="event['title']"/>
+                    <time class="o_funeral_event_time" t-att-datetime="event['datetime_iso']" t-out="event['when']"/>
+                    <address t-if="event['location']" class="o_funeral_event_place">
+                        <t t-out="event['location']"/><br/>
+                        <a t-att-href="event['map_url']" target="_blank" rel="noopener">Itinéraire</a>
+                    </address>
+                </div>
+            </article>
+            <p t-if="not events" class="o_funeral_event_empty">
+                Les dates des rassemblements seront annoncées prochainement.
+            </p>
+        </xpath>
+    </template>
+</odoo>

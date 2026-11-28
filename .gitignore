@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Fichiers temporaires et sauvegardes
+*.bak
+*.orig
+*.swp
+*.log
+
+# Réglages locaux de Claude Code (les réglages partagés restent dans .claude/settings.json)
+.claude/settings.local.json
+
+# Éditeurs
+.vscode/
+.idea/

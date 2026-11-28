@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="deceased_obituary_page" inherit_id="funeral_deceased.deceased_obituary_page"
+              name="Avis de décès : messages de sympathie">
+        <xpath expr="//div[@id='o_funeral_main']" position="inside">
+            <section class="o_funeral_messages" aria-labelledby="o_funeral_messages_title">
+                <h2 id="o_funeral_messages_title" class="o_funeral_h2">Messages de sympathie</h2>
+                <ul t-if="condolences" class="o_funeral_mgrid">
+                    <li t-foreach="condolences" t-as="condolence" class="o_funeral_mcard">
+                        <div class="o_funeral_mcard_head">
+                            <h3 class="o_funeral_mcard_name" t-out="condolence['author']"/>
+                            <time class="o_funeral_mcard_date" t-att-datetime="condolence['date_iso']"
+                                  t-out="condolence['date']"/>
+                        </div>
+                        <p class="o_funeral_mcard_text">« <t t-out="condolence['message']"/> »</p>
+                    </li>
+                </ul>
+                <p t-else="" class="o_funeral_lead">
+                    Soyez le premier à laisser un message de sympathie pour la famille.
+                </p>
+            </section>
+
+            <section id="o_funeral_condolence_form" class="o_funeral_form"
+                     aria-labelledby="o_funeral_form_title">
+                <h2 id="o_funeral_form_title" class="o_funeral_form_title">Écrivez un message de sympathie</h2>
+                <div t-if="condolence_status == 'sent'" class="o_funeral_notice" role="status">
+                    Merci. Votre message sera publié après approbation par la maison funéraire.
+                </div>
+                <div t-elif="condolence_status == 'error'" class="o_funeral_notice o_funeral_notice_error" role="alert">
+                    Le message n'a pas pu être envoyé. Vérifiez votre nom, votre courriel et la longueur
+                    du message, puis réessayez.
+                </div>
+                <form class="o_funeral_fields" t-att-action="condolence_form_action" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_funeral_hp" aria-hidden="true">
+                        <label for="o_funeral_field_hp">Ne pas remplir ce champ</label>
+                        <input type="text" id="o_funeral_field_hp" t-att-name="condolence_honeypot_field"
+                               tabindex="-1" autocomplete="off"/>
+                    </div>
+                    <div>
+                        <label for="o_funeral_field_name" class="o_funeral_label">
+                            Nom <span class="o_funeral_req">*</span>
+                        </label>
+                        <input class="o_funeral_input" type="text" id="o_funeral_field_name" name="author_name"
+                               autocomplete="name" required="required"
+                               t-att-maxlength="condolence_name_max_length"/>
+                    </div>
+                    <div>
+                        <label for="o_funeral_field_email" class="o_funeral_label">
+                            Adresse courriel <span class="o_funeral_req">*</span>
+                        </label>
+                        <input class="o_funeral_input" type="email" id="o_funeral_field_email" name="author_email"
+                               autocomplete="email" required="required" maxlength="254"/>
+                    </div>
+                    <div>
+                        <label for="o_funeral_field_message" class="o_funeral_label">
+                            Votre message de sympathie <span class="o_funeral_req">*</span>
+                        </label>
+                        <textarea class="o_funeral_input" id="o_funeral_field_message" name="message" rows="5"
+                                  required="required" t-att-maxlength="condolence_message_max_length"/>
+                        <label class="o_funeral_check">
+                            <input type="checkbox" name="is_private" value="1"/>
+                            Message privé (visible uniquement par la famille proche, non publié sur la page)
+                        </label>
+                    </div>
+                    <button type="submit" class="o_funeral_btn o_funeral_btn_pill">Publier mon message</button>
+                    <p class="o_funeral_small">Le message est publié après approbation par la maison funéraire.</p>
+                </form>
+            </section>
+        </xpath>
+    </template>
+</odoo>

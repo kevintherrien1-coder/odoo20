@@ -1,0 +1,167 @@
+// Condolence messages and form of the obituary page. Variables come from
+// funeral_deceased/static/src/scss/obituary.scss (same bundle).
+
+.o_funeral_messages {
+    margin-bottom: 56px;
+}
+
+.o_funeral_lead {
+    color: $o-funeral-color-muted;
+}
+
+.o_funeral_mgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.o_funeral_mcard {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid $o-funeral-color-line;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.o_funeral_mcard_head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.o_funeral_mcard_name {
+    margin: 0;
+    color: $o-funeral-color-dark;
+    font-family: $o-funeral-font-title;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.o_funeral_mcard_date {
+    color: $o-funeral-color-muted;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.o_funeral_mcard_text {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+.o_funeral_form {
+    padding: 32px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.o_funeral_form_title {
+    margin: 0 0 20px;
+    color: $o-funeral-color-dark;
+    font-family: $o-funeral-font-title;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.o_funeral_fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.o_funeral_label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.o_funeral_req {
+    color: $o-funeral-color-accent;
+}
+
+.o_funeral_input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px;
+    border: 1.5px solid #D9D5CA;
+    border-radius: 10px;
+    background: #fff;
+    color: $o-funeral-color-text;
+    font: 400 16px $o-funeral-font-body;
+
+    &:focus {
+        outline: 2px solid $o-funeral-color-dark;
+        outline-offset: 1px;
+    }
+}
+
+.o_funeral_check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-top: 12px;
+    color: $o-funeral-color-muted;
+    font-size: 15px;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+        accent-color: $o-funeral-color-dark;
+    }
+}
+
+.o_funeral_small {
+    margin: 0;
+    color: $o-funeral-color-muted;
+    font-size: 13px;
+    text-align: center;
+}
+
+.o_funeral_notice {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #CFDBCA;
+    border-radius: 10px;
+    background: #E8EEE5;
+    color: #3F5A44;
+}
+
+.o_funeral_notice_error {
+    border-color: #EBCFD5;
+    background: #F9ECEE;
+    color: #7A4350;
+}
+
+// Honeypot: out of sight for humans, still in the DOM for bots.
+.o_funeral_hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+@media (max-width: $o-funeral-breakpoint) {
+    .o_funeral_form {
+        padding: 24px 18px;
+    }
+}
+
+@media print {
+    .o_funeral_form {
+        display: none;
+    }
+}

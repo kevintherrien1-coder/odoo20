@@ -1,0 +1,106 @@
+from odoo import api, fields, models
+
+AUTHOR_NAME_MAX_LENGTH = 128
+MESSAGE_MAX_LENGTH = 5000
+
+
+class OfuneroCondolence(models.Model):
+    _name = 'ofunero.condolence'
+    _description = 'Message de sympathie'
+    _rec_name = 'name'
+    _order = 'date desc, id desc'
+
+    name = fields.Char(
+        string='Référence',
+        compute='_compute_name',
+        store=True,
+    )
+    deceased_id = fields.Many2one(
+        'res.partner',
+        string='Défunt',
+        required=True,
+        domain=[('is_deceased', '=', True)],
+        ondelete='cascade',
+        index=True,
+    )
+    author_name = fields.Char(
+        string="Nom de l'auteur",
+        required=True,
+        size=AUTHOR_NAME_MAX_LENGTH,
+        help="Nom tel que saisi par la personne qui publie le message.",
+    )
+    author_email = fields.Char(
+        string='Courriel de l’auteur',
+        help="Courriel saisi dans le formulaire. Jamais affiché sur le site.",
+    )
+    author_id = fields.Many2one(
+        'res.partner',
+        string='Contact lié',
+        ondelete='set null',
+        index='btree_not_null',
+        help="Contact Odoo associé par un employé, le cas échéant. "
+             "Le formulaire public ne le remplit jamais.",
+    )
+    message = fields.Text(
+        string='Message',
+        required=True,
+    )
+    visibility = fields.Selection(
+        selection=[
+            ('public', 'Public'),
+            ('family', 'Famille uniquement'),
+            ('anonymous', 'Sans afficher mon nom'),
+        ],
+        string='Visibilité',
+        default='public',
+        required=True,
+    )
+    state = fields.Selection(
+        selection=[
+            ('draft', 'Brouillon'),
+            ('published', 'Publié'),
+            ('rejected', 'Rejeté'),
+        ],
+        string='État',
+        default='draft',
+        required=True,
+    )
+    date = fields.Datetime(
+        string='Date',
+        default=fields.Datetime.now,
+        required=True,
+    )
+    plant_tree = fields.Boolean(
+        string='Planter un arbre',
+        help='Option réservée au futur module d’arbres commémoratifs / dons.',
+    )
+    moderated_by = fields.Many2one(
+        'res.users',
+        string='Modéré par',
+        readonly=True,
+    )
+
+    @api.depends('deceased_id.name', 'author_name')
+    def _compute_name(self):
+        for msg in self:
+            deceased = msg.deceased_id.name or 'un défunt'
+            author = msg.author_name or 'un proche'
+            msg.name = 'Message de %s — %s' % (author, deceased)
+
+    def action_publish(self):
+        self.ensure_one()
+        self.write({
+            'state': 'published',
+            'moderated_by': self.env.uid,
+        })
+
+    def action_reject(self):
+        self.ensure_one()
+        self.write({
+            'state': 'rejected',
+            'moderated_by': self.env.uid,
+        })
+
+    def action_reset_to_draft(self):
+        self.ensure_one()
+        self.write({'state': 'draft'})

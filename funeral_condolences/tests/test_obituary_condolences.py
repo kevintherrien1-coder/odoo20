@@ -1,0 +1,128 @@
+from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
+
+
+@tagged('post_install', '-at_install')
+class TestObituaryCondolences(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.deceased = cls.env['res.partner'].create({
+            'name': 'Jeanne Tremblay',
+            'is_deceased': True,
+            'obituary_published': True,
+        })
+        # An existing contact a visitor could try to impersonate.
+        cls.existing_contact = cls.env['res.partner'].create({
+            'name': 'Contact Existant',
+            'email': 'existant@example.com',
+        })
+        cls.Message = cls.env['ofunero.condolence']
+
+    def setUp(self):
+        super().setUp()
+        # Anonymous visitor session, needed for the CSRF token.
+        self.authenticate(None, None)
+
+    def _submit(self, **values):
+        data = {
+            'csrf_token': self.csrf_token(),
+            'author_name': 'Claire Morin',
+            'author_email': 'claire@example.com',
+            'message': 'Toutes nos pensées vous accompagnent.',
+            **values,
+        }
+        return self.url_open(self.deceased.get_obituary_url() + '/message', data=data)
+
+    def _messages(self):
+        return self.Message.search([('deceased_id', '=', self.deceased.id)])
+
+    def test_submit_creates_draft_without_partner(self):
+        partner_count = self.env['res.partner'].search_count([])
+        response = self._submit(author_email='Claire@Example.com')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('condolence=sent', response.url)
+        message = self._messages()
+        self.assertEqual(len(message), 1)
+        self.assertRecordValues(message, [{
+            'state': 'draft',
+            'visibility': 'public',
+            'author_name': 'Claire Morin',
+            'author_email': 'claire@example.com',
+            'author_id': False,
+        }])
+        self.assertEqual(self.env['res.partner'].search_count([]), partner_count)
+
+    def test_existing_email_is_not_linked_to_contact(self):
+        self._submit(author_name='Imposteur', author_email='existant@example.com')
+        message = self._messages()
+        self.assertEqual(message.author_name, 'Imposteur')
+        self.assertFalse(message.author_id)
+
+    def test_private_message(self):
+        self._submit(is_private='1')
+        self.assertEqual(self._messages().visibility, 'family')
+
+    def test_invalid_values_are_rejected(self):
+        for values in (
+            {'author_email': '%'},
+            {'author_email': ''},
+            {'author_name': ''},
+            {'author_name': 'x' * 129},
+            {'message': ''},
+            {'message': 'x' * 5001},
+        ):
+            with self.subTest(values=values):
+                response = self._submit(**values)
+                self.assertIn('condolence=error', response.url)
+                self.assertFalse(self._messages())
+
+    def test_honeypot_creates_nothing(self):
+        response = self._submit(website_url='http://spam.example.com')
+        self.assertIn('condolence=sent', response.url)
+        self.assertFalse(self._messages())
+
+    @mute_logger('odoo.http')
+    def test_csrf_token_is_required(self):
+        response = self._submit(csrf_token='invalid')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._messages())
+
+    def test_unpublished_obituary_rejects_messages(self):
+        self.deceased.obituary_published = False
+        response = self._submit()
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self._messages())
+
+    def test_page_shows_only_published_public_messages(self):
+        self.Message.create([{
+            'deceased_id': self.deceased.id,
+            'author_name': 'Auteur Public',
+            'message': 'Message public publié',
+            'state': 'published',
+        }, {
+            'deceased_id': self.deceased.id,
+            'author_name': 'Auteur Anonyme',
+            'message': 'Message anonyme publié',
+            'visibility': 'anonymous',
+            'state': 'published',
+        }, {
+            'deceased_id': self.deceased.id,
+            'author_name': 'Auteur Famille',
+            'message': 'Message famille publié',
+            'visibility': 'family',
+            'state': 'published',
+        }, {
+            'deceased_id': self.deceased.id,
+            'author_name': 'Auteur Brouillon',
+            'message': 'Message en brouillon',
+        }])
+        text = self.url_open(self.deceased.get_obituary_url()).text
+        self.assertIn('Message public publié', text)
+        self.assertIn('Auteur Public', text)
+        self.assertIn('Message anonyme publié', text)
+        self.assertNotIn('Auteur Anonyme', text)
+        self.assertIn('Un proche', text)
+        self.assertNotIn('Message famille publié', text)
+        self.assertNotIn('Message en brouillon', text)

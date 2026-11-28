@@ -1,0 +1,245 @@
+// Obituary page: shared palette, fonts and the base blocks (hero, columns,
+// photo, tools, text). funeral_events and funeral_condolences style their
+// own blocks with the same variables.
+
+@font-face {
+    font-family: 'Funeral Inter';
+    src: url('/funeral_deceased/static/fonts/inter/Inter-latin-wght.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Funeral Fraunces';
+    src: url('/funeral_deceased/static/fonts/fraunces/Fraunces-latin-wght.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+$o-funeral-font-body: 'Funeral Inter', sans-serif;
+$o-funeral-font-title: 'Funeral Fraunces', serif;
+$o-funeral-color-bg: #F7F4EE;
+$o-funeral-color-text: #1F2624;
+$o-funeral-color-dark: #2F3E3A;
+$o-funeral-color-dark-hover: #24302D;
+$o-funeral-color-muted: #5B655F;
+$o-funeral-color-accent: #7A5C2E;
+$o-funeral-color-line: #E4E0D5;
+$o-funeral-color-hero: #DCE5D8;
+$o-funeral-color-photo: #D3DBCC;
+$o-funeral-color-ghost-hover: #EEF1EA;
+$o-funeral-breakpoint: 900px;
+
+.o_funeral_page {
+    background: $o-funeral-color-bg;
+    color: $o-funeral-color-text;
+    font-family: $o-funeral-font-body;
+    font-size: 16px;
+    line-height: 1.6;
+
+    a:not(.o_funeral_btn) {
+        color: $o-funeral-color-dark;
+
+        &:hover {
+            color: $o-funeral-color-accent;
+        }
+    }
+}
+
+.o_funeral_hero {
+    padding: 36px 24px 72px;
+    background: $o-funeral-color-hero;
+    color: $o-funeral-color-dark;
+    font-family: $o-funeral-font-title;
+    text-align: center;
+}
+
+.o_funeral_hero_pre {
+    font-size: 20px;
+}
+
+.o_funeral_hero_name {
+    margin: 6px 0;
+    color: inherit;
+    font-family: $o-funeral-font-title;
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.o_funeral_hero_dates {
+    font-size: 22px;
+}
+
+.o_funeral_layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px 72px;
+}
+
+.o_funeral_side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    margin-top: -48px;
+}
+
+.o_funeral_main {
+    min-width: 0;
+    padding-top: 40px;
+}
+
+.o_funeral_photo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.1;
+    border-radius: 12px;
+    background: $o-funeral-color-photo;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+    svg {
+        width: 72%;
+        height: auto;
+    }
+}
+
+.o_funeral_photo_img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.o_funeral_tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.o_funeral_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: $o-funeral-color-dark;
+    color: #fff;
+    font: 500 14px $o-funeral-font-body;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: $o-funeral-color-dark-hover;
+        color: #fff;
+    }
+}
+
+.o_funeral_btn_block {
+    display: flex;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.o_funeral_btn_pill {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    border-radius: 999px;
+    font-size: 16px;
+}
+
+.o_funeral_btn_ghost {
+    border: 1.5px solid $o-funeral-color-dark;
+    background: #fff;
+    color: $o-funeral-color-dark;
+
+    &:hover,
+    &:focus {
+        background: $o-funeral-color-ghost-hover;
+        color: $o-funeral-color-dark;
+    }
+}
+
+.o_funeral_avis p {
+    margin: 0 0 18px;
+    font-size: 18px;
+}
+
+.o_funeral_h2 {
+    margin: 0 0 24px;
+    color: $o-funeral-color-dark;
+    font-family: $o-funeral-font-title;
+    font-size: 32px;
+    font-weight: 400;
+}
+
+.o_funeral_bio {
+    margin-bottom: 56px;
+}
+
+.o_funeral_icon {
+    display: block;
+    flex: 0 0 auto;
+}
+
+@media (max-width: $o-funeral-breakpoint) {
+    .o_funeral_hero_name {
+        font-size: 40px;
+    }
+
+    .o_funeral_layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 0 24px 56px;
+    }
+
+    .o_funeral_side {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .o_funeral_photo,
+    .o_funeral_tools {
+        grid-column: 1 / -1;
+    }
+
+    .o_funeral_photo {
+        justify-self: center;
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .o_funeral_main {
+        padding-top: 0;
+    }
+}
+
+@media print {
+    .o_funeral_page {
+        background: #fff;
+    }
+
+    .o_funeral_layout {
+        display: block;
+        padding: 0;
+    }
+
+    .o_funeral_side {
+        margin-top: 0;
+    }
+}

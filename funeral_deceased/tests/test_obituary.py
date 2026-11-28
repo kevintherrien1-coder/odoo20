@@ -1,0 +1,83 @@
+from datetime import date, datetime
+
+from odoo.tests import HttpCase, TransactionCase, tagged
+
+from odoo.addons.funeral_deceased.controllers.obituary import (
+    format_date_fr,
+    format_time_fr,
+    split_paragraphs,
+)
+
+
+@tagged('post_install', '-at_install')
+class TestObituaryFormat(TransactionCase):
+
+    def test_format_date_fr(self):
+        self.assertEqual(format_date_fr(date(2026, 11, 25)), '25 novembre 2026')
+        self.assertEqual(format_date_fr(False), '')
+
+    def test_format_time_fr(self):
+        self.assertEqual(format_time_fr(datetime(2026, 12, 3, 14, 0)), '14 h')
+        self.assertEqual(format_time_fr(datetime(2026, 12, 3, 14, 5)), '14 h 05')
+
+    def test_split_paragraphs(self):
+        self.assertEqual(split_paragraphs("Un.\n\n  Deux. \n"), ['Un.', 'Deux.'])
+        self.assertEqual(split_paragraphs(False), [])
+
+
+@tagged('post_install', '-at_install')
+class TestObituaryPage(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.deceased = cls.env['res.partner'].create({
+            'name': 'Jeanne Tremblay',
+            'is_deceased': True,
+            'obituary_published': True,
+            'birth_date': '1942-03-01',
+            'death_date': '2026-11-21',
+            'obituary_html': '<p>Premier paragraphe.</p><p>Second paragraphe.</p>',
+        })
+
+    def test_published_page(self):
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Jeanne Tremblay', response.text)
+        self.assertIn('En souvenir de', response.text)
+        self.assertIn('1942 – 2026', response.text)
+        self.assertIn('<p>Premier paragraphe.</p>', response.text)
+        self.assertIn('<p>Second paragraphe.</p>', response.text)
+        # The page uses the website layout (header and footer of the site).
+        self.assertIn('id="wrapwrap"', response.text)
+
+    def test_obituary_html_is_sanitized(self):
+        self.deceased.obituary_html = '<p>Texte</p><script>alert(1)</script>'
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertIn('<p>Texte</p>', response.text)
+        self.assertNotIn('alert(1)', response.text)
+
+    def test_obituary_flag(self):
+        self.assertTrue(self.deceased.has_obituary)
+        self.deceased.obituary_html = '<p><br></p>'
+        self.assertFalse(self.deceased.has_obituary)
+
+    def test_custom_heading_label(self):
+        self.deceased.heading_label = 'À la mémoire de'
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertIn('À la mémoire de', response.text)
+
+    def test_unpublished_page_is_not_found(self):
+        self.deceased.obituary_published = False
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertEqual(response.status_code, 404)
+
+    def test_living_partner_is_not_found(self):
+        partner = self.env['res.partner'].create({'name': 'Vivant', 'obituary_published': True})
+        response = self.url_open(partner.get_obituary_url())
+        self.assertEqual(response.status_code, 404)
+
+    def test_photo_of_unpublished_obituary_is_not_found(self):
+        self.deceased.obituary_published = False
+        response = self.url_open('/avis-de-deces/%d/photo' % self.deceased.id)
+        self.assertEqual(response.status_code, 404)

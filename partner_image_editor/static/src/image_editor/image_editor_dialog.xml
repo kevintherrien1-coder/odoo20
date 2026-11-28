@@ -2,38 +2,131 @@
 <templates xml:space="preserve">
 
     <t t-name="partner_image_editor.ImageEditorDialog">
-        <Dialog size="'lg'" title="this.title">
-            <div class="o_partner_image_editor_stage">
-                <img t-ref="this.imageRef" class="o_partner_image_editor_image" alt="Photo to edit"/>
-            </div>
-            <div class="o_partner_image_editor_toolbar d-flex flex-wrap justify-content-center gap-2 mt-3">
-                <div class="btn-group" role="group" aria-label="Aspect ratio">
-                    <t t-foreach="this.ratios" t-as="ratio" t-key="ratio.id">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            t-att-class="{ active: this.state.ratio === ratio.id }"
-                            t-att-disabled="!this.state.isReady"
-                            t-on-click="() => this.setRatio(ratio)">
-                            <t t-out="ratio.label"/>
+        <Dialog size="'xl'" title="this.title">
+            <div class="row g-3">
+                <div class="col-12 col-md-8">
+                    <div class="o_partner_image_editor_stage">
+                        <img t-ref="this.imageRef" class="o_partner_image_editor_image" alt="Photo to edit"/>
+                    </div>
+                    <div class="o_partner_image_editor_toolbar d-flex flex-wrap justify-content-center gap-2 mt-3">
+                        <div class="btn-group" role="group" aria-label="Aspect ratio">
+                            <t t-foreach="this.ratios" t-as="ratio" t-key="ratio.id">
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    t-att-class="{ active: this.state.ratio === ratio.id }"
+                                    t-att-disabled="!this.state.isReady"
+                                    t-on-click="() => this.setRatio(ratio)">
+                                    <t t-out="ratio.label"/>
+                                </button>
+                            </t>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-secondary" title="Zoom in" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(0.1)"><i class="oi oi-fw" data-icon="zoom_in"/></button>
+                            <button type="button" class="btn btn-secondary" title="Zoom out" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(-0.1)"><i class="oi oi-fw" data-icon="zoom_out"/></button>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-secondary" title="Rotate left" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(-90)"><i class="oi oi-fw" data-icon="undo"/></button>
+                            <button type="button" class="btn btn-secondary" title="Rotate right" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(90)"><i class="oi oi-fw" data-icon="redo"/></button>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-secondary" title="Flip horizontally" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleX')"><i class="oi oi-fw" data-icon="arrow_range"/></button>
+                            <button type="button" class="btn btn-secondary" title="Flip vertically" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleY')"><i class="oi oi-fw" data-icon="height"/></button>
+                        </div>
+                        <button type="button" class="btn btn-secondary" t-att-disabled="!this.state.isReady" t-on-click="this.reset">
+                            <i class="oi oi-fw" data-icon="refresh"/> Reset
                         </button>
-                    </t>
+                    </div>
                 </div>
-                <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-secondary" title="Zoom in" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(0.1)"><i class="oi oi-fw" data-icon="zoom_in"/></button>
-                    <button type="button" class="btn btn-secondary" title="Zoom out" t-att-disabled="!this.state.isReady" t-on-click="() => this.zoom(-0.1)"><i class="oi oi-fw" data-icon="zoom_out"/></button>
+
+                <div class="col-12 col-md-4 d-flex flex-column gap-3">
+                    <div>
+                        <div class="fw-bold mb-2">Preview</div>
+                        <div class="o_partner_image_editor_preview_frame">
+                            <canvas t-ref="this.previewRef" class="o_partner_image_editor_preview"/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="fw-bold mb-2">Background</div>
+                        <div class="btn-group w-100 mb-2" role="group" aria-label="Background type">
+                            <t t-foreach="this.backgrounds" t-as="background" t-key="background.id">
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    t-att-class="{ active: this.state.background === background.id }"
+                                    t-att-disabled="!this.state.isReady"
+                                    t-on-click="() => this.setBackground(background.id)">
+                                    <t t-out="background.label"/>
+                                </button>
+                            </t>
+                        </div>
+
+                        <div t-if="this.state.background === 'color'" class="d-flex flex-column gap-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <t t-foreach="this.swatches" t-as="swatch" t-key="swatch">
+                                    <button
+                                        type="button"
+                                        class="o_partner_image_editor_swatch btn p-0 border"
+                                        t-att-class="{ active: this.state.color === swatch }"
+                                        t-att-style="'background-color: ' + swatch"
+                                        t-att-aria-label="swatch"
+                                        t-on-click="() => this.setColor(swatch)"/>
+                                </t>
+                            </div>
+                            <input
+                                type="color"
+                                class="form-control form-control-color w-100"
+                                aria-label="Background color"
+                                t-att-value="this.state.color"
+                                t-on-input="(ev) => this.setColor(ev.target.value)"/>
+                        </div>
+
+                        <div t-elif="this.state.background === 'gradient'" class="d-flex flex-column gap-2">
+                            <div class="d-flex gap-2">
+                                <input
+                                    type="color"
+                                    class="form-control form-control-color w-100"
+                                    aria-label="Gradient start color"
+                                    t-att-value="this.state.gradientFrom"
+                                    t-on-input="(ev) => this.setGradient('gradientFrom', ev.target.value)"/>
+                                <input
+                                    type="color"
+                                    class="form-control form-control-color w-100"
+                                    aria-label="Gradient end color"
+                                    t-att-value="this.state.gradientTo"
+                                    t-on-input="(ev) => this.setGradient('gradientTo', ev.target.value)"/>
+                            </div>
+                            <div class="btn-group w-100" role="group" aria-label="Gradient direction">
+                                <t t-foreach="this.directions" t-as="direction" t-key="direction.id">
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary btn-sm"
+                                        t-att-class="{ active: this.state.direction === direction.id }"
+                                        t-on-click="() => this.setGradient('direction', direction.id)">
+                                        <t t-out="direction.label"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div t-elif="this.state.background === 'image'" class="d-flex flex-column gap-2">
+                            <input
+                                type="file"
+                                class="form-control form-control-sm"
+                                accept="image/*"
+                                aria-label="Background image"
+                                t-on-change="this.onBackgroundImageChange"/>
+                            <div t-if="!this.state.hasBackgroundImage" class="text-muted small">
+                                Choose an image to use as the background.
+                            </div>
+                        </div>
+
+                        <div t-if="this.state.background !== 'none'" class="text-muted small mt-2">
+                            The background fills the empty areas. Zoom out to leave some around the photo.
+                        </div>
+                    </div>
                 </div>
-                <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-secondary" title="Rotate left" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(-90)"><i class="oi oi-fw" data-icon="undo"/></button>
-                    <button type="button" class="btn btn-secondary" title="Rotate right" t-att-disabled="!this.state.isReady" t-on-click="() => this.rotate(90)"><i class="oi oi-fw" data-icon="redo"/></button>
-                </div>
-                <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-secondary" title="Flip horizontally" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleX')"><i class="oi oi-fw" data-icon="arrow_range"/></button>
-                    <button type="button" class="btn btn-secondary" title="Flip vertically" t-att-disabled="!this.state.isReady" t-on-click="() => this.flip('scaleY')"><i class="oi oi-fw" data-icon="height"/></button>
-                </div>
-                <button type="button" class="btn btn-secondary" t-att-disabled="!this.state.isReady" t-on-click="this.reset">
-                    <i class="oi oi-fw" data-icon="refresh"/> Reset
-                </button>
             </div>
             <t t-set-slot="footer">
                 <button type="button" class="btn btn-primary" t-att-disabled="!this.state.isReady or this.state.isSaving" t-on-click="this.onSave">Save</button>

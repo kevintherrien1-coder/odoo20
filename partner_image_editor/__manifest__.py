@@ -24,6 +24,9 @@ Tout se fait côté navigateur : aucune dépendance Python, aucune API externe.
         'web.assets_backend': [
             'partner_image_editor/static/src/**/*',
         ],
+        'web.assets_unit_tests': [
+            'partner_image_editor/static/tests/**/*',
+        ],
     },
     'installable': True,
     'application': False,

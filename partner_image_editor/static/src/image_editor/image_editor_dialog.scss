@@ -8,3 +8,28 @@
     display: block;
     max-width: 100%;
 }
+
+// Damier derrière l'aperçu: il montre les zones transparentes.
+.o_partner_image_editor_preview_frame {
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: repeating-conic-gradient(#ced4da 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.o_partner_image_editor_preview {
+    max-width: 100%;
+    max-height: 240px;
+}
+
+.o_partner_image_editor_swatch {
+    width: 2rem;
+    height: 2rem;
+
+    &.active {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+}

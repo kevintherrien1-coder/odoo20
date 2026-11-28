@@ -3,10 +3,17 @@ import { loadBundle } from "@web/core/assets";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import {
+    composeBackground,
+    effectiveBackground,
+    getOutputMimetype,
+} from "./image_composer";
 
 // Taille maximale de la photo enregistrée: Odoo la ramène de toute façon à 1920 px.
 const MAX_SIZE = 1920;
-// Formats qui peuvent contenir de la transparence: on les garde en PNG.
+// Taille maximale de l'aperçu (en pixels du canvas).
+const PREVIEW_SIZE = 240;
+// Formats qui peuvent contenir de la transparence.
 const ALPHA_MIMETYPES = ["image/png", "image/webp", "image/gif"];
 
 export class ImageEditorDialog extends Component {
@@ -21,6 +28,7 @@ export class ImageEditorDialog extends Component {
     });
 
     imageRef = signal.ref();
+    previewRef = signal.ref();
 
     setup() {
         this.notification = useService("notification");
@@ -31,9 +39,34 @@ export class ImageEditorDialog extends Component {
             { id: "landscape", label: "4:3", value: 4 / 3 },
             { id: "portrait", label: "3:4", value: 3 / 4 },
         ];
-        this.state = proxy({ ratio: "square", isReady: false, isSaving: false });
+        this.backgrounds = [
+            { id: "none", label: _t("None") },
+            { id: "color", label: _t("Color") },
+            { id: "gradient", label: _t("Gradient") },
+            { id: "image", label: _t("Image") },
+        ];
+        this.directions = [
+            { id: "vertical", label: _t("Vertical") },
+            { id: "horizontal", label: _t("Horizontal") },
+            { id: "diagonal", label: _t("Diagonal") },
+        ];
+        this.swatches = ["#ffffff", "#f1f3f5", "#d6e4f0", "#f3e9dc", "#6c757d", "#1f3a5f"];
+        this.state = proxy({
+            ratio: "square",
+            isReady: false,
+            isSaving: false,
+            background: "none",
+            color: "#ffffff",
+            gradientFrom: "#ffffff",
+            gradientTo: "#c9d6e2",
+            direction: "vertical",
+            hasBackgroundImage: false,
+        });
         this.cropper = null;
         this.objectUrl = null;
+        // Image de fond choisie par l'utilisateur: hors de `state`, ce n'est pas un état réactif.
+        this.backgroundImage = null;
+        this.previewFrame = null;
         this.isDestroyed = false;
         this.keepAlpha = false;
 
@@ -66,13 +99,16 @@ export class ImageEditorDialog extends Component {
                 return;
             }
             this.cropper = new window.Cropper(image, {
-                viewMode: 1,
+                // 0: le cadre de recadrage peut dépasser la photo (zoom arrière), ce qui laisse
+                // des zones vides que le fond vient remplir.
+                viewMode: 0,
                 dragMode: "move",
                 autoCropArea: 1,
                 aspectRatio: this.ratios[1].value,
                 ready: () => {
                     this.state.isReady = true;
                 },
+                crop: () => this.schedulePreview(),
             });
         } catch (error) {
             console.error(error);
@@ -83,6 +119,10 @@ export class ImageEditorDialog extends Component {
 
     stop() {
         this.isDestroyed = true;
+        if (this.previewFrame) {
+            window.cancelAnimationFrame(this.previewFrame);
+            this.previewFrame = null;
+        }
         this.cropper?.destroy();
         this.cropper = null;
         if (this.objectUrl) {
@@ -90,6 +130,10 @@ export class ImageEditorDialog extends Component {
             this.objectUrl = null;
         }
     }
+
+    //--------------------------------------------------------------------------
+    // Recadrage
+    //--------------------------------------------------------------------------
 
     setRatio(ratio) {
         this.state.ratio = ratio.id;
@@ -113,25 +157,123 @@ export class ImageEditorDialog extends Component {
         this.cropper.reset();
     }
 
+    //--------------------------------------------------------------------------
+    // Fond
+    //--------------------------------------------------------------------------
+
+    setBackground(type) {
+        this.state.background = type;
+        this.schedulePreview();
+    }
+
+    setColor(color) {
+        this.state.color = color;
+        this.setBackground("color");
+    }
+
+    setGradient(key, value) {
+        this.state[key] = value;
+        this.setBackground("gradient");
+    }
+
+    async onBackgroundImageChange(ev) {
+        const file = ev.target.files[0];
+        if (!file) {
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            this.backgroundImage = image;
+            this.state.hasBackgroundImage = true;
+            this.setBackground("image");
+        } catch (error) {
+            console.error(error);
+            this.notification.add(_t("This file is not a valid image."), { type: "danger" });
+        } finally {
+            // L'image est décodée: le lien temporaire ne sert plus.
+            URL.revokeObjectURL(url);
+            ev.target.value = "";
+        }
+    }
+
+    getBackground() {
+        const state = this.state;
+        switch (state.background) {
+            case "color":
+                return { type: "color", color: state.color };
+            case "gradient":
+                return {
+                    type: "gradient",
+                    from: state.gradientFrom,
+                    to: state.gradientTo,
+                    direction: state.direction,
+                };
+            case "image":
+                return this.backgroundImage
+                    ? { type: "image", image: this.backgroundImage }
+                    : { type: "none" };
+            default:
+                return { type: "none" };
+        }
+    }
+
+    /**
+     * Groupe les mises à jour de l'aperçu: Cropper.js émet `crop` à chaque pixel déplacé.
+     */
+    schedulePreview() {
+        if (this.previewFrame || this.isDestroyed) {
+            return;
+        }
+        this.previewFrame = window.requestAnimationFrame(() => {
+            this.previewFrame = null;
+            this.updatePreview();
+        });
+    }
+
+    renderResult(maxSize) {
+        const cropped = this.cropper?.getCroppedCanvas({
+            maxWidth: maxSize,
+            maxHeight: maxSize,
+            imageSmoothingQuality: "high",
+        });
+        if (!cropped) {
+            return null;
+        }
+        const background = effectiveBackground(this.getBackground(), this.keepAlpha);
+        return { canvas: composeBackground(cropped, background), background };
+    }
+
+    updatePreview() {
+        const target = this.previewRef();
+        const result = this.renderResult(PREVIEW_SIZE);
+        if (!target || !result) {
+            return;
+        }
+        target.width = result.canvas.width;
+        target.height = result.canvas.height;
+        target.getContext("2d").drawImage(result.canvas, 0, 0);
+    }
+
+    //--------------------------------------------------------------------------
+    // Enregistrement
+    //--------------------------------------------------------------------------
+
     async onSave() {
         if (!this.state.isReady || this.state.isSaving) {
             return;
         }
         this.state.isSaving = true;
-        const canvas = this.cropper.getCroppedCanvas({
-            maxWidth: MAX_SIZE,
-            maxHeight: MAX_SIZE,
-            imageSmoothingQuality: "high",
-            // Pas de fond noir si le format de sortie (JPEG) ne gère pas la transparence.
-            fillColor: this.keepAlpha ? "transparent" : "#fff",
-        });
-        if (!canvas) {
+        const result = this.renderResult(MAX_SIZE);
+        if (!result) {
             this.state.isSaving = false;
             this.notification.add(_t("Nothing to save."), { type: "warning" });
             return;
         }
-        const mimetype = this.keepAlpha ? "image/png" : "image/jpeg";
-        const content = canvas.toDataURL(mimetype, 0.92).split(",")[1];
+        const mimetype = getOutputMimetype(result.background);
+        const content = result.canvas.toDataURL(mimetype, 0.92).split(",")[1];
         try {
             await this.props.onSave(content, mimetype);
         } finally {

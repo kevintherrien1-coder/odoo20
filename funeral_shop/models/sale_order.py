@@ -118,13 +118,37 @@ class SaleOrder(models.Model):
         for order in flower_orders:
             booking = order.sudo().funeral_booking_id
             order.write({
-                'partner_shipping_id': booking.location_id.id,
+                'partner_shipping_id': order._get_funeral_delivery_address(booking.location_id).id,
                 'commitment_date': booking.date_start - DELIVERY_MARGIN,
             })
         res = super()._action_confirm()
         for order in flower_orders:
             order.sudo()._confirm_funeral_purchase()
         return res
+
+    def _get_funeral_delivery_address(self, location):
+        """Return the address the supplier delivers to for ``location``.
+
+        The contact of our own company is an inter-company transit destination,
+        where nothing can be dropshipped: its flowers go to a delivery address
+        under it, which is a customer destination.
+        """
+        self.ensure_one()
+        # sudo: who confirms a sale may not manage contacts.
+        location = location.sudo().with_company(self.company_id)
+        if location.property_stock_customer.usage == 'customer':
+            return location
+        values = {
+            name: location[name].id if name in ('state_id', 'country_id') else location[name]
+            for name in ('name', 'street', 'street2', 'city', 'zip', 'state_id', 'country_id', 'phone')
+        }
+        values['property_stock_customer'] = self.env.ref('stock.stock_location_customers').id
+        address = location.child_ids.filtered(
+            lambda child: child.type == 'delivery' and child.name == location.name)[:1]
+        if address:
+            address.write(values)
+            return address
+        return location.create({**values, 'parent_id': location.id, 'type': 'delivery'})
 
     def _confirm_funeral_purchase(self):
         """Confirm the dropship order of the flowers and email it to the supplier.

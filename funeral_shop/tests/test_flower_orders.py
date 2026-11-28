@@ -162,6 +162,21 @@ class TestFlowerOrders(HttpCase):
         for expected in ('Jeanne Tremblay', 'Salon funéraire ABC', 'Livraison demandée'):
             self.assertIn(expected, html.decode())
 
+    def test_flowers_delivered_to_our_own_company(self):
+        company_partner = self.env.company.partner_id
+        company_partner.is_funeral_location = True
+        self.env['ofunero.delivery.service'].create({
+            'location_id': company_partner.id, 'supplier_id': self.florist.id, 'delivery_fee': 15,
+        })
+        self.booking.location_id = company_partner
+        _first, first_purchase = self._confirmed_order()
+        cart, purchase = self._confirmed_order()
+        self.assertEqual(purchase.state, 'purchase')
+        self.assertEqual(cart.partner_shipping_id.parent_id, company_partner)
+        self.assertEqual(cart.partner_shipping_id, first_purchase.dest_address_id)
+        self.assertEqual(purchase.dest_address_id, cart.partner_shipping_id)
+        self.assertEqual(purchase.funeral_location_id, company_partner)
+
     def test_two_sales_give_two_purchase_orders(self):
         _first, first_purchase = self._confirmed_order()
         _second, second_purchase = self._confirmed_order()

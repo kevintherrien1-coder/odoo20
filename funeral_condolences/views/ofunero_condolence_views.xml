@@ -46,7 +46,6 @@
                         </group>
                         <group>
                             <field name="visibility"/>
-                            <field name="plant_tree"/>
                             <field name="moderated_by" readonly="1"/>
                         </group>
                     </group>

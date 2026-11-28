@@ -1,10 +1,9 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 27 novembre 2026 (à lire en premier)
+## État au 28 novembre 2026 (à lire en premier)
 
-Rien n'est encore commité : les trois modules sont toujours « untracked » dans git (Kevin a
-demandé de ne pas commiter pour l'instant). 22 tests passent
-(`--test-tags /funeral_deceased,/funeral_events,/funeral_condolences`).
+Premier commit fait (`[ADD] funeral_*: ...`) ; on commite maintenant après chaque étape.
+22 tests passent (`--test-tags /funeral_deceased,/funeral_events,/funeral_condolences`).
 
 ### Fait
 
@@ -27,6 +26,8 @@ demandé de ne pas commiter pour l'instant). 22 tests passent
   `funeral_deceased` 20.0.1.2.0 ; `funeral_events` et `funeral_condolences` réinstallés
   (données de test supprimées). Les modules gardent leur nom `funeral_*`.
 - Gabarit d'icône `funeral_deceased.icon` prêt pour les étapes 6 et 7.
+- **Retrait de `plant_tree`** (28 novembre, sans migration) : les gestes (arbre, don) seront
+  repensés avec la boutique en ligne et l'achat commémoratif (étape 8).
 
 ### Reste à faire, dans l'ordre
 
@@ -37,8 +38,9 @@ demandé de ne pas commiter pour l'instant). 22 tests passent
      adresse unique dans les paramètres du site, ou pas de bouton pour l'instant ;
    - libellé de `funeral` : « Cérémonie » (canevas) ou « Funérailles » (actuel).
    Inclure aussi : `state` par défaut `draft` et contrainte `date_end >= date_start`.
-2. **Étape 6 (messages)** : `relation`, `tribute_type` (remplace `plant_tree`), compteurs,
-   mur commémoratif, puces de geste (voir `docs/correspondance-champs.md`).
+2. **Étape 6 (messages)** : `relation` et grille des messages. Pas de `tribute_type`, de
+   compteurs, de mur commémoratif ni de puces de geste : reportés à l'achat commémoratif
+   (étape 8).
 3. **Étape 7 (formulaire JS)** : champ « Lien avec le défunt », boutons d'inspiration,
    reCAPTCHA (`google_recaptcha` installé, jeton côté client). Seule l'option « Message
    seulement » active.
@@ -50,9 +52,7 @@ demandé de ne pas commiter pour l'instant). 22 tests passent
    - compteurs `event_count` / `condolence_count` en `_read_group` au lieu de `len()` ;
    - contrainte `death_date >= birth_date` ;
    - redirection 301 vers l'adresse canonique si le slug ne correspond pas au nom.
-6. **Premier commit** quand Kevin le demandera (étape 0 : retirer les `__pycache__`, puis
-   `[ADD] funeral_*: ...`, skill `odoo-git`).
-7. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
+6. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
    Kevin travaille à part. Ne pas commencer sans sa demande.
 
 Pour chaque étape : ouvre Claude Code dans `C:\Dev\custom-addons\odoo20`, passe en **mode plan**
@@ -131,10 +131,9 @@ Garde le rapport. Les étapes 2 et suivantes en tiennent compte.
 
 ## Étape 6 : messages, mur commémoratif et compteurs
 
-> Dans `funeral_condolences` : ajoute `relation` et `tribute_type` (remplace `plant_tree`,
-> avec une migration des données existantes), affiche la grille de messages, le mur
-> commémoratif et les compteurs comme dans la maquette (voir
-> `docs/correspondance-champs.md`). Un seul gabarit d'icône réutilisé avec `t-call`.
+> Dans `funeral_condolences` : ajoute `relation` et affiche la grille de messages comme dans
+> le canevas (voir `docs/correspondance-champs.md`). Le mur commémoratif, les compteurs et
+> les puces de geste attendent l'achat commémoratif (étape 8).
 
 ## Étape 7 : formulaire et comportement JS
 

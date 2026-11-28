@@ -11,7 +11,6 @@ Un contact (res.partner) publie un message en hommage à un défunt
 
 - visibilité : public / famille uniquement / sans afficher mon nom ;
 - état de modération : brouillon / publié / rejeté ;
-- option « planter un arbre » réservée au futur module de dons ;
 - bouton intelligent « Messages » sur la fiche du défunt.
     """,
     'author': 'Maison Aurore',

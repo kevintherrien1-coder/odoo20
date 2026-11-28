@@ -70,10 +70,6 @@ class OfuneroCondolence(models.Model):
         default=fields.Datetime.now,
         required=True,
     )
-    plant_tree = fields.Boolean(
-        string='Planter un arbre',
-        help='Option réservée au futur module d’arbres commémoratifs / dons.',
-    )
     moderated_by = fields.Many2one(
         'res.users',
         string='Modéré par',

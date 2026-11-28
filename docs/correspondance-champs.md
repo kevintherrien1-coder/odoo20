@@ -45,7 +45,7 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 | Lien (Voisins, Ancienne élève…) | `relation` | ❌ | Selection (friend, colleague, student, family, neighbor, other). Select du formulaire dans le canevas. |
 | Date | `date` | ✅ | « 25 novembre 2026 », en heure locale. |
 | Texte | `message` | ✅ | Affiché entre « ». |
-| Puce de geste (lampion, arbre, fleurs) | `tribute_type` | ❌ | Remplace `plant_tree` (Boolean). Selection : none, tree, candle, flowers. |
+| Puce de geste (lampion, arbre, fleurs) | — | ❌ | `plant_tree` retiré le 28 novembre 2026, sans migration. Les gestes (arbre, don) seront repensés avec la boutique en ligne et l'achat commémoratif (étape 8). |
 | Case « Message privé » | `visibility = family` | ✅ | Coché → `family`. |
 | Modération | `state` | ✅ | Créé en `draft`, affiché si `published`. |
 
@@ -53,8 +53,8 @@ Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant
 
 | Bloc | Calcul | État |
 |---|---|---|
-| Compteurs (3 lampions, 2 arbres, 2 bouquets) | `_read_group` sur `ofunero.condolence` publié par `tribute_type` | ❌ |
-| Mur commémoratif | Messages publiés avec `tribute_type != none`, nom et icône | ❌ |
+| Compteurs (3 lampions, 2 arbres, 2 bouquets) | À définir avec l'achat commémoratif (étape 8) | ❌ |
+| Mur commémoratif | À définir avec l'achat commémoratif (étape 8) | ❌ |
 
 ## Formulaire (canevas)
 

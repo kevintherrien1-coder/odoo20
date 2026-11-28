@@ -46,7 +46,8 @@ On commite après chaque étape. 32 tests passent
 
 - **Réservation des salles** (`funeral_room`, 28 novembre) : salles, réservations en
   calendrier, conflit refusé (temps de préparation par salle), réservation automatique depuis
-  un événement. 15 tests. Le lieu de l'événement (`location`) reste un texte libre.
+  un événement. Défunt et type sur chaque réservation, bouton « Salles » sur le défunt
+  (calendrier). 18 tests. Synchro Outlook non faite. Le lieu de l'événement (`location`) reste un texte libre.
 
 ### Reste à faire
 

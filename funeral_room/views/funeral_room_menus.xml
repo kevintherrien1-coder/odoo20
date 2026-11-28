@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ofunero_room_menu_root" name="Salles" sequence="45"/>
+    <menuitem id="ofunero_room_booking_menu" name="Réservations" parent="ofunero_room_menu_root"
+              action="ofunero_room_booking_action" sequence="10"/>
+    <menuitem id="ofunero_room_menu" name="Salles" parent="ofunero_room_menu_root"
+              action="ofunero_room_action" sequence="20"/>
+</odoo>

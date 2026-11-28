@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_room_view_list" model="ir.ui.view">
+        <field name="name">ofunero.room.view.list</field>
+        <field name="model">ofunero.room</field>
+        <field name="arch" type="xml">
+            <list string="Salles">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="capacity"/>
+                <field name="preparation_time"/>
+                <field name="booking_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_room_view_form" model="ir.ui.view">
+        <field name="name">ofunero.room.view.form</field>
+        <field name="model">ofunero.room</field>
+        <field name="arch" type="xml">
+            <form string="Salle">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bookings" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="booking_count" widget="statinfo" string="Réservations à venir"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" text="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Salon Aurore"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="preparation_time"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_room_view_search" model="ir.ui.view">
+        <field name="name">ofunero.room.view.search</field>
+        <field name="model">ofunero.room</field>
+        <field name="arch" type="xml">
+            <search string="Salles">
+                <field name="name"/>
+                <filter name="filter_archived" string="Archivées" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_room_action" model="ir.actions.act_window">
+        <field name="name">Salles</field>
+        <field name="res_model">ofunero.room</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajoutez les salles du salon (exposition, chapelle, réception...).
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -72,7 +72,7 @@ Copiés tels quels de `C:/Dev/Odoo20/skills`. Utilise-les systématiquement :
 | `funeral_deceased` | Étend `res.partner` (défunt, dates, lieux, `heading_label`, `obituary_html`, photo dans `image_1920`; pas de biographie), page publique `/avis-de-deces/<slug>-<id>`, gabarit d'icône `funeral_deceased.icon` | `website` |
 | `funeral_events` | Modèle `ofunero.service.event` (exposition, funérailles, réception, inhumation) et son bloc sur la page | `funeral_deceased` |
 | `funeral_condolences` | Modèle `ofunero.condolence` (auteur saisi, `relation`, visibilité, modération), formulaire public et bloc des messages | `funeral_deceased` |
-| `partner_image_editor` | Bouton d'édition sur la photo d'un contact : recadrage, rotation, retournement, zoom (Cropper.js de `html_editor`) et fond de couleur, dégradé ou image (`image_composer.js`). Tout dans le navigateur. Tests hoot : `/web/tests?debug=assets&filter=@partner_image_editor`. | `web`, `html_editor` |
+| `partner_image_editor` | Bouton d'édition sur la photo d'un contact : recadrage, rotation, retournement, zoom (Cropper.js de `html_editor`), fond de couleur, dégradé ou image (`image_composer.js`) et retrait du fond (`background_remover.js` : MODNet + onnxruntime-web dans `static/lib/`, chargés au premier usage). Tout dans le navigateur. Tests hoot : `/web/tests?debug=assets&filter=@partner_image_editor`. | `web`, `html_editor` |
 | `vending` | Machine distributrice (projet séparé : n'y touche pas sans demande explicite) | `product`, `stock`, `website`, `payment` |
 
 Les modèles portent le préfixe `ofunero.` (choix de Kevin, issu du canevas de design),

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="deceased_obituary_page" inherit_id="funeral_room.deceased_obituary_page"
+              name="Avis de décès : envoyer des fleurs">
+        <xpath expr="//div[hasclass('o_funeral_event_body')]" position="inside">
+            <a t-if="event['flowers_url']" t-att-href="event['flowers_url']"
+               class="o_funeral_btn o_funeral_flowers_btn d-print-none">Envoyer des fleurs</a>
+        </xpath>
+    </template>
+
+    <template id="obituary_flowers_page" name="Envoyer des fleurs">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Envoyer des fleurs</t>
+            <div id="wrap" class="o_funeral_page">
+                <div class="container o_funeral_flowers">
+                    <p><a t-att-href="obituary_url">Retour à l'avis de décès</a></p>
+                    <h1 class="o_funeral_h2">Envoyer des fleurs en mémoire de <t t-out="name"/></h1>
+                    <p>
+                        <t t-out="event['title']"/> : <t t-out="event['when']"/>,
+                        <t t-out="event['location']"/><t t-if="event['room']">, <t t-out="event['room']"/></t>
+                    </p>
+                    <p>
+                        Commandez avant le <t t-out="deadline"/>.
+                        <t t-if="several_services">Livraison à partir de </t>
+                        <t t-else="">Livraison : </t>
+                        <span t-out="delivery_fee" t-options="{'widget': 'monetary', 'display_currency': fee_currency}"/>.
+                    </p>
+                    <div class="o_funeral_flowers_grid">
+                        <article t-foreach="products" t-as="product" class="o_funeral_flowers_card">
+                            <img t-attf-src="/web/image/product.template/#{product.id}/image_512"
+                                 class="o_funeral_flowers_img" t-att-alt="product.name"/>
+                            <h2 class="o_funeral_flowers_name" t-out="product.name"/>
+                            <p t-out="prices[product.id]['price_reduce']"
+                               t-options="{'widget': 'monetary', 'display_currency': price_currency}"/>
+                            <a t-att-href="product.website_url" class="o_funeral_btn">Voir le produit</a>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

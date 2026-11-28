@@ -1,0 +1,37 @@
+// Flower button of the gathering cards and flower page. Variables come from
+// funeral_deceased/static/src/scss/obituary.scss (same bundle).
+
+.o_funeral_flowers_btn {
+    margin-top: 12px;
+}
+
+.o_funeral_flowers {
+    padding-top: 32px;
+    padding-bottom: 48px;
+}
+
+.o_funeral_flowers_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.o_funeral_flowers_card {
+    padding: 16px;
+    border: 1px solid $o-funeral-color-line;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+}
+
+.o_funeral_flowers_img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.o_funeral_flowers_name {
+    margin-top: 12px;
+    font-size: 18px;
+}

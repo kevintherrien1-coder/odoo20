@@ -51,8 +51,8 @@ class OfuneroFamilyMember(models.Model):
              "Lecteur : consulte seulement.",
     )
     invitation_date = fields.Datetime(string='Invité le', readonly=True, copy=False)
-    email = fields.Char(related='partner_id.email', readonly=False)
-    phone = fields.Char(related='partner_id.phone', readonly=False)
+    email = fields.Char(string='Courriel', related='partner_id.email', readonly=False)
+    phone = fields.Char(string='Téléphone', related='partner_id.phone', readonly=False)
 
     _unique_member = models.Constraint(
         'UNIQUE (deceased_id, partner_id)',

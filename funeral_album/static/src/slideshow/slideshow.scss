@@ -62,3 +62,8 @@
     margin-top: auto;
     padding: 12px;
 }
+
+// The shortcut to Odoo shown to employees would cover a room slideshow.
+body:has(.o_funeral_slideshow_host[data-autostart]) .o_frontend_to_backend_nav {
+    display: none !important;
+}

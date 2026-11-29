@@ -90,3 +90,8 @@
         display: none;
     }
 }
+
+// Nor the screen of a room, opened by an employee still signed in.
+body:has(.o_funeral_screen) .o_frontend_to_backend_nav {
+    display: none !important;
+}

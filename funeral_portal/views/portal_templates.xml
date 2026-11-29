@@ -24,7 +24,6 @@
     <template id="portal_family_space" name="Espace famille">
         <t t-call="portal.portal_layout">
             <div class="o_funeral_portal">
-                <div t-if="notice" t-attf-class="alert alert-#{notice[0]}" role="status" t-out="notice[1]"/>
                 <t t-call="funeral_portal.portal_family_header"/>
                 <div class="row g-3">
                     <div id="o_funeral_portal_main" class="col-12 col-lg-8 d-flex flex-column gap-3">
@@ -106,6 +105,55 @@
         </section>
     </template>
 
+    <template id="portal_family_notice" name="Espace famille : confirmation">
+        <div t-if="notice and notice['block'] == block" t-attf-class="alert alert-#{notice['level']}"
+             role="status" t-out="notice['message']"/>
+    </template>
+
+    <!-- Inputs shared by the forms about a person. "person" holds the current
+         values, "prefix" makes the ids unique. -->
+    <template id="portal_family_person_inputs" name="Espace famille : identité d'une personne">
+        <div class="col-12 col-md-6">
+            <label class="form-label" t-attf-for="#{prefix}_first_name">Prénom</label>
+            <input t-attf-id="#{prefix}_first_name" name="first_name" type="text" class="form-control"
+                   t-att-value="person.get('first_name')" t-att-maxlength="name_max_length"
+                   t-att-required="'required' if name_required else None"/>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" t-attf-for="#{prefix}_last_name">Nom de famille</label>
+            <input t-attf-id="#{prefix}_last_name" name="last_name" type="text" class="form-control"
+                   t-att-value="person.get('last_name')" t-att-maxlength="name_max_length"
+                   t-att-required="'required' if name_required else None"/>
+        </div>
+        <div class="col-12">
+            <label class="form-label" t-attf-for="#{prefix}_birth_name">Nom à la naissance</label>
+            <input t-attf-id="#{prefix}_birth_name" name="birth_name" type="text" class="form-control"
+                   t-att-value="person.get('birth_name')" t-att-maxlength="name_max_length"/>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" t-attf-for="#{prefix}_birth_date">Date de naissance</label>
+            <input t-attf-id="#{prefix}_birth_date" name="birth_date" type="date" class="form-control"
+                   t-att-value="person.get('birth_date')" t-att-min="oldest_date" t-att-max="today"/>
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" t-attf-for="#{prefix}_death_date">Date de décès</label>
+            <input t-attf-id="#{prefix}_death_date" name="death_date" type="date" class="form-control"
+                   t-att-value="person.get('death_date')" t-att-min="oldest_date" t-att-max="today"/>
+        </div>
+    </template>
+
+    <template id="portal_family_relation_input" name="Espace famille : lien avec le défunt">
+        <div class="col-12">
+            <label class="form-label" t-attf-for="#{prefix}_relation">Lien avec le défunt</label>
+            <select t-attf-id="#{prefix}_relation" name="relation" required="required" class="form-select">
+                <option value="">Choisir...</option>
+                <option t-foreach="relation_choices" t-as="choice" t-att-value="choice[0]"
+                        t-att-selected="'selected' if choice[0] == relation_value else None"
+                        t-out="choice[1]"/>
+            </select>
+        </div>
+    </template>
+
     <template id="portal_family_relatives" name="Espace famille : proches et accès">
         <section id="o_funeral_portal_family" class="card">
             <div class="card-body">
@@ -113,18 +161,26 @@
                     <t t-if="is_manager">La famille et les accès</t>
                     <t t-else="">La famille</t>
                 </h2>
+                <t t-call="funeral_portal.portal_family_notice" block.f="family"/>
                 <ul class="list-unstyled mb-0">
                     <li t-foreach="relatives" t-as="relative" class="o_funeral_portal_item py-3">
                         <strong t-out="relative['name']"/>
                         <span class="text-muted"> (<t t-out="relative['relation']"/>)</span>
                         <span t-if="relative['is_self']" class="badge text-bg-secondary ms-1">Vous</span>
+                        <div t-if="relative['birth_year'] or relative['death_year']" class="small text-muted">
+                            <t t-if="relative['birth_year'] and relative['death_year']">
+                                <t t-out="relative['birth_year']"/> - <t t-out="relative['death_year']"/>
+                            </t>
+                            <t t-elif="relative['birth_year']">Naissance : <t t-out="relative['birth_year']"/></t>
+                            <t t-else="">Décès : <t t-out="relative['death_year']"/></t>
+                        </div>
                         <t t-if="is_manager and not relative['is_dead']">
                             <div class="small text-muted">
                                 <t t-if="relative['email']" t-out="relative['email']"/>
                                 <t t-else="">Aucun courriel : demandez au salon de l'ajouter.</t>
                                 <t t-if="relative['invited_on']"> · invité le <t t-out="relative['invited_on']"/></t>
                             </div>
-                            <div t-if="not relative['is_editable']" class="small">
+                            <div t-if="not relative['is_access_editable']" class="small">
                                 Rôle : <t t-out="relative['role_label']"/>
                             </div>
                             <div t-else="" class="d-flex flex-wrap gap-2 mt-2">
@@ -148,49 +204,55 @@
                                 </form>
                             </div>
                         </t>
+                        <details t-if="is_manager and relative['form']" class="mt-2">
+                            <summary>Modifier la fiche</summary>
+                            <form method="post" class="row g-2 mt-1"
+                                  t-attf-action="#{family_url}/proches/#{relative['id']}/fiche">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <t t-call="funeral_portal.portal_family_person_inputs"
+                                   person="relative['form']" prefix.f="o_funeral_relative_#{relative['id']}"
+                                   name_required="False"/>
+                                <t t-call="funeral_portal.portal_family_relation_input"
+                                   prefix.f="o_funeral_relative_#{relative['id']}"
+                                   relation_value="relative['form']['relation']"/>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm btn-primary">Enregistrer la fiche</button>
+                                </div>
+                            </form>
+                        </details>
                     </li>
                 </ul>
-                <form t-if="is_manager" id="o_funeral_portal_invite" method="post" class="row g-2 border-top mt-2 pt-3"
-                      t-attf-action="#{family_url}/proches">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <h3 class="h6">Inviter un proche</h3>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="o_funeral_first_name">Prénom</label>
-                        <input id="o_funeral_first_name" name="first_name" type="text" required="required"
-                               class="form-control" t-att-maxlength="name_max_length"/>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="o_funeral_last_name">Nom de famille</label>
-                        <input id="o_funeral_last_name" name="last_name" type="text" required="required"
-                               class="form-control" t-att-maxlength="name_max_length"/>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="o_funeral_email">Courriel</label>
-                        <input id="o_funeral_email" name="email" type="email" required="required"
-                               class="form-control" t-att-maxlength="email_max_length"/>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="o_funeral_relation">Lien avec le défunt</label>
-                        <select id="o_funeral_relation" name="relation" required="required" class="form-select">
-                            <option value="">Choisir...</option>
-                            <option t-foreach="relation_choices" t-as="choice" t-att-value="choice[0]"
-                                    t-out="choice[1]"/>
-                        </select>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="o_funeral_role">Rôle</label>
-                        <select id="o_funeral_role" name="portal_role" required="required" class="form-select">
-                            <t t-foreach="role_choices" t-as="choice">
-                                <option t-if="choice[0] != 'none'" t-att-value="choice[0]"
-                                        t-att-selected="'selected' if choice[0] == 'reader' else None"
-                                        t-out="choice[1]"/>
-                            </t>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary">Envoyer l'invitation</button>
-                    </div>
-                </form>
+                <details t-if="is_manager" id="o_funeral_portal_invite" class="border-top mt-2 pt-3">
+                    <summary class="btn btn-secondary">Ajouter un proche</summary>
+                    <form method="post" class="row g-2 mt-1" t-attf-action="#{family_url}/proches">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <t t-call="funeral_portal.portal_family_person_inputs"
+                           person="{}" prefix.f="o_funeral_new" name_required="True"/>
+                        <t t-call="funeral_portal.portal_family_relation_input"
+                           prefix.f="o_funeral_new" relation_value="''"/>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="o_funeral_new_role">Accès à cet espace</label>
+                            <select id="o_funeral_new_role" name="portal_role" class="form-select">
+                                <t t-foreach="role_choices" t-as="choice">
+                                    <option t-att-value="choice[0]"
+                                            t-att-selected="'selected' if choice[0] == 'none' else None"
+                                            t-out="choice[1]"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="o_funeral_new_email">Courriel</label>
+                            <input id="o_funeral_new_email" name="email" type="email" class="form-control"
+                                   t-att-maxlength="email_max_length"/>
+                        </div>
+                        <p class="col-12 small text-muted mb-0">
+                            Avec un accès, le courriel est obligatoire et une invitation est envoyée.
+                        </p>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </div>
+                    </form>
+                </details>
             </div>
         </section>
     </template>
@@ -199,6 +261,7 @@
         <section id="o_funeral_portal_deceased" class="card">
             <div class="card-body">
                 <h2 class="h5 card-title">Renseignements</h2>
+                <t t-call="funeral_portal.portal_family_notice" block.f="deceased"/>
                 <dl class="mb-0">
                     <t t-if="deceased['birth_name']">
                         <dt>Nom à la naissance</dt>
@@ -206,20 +269,69 @@
                     </t>
                     <t t-if="deceased['birth_date']">
                         <dt>Naissance</dt>
-                        <dd>
-                            <t t-out="deceased['birth_date']"/>
-                            <t t-if="deceased['birth_place']">, <t t-out="deceased['birth_place']"/></t>
-                        </dd>
+                        <dd><t t-out="deceased['birth_date']"/><t t-if="deceased['birth_place']">, <t t-out="deceased['birth_place']"/></t></dd>
                     </t>
                     <t t-if="deceased['death_date']">
                         <dt>Décès</dt>
-                        <dd>
-                            <t t-out="deceased['death_date']"/>
-                            <t t-if="deceased['death_place']">, <t t-out="deceased['death_place']"/></t>
-                        </dd>
+                        <dd><t t-out="deceased['death_date']"/><t t-if="deceased['death_place']">, <t t-out="deceased['death_place']"/></t></dd>
                     </t>
                 </dl>
-                <p class="small text-muted mb-0 mt-2">Une correction à apporter? Communiquez avec le salon.</p>
+                <p t-if="not is_manager" class="small text-muted mb-0 mt-2">
+                    Une correction à apporter? Parlez-en au responsable de la famille ou au salon.
+                </p>
+                <t t-else="">
+                    <details class="mt-2">
+                        <summary class="btn btn-sm btn-secondary">
+                            <t t-if="is_deceased_locked">Modifier les lieux</t>
+                            <t t-else="">Modifier</t>
+                        </summary>
+                        <form id="o_funeral_portal_deceased_form" method="post" class="row g-2 mt-1"
+                              t-attf-action="#{family_url}/renseignements">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <t t-if="not is_deceased_locked">
+                                <p t-if="not deceased_form['first_name'] and not deceased_form['last_name']"
+                                   class="col-12 small text-muted mb-0">
+                                    Nom affiché : <t t-out="deceased['name']"/>. Saisissez le prénom et le nom
+                                    pour le remplacer.
+                                </p>
+                                <t t-call="funeral_portal.portal_family_person_inputs"
+                                   person="deceased_form" prefix.f="o_funeral_deceased" name_required="False"/>
+                            </t>
+                            <div class="col-12">
+                                <label class="form-label" for="o_funeral_birth_place">Lieu de naissance</label>
+                                <input id="o_funeral_birth_place" name="birth_place" type="text"
+                                       class="form-control" t-att-value="deceased_form['birth_place']"
+                                       t-att-maxlength="place_max_length"/>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="o_funeral_death_place">Lieu de décès</label>
+                                <input id="o_funeral_death_place" name="death_place" type="text"
+                                       class="form-control" t-att-value="deceased_form['death_place']"
+                                       t-att-maxlength="place_max_length"/>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
+                            </div>
+                        </form>
+                    </details>
+                    <t t-if="is_deceased_locked">
+                        <p class="small text-muted mb-0 mt-2">
+                            L'avis est publié : le nom et les dates se corrigent sur demande.
+                        </p>
+                        <details class="mt-2">
+                            <summary>Demander une correction</summary>
+                            <form id="o_funeral_portal_correction_form" method="post" class="mt-2"
+                                  t-attf-action="#{family_url}/correction">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label class="form-label" for="o_funeral_correction">Correction à apporter</label>
+                                <textarea id="o_funeral_correction" name="correction" rows="3"
+                                          required="required" class="form-control mb-2"
+                                          t-att-maxlength="correction_max_length"/>
+                                <button type="submit" class="btn btn-sm btn-primary">Envoyer au salon</button>
+                            </form>
+                        </details>
+                    </t>
+                </t>
             </div>
         </section>
     </template>

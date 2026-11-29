@@ -171,7 +171,7 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
     def test_invalid_relative_is_refused(self):
         self._login(self.manager)
         for values in ({'first_name': ''}, {'email': 'pas-un-courriel'}, {'relation': 'x'},
-                       {'portal_role': 'none'}, {'last_name': 'http://exemple.test'}):
+                       {'portal_role': 'x'}, {'last_name': 'http://exemple.test'}):
             self._invite(**values)
         self.assertEqual(len(self.deceased.family_member_ids), 2)
 

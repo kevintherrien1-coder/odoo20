@@ -6,6 +6,14 @@ from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.funeral_deceased.controllers.obituary import format_date_fr
+from odoo.addons.funeral_portal.models.ofunero_family_edit import (
+    CORRECTION_MAX_LENGTH,
+    DATE_FIELDS,
+    NAME_FIELDS,
+    OLDEST_DATE,
+    PLACE_FIELDS,
+    PLACE_MAX_LENGTH,
+)
 from odoo.addons.funeral_portal.models.ofunero_family_member import (
     EMAIL_MAX_LENGTH,
     MANAGER_ROLES,
@@ -77,8 +85,21 @@ class FamilyPortal(CustomerPortal):
                 'role_choices': [(value, label) for value, label in roles if value in MANAGER_ROLES],
                 'name_max_length': NAME_MAX_LENGTH,
                 'email_max_length': EMAIL_MAX_LENGTH,
+                'place_max_length': PLACE_MAX_LENGTH,
+                'correction_max_length': CORRECTION_MAX_LENGTH,
+                'oldest_date': OLDEST_DATE.isoformat(),
+                'today': fields.Date.context_today(deceased).isoformat(),
+                'deceased_form': self._prepare_person_form_values(deceased, NAME_FIELDS + DATE_FIELDS + PLACE_FIELDS),
+                'is_deceased_locked': deceased.obituary_published,
             })
         return values
+
+    def _prepare_person_form_values(self, partner, names):
+        """Return the current values of a contact, as form inputs expect them."""
+        return {
+            name: (partner[name].isoformat() if name in DATE_FIELDS else partner[name]) if partner[name] else ''
+            for name in names
+        }
 
     def _prepare_family_deceased_values(self, deceased):
         published = deceased.obituary_published
@@ -140,6 +161,8 @@ class FamilyPortal(CustomerPortal):
                 'relation': relation_labels[relative.relation],
                 'is_self': relative == member,
                 'is_dead': bool(partner.death_date or partner.is_deceased),
+                'birth_year': partner.birth_date.year if partner.birth_date else '',
+                'death_year': partner.death_date.year if partner.death_date else '',
             }
             if is_manager:
                 invited = obituary._to_local(relative.invitation_date)
@@ -148,9 +171,15 @@ class FamilyPortal(CustomerPortal):
                     'role': relative.portal_role,
                     'role_label': role_labels[relative.portal_role],
                     'invited_on': format_date_fr(invited),
-                    'is_editable': (
+                    'is_access_editable': (
                         relative != member and relative.portal_role != 'manager' and not values['is_dead']),
+                    'form': None,
                 })
+                if relative._is_relative_editable():
+                    values['form'] = {
+                        **self._prepare_person_form_values(partner, NAME_FIELDS + DATE_FIELDS),
+                        'relation': relative.relation,
+                    }
             relatives.append(values)
         return relatives
 
@@ -240,27 +269,68 @@ class FamilyPortal(CustomerPortal):
 
     # Family manager
 
-    def _apply_family_change(self, member, change):
-        """Run ``change`` entirely or not at all, then tell the manager how it went."""
+    def _apply_family_change(self, member, change, block='family'):
+        """Run ``change`` entirely or not at all, then tell the manager how it
+        went, in the block it was asked from.
+        """
         try:
             with request.env.cr.savepoint():
-                notice = change()
+                level, message = change()
         except UserError as error:
-            notice = ('danger', error.args[0])
-        request.session[NOTICE_KEY] = notice
-        return request.redirect('/my/defunt/%d#o_funeral_portal_family' % member.deceased_id.id)
+            level, message = 'danger', error.args[0]
+        request.session[NOTICE_KEY] = {'block': block, 'level': level, 'message': message}
+        return request.redirect('/my/defunt/%d#o_funeral_portal_%s' % (member.deceased_id.id, block))
 
-    @http.route('/my/defunt/<int:deceased_id>/proches', type='http', auth='user', website=True,
+    def _saved_notice(self, changed):
+        if changed:
+            return 'success', request.env._("Les changements sont enregistrés.")
+        return 'info', request.env._("Aucun changement à enregistrer.")
+
+    @http.route('/my/defunt/<int:deceased_id>/renseignements', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
-    def family_invite_relative(self, deceased_id, first_name='', last_name='', email='', relation='',
-                               portal_role='', **kwargs):
+    def family_update_deceased(self, deceased_id, **post):
         member = self._get_family_member(deceased_id, manager=True)
 
         def change():
-            if member._manager_invite_relative(first_name, last_name, email, relation, portal_role):
-                return 'success', request.env._("L'invitation est en route.")
-            return 'warning', request.env._(
-                "L'invitation ne peut pas être envoyée automatiquement. Le salon fera le suivi.")
+            return self._saved_notice(member._manager_update_deceased(post))
+
+        return self._apply_family_change(member, change, block='deceased')
+
+    @http.route('/my/defunt/<int:deceased_id>/correction', type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def family_request_correction(self, deceased_id, correction='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+
+        def change():
+            member._manager_request_correction(correction)
+            return 'success', request.env._("Votre demande est transmise au salon.")
+
+        return self._apply_family_change(member, change, block='deceased')
+
+    @http.route('/my/defunt/<int:deceased_id>/proches', type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def family_add_relative(self, deceased_id, **post):
+        member = self._get_family_member(deceased_id, manager=True)
+
+        def change():
+            relative = member._manager_add_relative(post)
+            if not relative:
+                return 'warning', request.env._(
+                    "L'invitation ne peut pas être envoyée automatiquement. Le salon fera le suivi.")
+            if relative.portal_role != 'none':
+                return 'success', request.env._("Le proche est ajouté et l'invitation est en route.")
+            return 'success', request.env._("Le proche est ajouté.")
+
+        return self._apply_family_change(member, change)
+
+    @http.route('/my/defunt/<int:deceased_id>/proches/<int:member_id>/fiche', type='http', auth='user',
+                website=True, methods=['POST'], sitemap=False)
+    def family_update_relative(self, deceased_id, member_id, **post):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_managed_member(member, member_id)
+
+        def change():
+            return self._saved_notice(member._manager_update_relative(relative, post))
 
         return self._apply_family_change(member, change)
 

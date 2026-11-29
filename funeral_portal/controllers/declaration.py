@@ -33,10 +33,17 @@ class FamilyDeclarationPortal(FamilyPortal):
         declaration = member._get_declaration()
         Declaration = declaration.browse()
         if post is None:
-            current = declaration if declaration else member._get_declaration_defaults()
+            if declaration:
+                current = {name: declaration[name] for name in FAMILY_FIELDS}
+                if declaration.state == 'draft':
+                    # What the file of the deceased knows is not asked again.
+                    for name, value in declaration._get_deceased_values(member.deceased_id).items():
+                        current[name] = current[name] or value
+            else:
+                current = member._get_declaration_defaults()
             form = {}
             for name in FAMILY_FIELDS:
-                value = current[name] if declaration else current.get(name)
+                value = current.get(name)
                 if value and name in DECLARATION_DATE_FIELDS:
                     value = value.isoformat()
                 form[name] = value or ''

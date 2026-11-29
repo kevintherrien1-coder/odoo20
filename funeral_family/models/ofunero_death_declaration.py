@@ -186,8 +186,9 @@ class OfuneroDeathDeclaration(models.Model):
         })
 
     def action_fill_from_obituary_list(self):
+        """Fill the empty fields from the obituary list and the deceased's file."""
         self.ensure_one()
-        values = self._get_values_from_obituary_list(self.deceased_id)
+        values = self._get_default_values(self.deceased_id)
         empty = {name: value for name, value in values.items() if not self[name]}
         if empty:
             self.write(empty)
@@ -210,8 +211,25 @@ class OfuneroDeathDeclaration(models.Model):
         return values
 
     @api.model
-    def _get_default_values(self, deceased):
-        """Return what a new declaration can take from the file of ``deceased``."""
+    def _get_deceased_values(self, deceased):
+        """Return what the file of ``deceased`` already knows.
+
+        A contact without first and last names gives them from its name, the
+        first word then the rest, for the family to check.
+        """
         values = {name: deceased[name] for name in DECEASED_FIELDS if deceased[name]}
-        values.update(self._get_values_from_obituary_list(deceased))
+        if not deceased.first_name and not deceased.last_name:
+            first_name, _separator, last_name = (deceased.name or '').strip().partition(' ')
+            if last_name:
+                values.update(first_name=first_name, last_name=last_name.strip())
         return values
+
+    @api.model
+    def _get_default_values(self, deceased):
+        """Return what a new declaration can take from the file and the
+        obituary list of ``deceased``.
+        """
+        return {
+            **self._get_deceased_values(deceased),
+            **self._get_values_from_obituary_list(deceased),
+        }

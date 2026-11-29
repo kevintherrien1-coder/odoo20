@@ -51,6 +51,24 @@ class TestDeathDeclaration(BaseCommon):
         self.assertEqual(declaration.spouse_first_name, 'Paul')
         self.assertEqual(self._open(), declaration)
 
+    def test_names_are_read_from_a_contact_without_parts(self):
+        deceased = self.env['res.partner'].create({'name': 'Léonard Norman Cohen', 'is_deceased': True})
+        action = deceased.action_open_death_declaration()
+        declaration = self.env[action['res_model']].browse(action['res_id'])
+        self.assertEqual(declaration.first_name, 'Léonard')
+        self.assertEqual(declaration.last_name, 'Norman Cohen')
+        # A single word cannot be split.
+        alone = self.env['res.partner'].create({'name': 'Cher', 'is_deceased': True})
+        self.assertNotIn('first_name', declaration._get_deceased_values(alone))
+
+    def test_filling_takes_the_file_of_the_deceased(self):
+        declaration = self._open()
+        declaration.write({'first_name': False, 'last_name': 'Roy', 'death_place': False})
+        declaration.action_fill_from_obituary_list()
+        self.assertEqual(declaration.first_name, 'Jeanne')
+        self.assertEqual(declaration.last_name, 'Roy')
+        self.assertEqual(declaration.death_place, 'Alma')
+
     def test_names_never_replace_typed_ones(self):
         declaration = self._open()
         declaration.write({'father_first_name': 'Joseph', 'mother_first_name': False})

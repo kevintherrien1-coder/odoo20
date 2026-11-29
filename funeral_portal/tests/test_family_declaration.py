@@ -45,6 +45,17 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
         self.assertFalse(self._declaration())
         self.assertIn(self.url, self.url_open('/my/defunt/%d' % self.deceased.id).text)
 
+    def test_names_of_the_deceased_are_not_asked_again(self):
+        self._login()
+        for expected in ('value="Jeanne"', 'value="Tremblay"'):
+            self.assertIn(expected, self.url_open(self.url).text)
+        # A draft saved without them still proposes them.
+        self._post(birth_place='Alma')
+        page = self.url_open(self.url).text
+        self.assertIn('value="Jeanne"', page)
+        self.assertIn('value="Tremblay"', page)
+        self.assertFalse(self._declaration().first_name)
+
     def test_manager_saves_a_draft(self):
         response = self._post(**COMPLETE_FORM)
         self.assertIn('Le brouillon est enregistré', response.text)

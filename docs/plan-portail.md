@@ -1,7 +1,7 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P10 et R1 à R3 faits, prochaine étape P11
-(revue de sécurité, tests mobiles, mise en ligne). L'éditeur de photo a été validé par Kevin le 29 novembre.
+État : plan validé le 28 novembre 2026. P0 à P10, R1 à R3 et l'écran de salle faits,
+prochaine étape P11 (revue de sécurité, tests mobiles, mise en ligne). L'éditeur de photo a été validé par Kevin le 29 novembre.
 Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
@@ -170,6 +170,14 @@ courriel de l'acheteur.
   les autres et, pour le responsable, de commandes de fleurs. Aucun contenu.
 - Chaque proche l'active ou l'arrête dans l'espace famille (activé par défaut).
 
+### Écran de salle (`funeral_screen`)
+
+Demandé et décidé par Kevin le 29 novembre : tout l'album, de 30 minutes avant la
+réservation à 15 minutes après (réglable par salle). Adresse secrète par salle
+(`/ecran/<clé>`), sans connexion, remplaçable. Hors de la plage, rien du défunt n'est servi.
+Une photo ajoutée par la famille paraît à l'écran sans approbation. Guide :
+`docs/ecran-de-salle.md`.
+
 ### Renseignements du défunt (responsable)
 
 Prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis demande de
@@ -222,6 +230,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | ✅ |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | ✅ |
+| É1 | Écran de salle | L'album suit la réservation de la salle | ✅ (à essayer sur un appareil) |
 | P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |
 
 ## Prérequis et limites

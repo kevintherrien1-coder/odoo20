@@ -10,6 +10,10 @@
                         icon="photo_library" invisible="not is_deceased">
                     <field name="album_photo_count" widget="statinfo" string="Photos"/>
                 </button>
+                <button name="action_open_slideshow" type="object" class="oe_stat_button"
+                        icon="slideshow" invisible="not is_deceased or not album_photo_count">
+                    <div class="o_form_field o_stat_info">Diaporama</div>
+                </button>
             </div>
         </field>
     </record>

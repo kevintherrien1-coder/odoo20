@@ -1,0 +1,64 @@
+// Gallery of the obituary and full-screen slideshow. Variables come from
+// funeral_deceased/static/src/scss/obituary.scss (same bundle).
+
+.o_funeral_album {
+    margin-bottom: 56px;
+}
+
+.o_funeral_gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.o_funeral_gallery_image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+// Two classes: the website puts every child of a section in relative position.
+.o_funeral_slideshow_host .o_funeral_slideshow {
+    position: fixed;
+    inset: 0;
+    z-index: $zindex-modal;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+}
+
+.o_funeral_slide {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+}
+
+.o_funeral_slide_image {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.o_funeral_slide_caption {
+    padding: 8px 16px;
+    font-family: $o-funeral-font-title;
+    font-size: 24px;
+    text-align: center;
+}
+
+.o_funeral_slideshow_controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: auto;
+    padding: 12px;
+}

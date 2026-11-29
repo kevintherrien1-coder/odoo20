@@ -39,6 +39,11 @@ class OfuneroAlbumPhoto(models.Model):
         help="La photo en pleine résolution, sans ses renseignements cachés.",
     )
     is_edited = fields.Boolean(string='Retouchée', readonly=True, copy=False)
+    show_on_obituary = fields.Boolean(
+        string="Sur l'avis de décès",
+        copy=False,
+        help="Rend la photo publique, sur l'avis de décès publié. Masquée par défaut.",
+    )
     uploaded_by_id = fields.Many2one(
         'res.partner',
         string='Ajoutée par',

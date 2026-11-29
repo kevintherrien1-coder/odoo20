@@ -25,6 +25,26 @@ class OfuneroFamilyMember(models.Model):
             return True
         return self.portal_role == 'contributor' and photo.uploaded_by_id == self.partner_id
 
+    def _can_edit_photo(self, photo):
+        """A public photo changes only with the manager, who chose to publish it."""
+        return self._can_change_photo(photo) and (
+            self.portal_role == 'manager' or not photo.show_on_obituary)
+
+    def _set_photo_public(self, photo, public):
+        self._check_manager()
+        if photo.deceased_id != self.deceased_id:
+            raise UserError(self.env._("Photo introuvable dans cet album."))
+        if photo.show_on_obituary == public:
+            return
+        photo.show_on_obituary = public
+        if public:
+            body = self.env._("Portail famille : %(member)s a publié « %(photo)s » sur l'avis.",
+                              member=self.partner_id.name, photo=photo.display_name)
+        else:
+            body = self.env._("Portail famille : %(member)s a retiré « %(photo)s » de l'avis.",
+                              member=self.partner_id.name, photo=photo.display_name)
+        self._log_family_change(body)
+
     def _upload_album_photo(self, content):
         if not self._can_add_photos():
             raise UserError(self.env._("Votre accès ne permet pas d'ajouter des photos."))
@@ -37,7 +57,7 @@ class OfuneroFamilyMember(models.Model):
         })
 
     def _set_album_caption(self, photo, caption):
-        if not self._can_change_photo(photo):
+        if not self._can_edit_photo(photo):
             raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
         photo.caption = ' '.join((caption or '').split()) or False
 
@@ -52,12 +72,12 @@ class OfuneroFamilyMember(models.Model):
         ))
 
     def _replace_album_image(self, photo, content):
-        if not self._can_change_photo(photo):
+        if not self._can_edit_photo(photo):
             raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
         photo._set_edited_image(content)
 
     def _restore_album_image(self, photo):
-        if not self._can_change_photo(photo):
+        if not self._can_edit_photo(photo):
             raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
         photo._restore_original()
 

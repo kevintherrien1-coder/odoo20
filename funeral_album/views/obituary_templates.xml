@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="deceased_obituary_page" inherit_id="funeral_deceased.deceased_obituary_page"
+              name="Avis de décès : album souvenir" priority="20">
+        <xpath expr="//div[@id='o_funeral_main']//section[hasclass('o_funeral_messages')]" position="before">
+            <section t-if="album_slides" class="o_funeral_album o_funeral_slideshow_host"
+                     aria-labelledby="o_funeral_album_title">
+                <h2 id="o_funeral_album_title" class="o_funeral_h2">Album souvenir</h2>
+                <ul class="o_funeral_gallery">
+                    <li t-foreach="album_slides" t-as="slide">
+                        <!-- Without script, the link opens the photo. -->
+                        <a t-att-href="slide['url']" class="o_funeral_slide_open"
+                           t-att-data-index="slide_index">
+                            <img t-att-src="slide['thumbnail_url']" class="o_funeral_gallery_image" loading="lazy"
+                                 t-att-alt="slide['caption'] or 'Photo de l\'album'"/>
+                        </a>
+                    </li>
+                </ul>
+                <button type="button" data-index="0" data-play="1"
+                        class="o_funeral_slide_open o_funeral_slideshow_script o_funeral_btn d-none d-print-none">
+                    Voir le diaporama
+                </button>
+                <t t-call="funeral_album.slideshow_stage" slides="album_slides" close_url="False"/>
+            </section>
+        </xpath>
+    </template>
+</odoo>

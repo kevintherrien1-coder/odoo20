@@ -20,3 +20,11 @@ class ResPartner(models.Model):
         action['domain'] = [('deceased_id', '=', self.id)]
         action['context'] = {'default_deceased_id': self.id}
         return action
+
+    def action_open_slideshow(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/ofunero/album/%d/diaporama' % self.id,
+            'target': 'new',
+        }

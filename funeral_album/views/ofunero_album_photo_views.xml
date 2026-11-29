@@ -11,6 +11,7 @@
                         <field name="image_512" widget="image" class="text-center"/>
                         <field name="caption" class="fw-bold"/>
                         <field name="uploaded_by_id" class="text-muted"/>
+                        <field name="show_on_obituary" widget="boolean_toggle"/>
                     </t>
                 </templates>
             </kanban>
@@ -27,6 +28,7 @@
                     <group>
                         <field name="deceased_id"/>
                         <field name="caption"/>
+                        <field name="show_on_obituary"/>
                         <field name="uploaded_by_id"/>
                         <field name="is_edited"/>
                     </group>

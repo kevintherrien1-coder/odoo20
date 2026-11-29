@@ -43,6 +43,8 @@ class FamilyAlbumPortal(FamilyPortal):
             'caption': photo.caption or '',
             'uploaded_by': photo.uploaded_by_id.name or '',
             'can_change': member._can_change_photo(photo),
+            'can_edit': member._can_edit_photo(photo),
+            'is_public': photo.show_on_obituary,
             'id': photo.id,
             'is_edited': photo.is_edited,
         }
@@ -84,6 +86,9 @@ class FamilyAlbumPortal(FamilyPortal):
             ],
             'can_add': member._can_add_photos(),
             'can_order': member.portal_role == 'manager' and len(deceased.album_photo_ids) > 1,
+            'is_manager': member.portal_role == 'manager',
+            'public_count': len(deceased.album_photo_ids.filtered('show_on_obituary')),
+            'is_obituary_published': deceased.obituary_published,
             'max_photos': MAX_PHOTOS,
             'max_photo_size': MAX_PHOTO_SIZE,
             'max_photo_megabytes': MAX_PHOTO_SIZE // (1024 * 1024),
@@ -135,7 +140,7 @@ class FamilyAlbumPortal(FamilyPortal):
     def family_album_caption(self, deceased_id, photo_id, caption='', **kwargs):
         member = self._get_family_member(deceased_id)
         photo = self._get_album_photo(member, photo_id)
-        if not member._can_change_photo(photo):
+        if not member._can_edit_photo(photo):
             raise NotFound()
 
         def change():
@@ -165,7 +170,7 @@ class FamilyAlbumPortal(FamilyPortal):
     def family_album_edit(self, deceased_id, photo_id, **kwargs):
         member = self._get_family_member(deceased_id)
         photo = self._get_album_photo(member, photo_id)
-        if not member._can_change_photo(photo):
+        if not member._can_edit_photo(photo):
             raise NotFound()
         upload = request.httprequest.files.get('image')
         content = upload.read(MAX_PHOTO_SIZE + 1) if upload else b''
@@ -181,7 +186,7 @@ class FamilyAlbumPortal(FamilyPortal):
     def family_album_restore(self, deceased_id, photo_id, **kwargs):
         member = self._get_family_member(deceased_id)
         photo = self._get_album_photo(member, photo_id)
-        if not member._can_change_photo(photo):
+        if not member._can_edit_photo(photo):
             raise NotFound()
 
         def change():
@@ -217,3 +222,56 @@ class FamilyAlbumPortal(FamilyPortal):
         except UserError as error:
             return request.make_json_response({'ok': False, 'error': error.args[0]})
         return request.make_json_response({'ok': True})
+
+    # Publication on the obituary
+
+    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/avis', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_album_publish(self, deceased_id, photo_id, public='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        photo = self._get_album_photo(member, photo_id)
+
+        def change():
+            member._set_photo_public(photo, public == '1')
+            if public == '1':
+                return request.env._("La photo paraît sur l'avis de décès.")
+            return request.env._("La photo est retirée de l'avis de décès.")
+
+        return self._apply_photo_change(member, change)
+
+    # Slideshow
+
+    def _render_slideshow(self, name, slides, close_url):
+        return request.render('funeral_album.slideshow_page', {
+            'name': name,
+            'slides': slides,
+            'close_url': close_url,
+        })
+
+    @http.route('/my/defunt/<int:deceased_id>/album/diaporama', type='http', auth='user',
+                website=True, sitemap=False)
+    def family_slideshow(self, deceased_id, **kwargs):
+        member = self._get_family_member(deceased_id)
+        album_url = '/my/defunt/%d/album' % member.deceased_id.id
+        photos = [
+            self._prepare_photo_values(member, photo, album_url)
+            for photo in member.deceased_id.album_photo_ids
+        ]
+        return self._render_slideshow(member.deceased_id.name, [
+            {'url': photo['large_url'], 'caption': photo['caption']} for photo in photos
+        ], album_url)
+
+    @http.route('/ofunero/album/<int:deceased_id>/diaporama', type='http', auth='user',
+                website=True, sitemap=False)
+    def staff_slideshow(self, deceased_id, **kwargs):
+        """The slideshow for the screen of a room, opened by an employee."""
+        if not request.env.user._is_internal():
+            raise NotFound()
+        deceased = request.env['res.partner'].search([('id', '=', deceased_id), ('is_deceased', '=', True)])
+        if not deceased:
+            raise NotFound()
+        return self._render_slideshow(deceased.name, [{
+            'url': '/web/image/ofunero.album.photo/%d/image_1920?unique=%d' % (
+                photo.id, int(photo.write_date.timestamp())),
+            'caption': photo.caption or '',
+        } for photo in deceased.album_photo_ids], '/odoo/res.partner/%d' % deceased.id)

@@ -43,7 +43,14 @@
             <div class="o_funeral_portal">
                 <h1 class="h3">Album photo</h1>
                 <p class="text-muted">
-                    Les photos sont visibles par la famille invitée et le salon. Elles ne sont pas publiques.
+                    Les photos sont visibles par la famille invitée et le salon. Seules celles marquées
+                    « Sur l'avis » sont publiques.
+                </p>
+                <p t-if="is_manager and public_count and not is_obituary_published" class="alert alert-info">
+                    L'avis de décès n'est pas publié : aucune photo n'est publique pour le moment.
+                </p>
+                <p t-if="photos">
+                    <a t-attf-href="#{album_url}/diaporama" class="btn btn-secondary">Diaporama plein écran</a>
                 </p>
                 <t t-call="funeral_portal.portal_family_notice" block.f="album"/>
                 <section t-if="can_add" class="card mb-3">
@@ -80,9 +87,21 @@
                                      t-att-alt="photo['caption'] or 'Photo de l\'album'" loading="lazy"/>
                             </a>
                             <figcaption class="card-body p-2">
+                                <span t-if="photo['is_public']" class="badge text-bg-primary mb-1">Sur l'avis</span>
                                 <p t-if="photo['caption']" class="mb-1" t-out="photo['caption']"/>
                                 <small t-if="photo['uploaded_by']" class="text-muted d-block">
                                     Ajoutée par <t t-out="photo['uploaded_by']"/>
+                                </small>
+                                <form t-if="is_manager" method="post" class="mt-2"
+                                      t-attf-action="#{photo['url']}/avis">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button t-if="photo['is_public']" type="submit" name="public" value="0"
+                                            class="btn btn-sm btn-secondary">Retirer de l'avis</button>
+                                    <button t-else="" type="submit" name="public" value="1"
+                                            class="btn btn-sm btn-primary">Publier sur l'avis</button>
+                                </form>
+                                <small t-if="photo['can_change'] and not photo['can_edit']" class="d-block text-muted mt-2">
+                                    Publiée sur l'avis : seul le responsable peut la modifier.
                                 </small>
                                 <div t-if="can_order" class="d-flex flex-wrap gap-1 mt-2">
                                     <button type="button" class="o_funeral_album_handle o_funeral_album_script btn btn-sm btn-secondary d-none"
@@ -97,7 +116,7 @@
                                                 class="btn btn-sm btn-secondary">Après</button>
                                     </form>
                                 </div>
-                                <t t-if="photo['can_change']">
+                                <t t-if="photo['can_edit']">
                                     <!-- Shown by the script, which opens the editor. -->
                                     <button type="button" class="o_funeral_album_edit o_funeral_album_script btn btn-sm btn-primary mt-2 d-none"
                                             t-att-data-src="photo['large_url']"
@@ -122,6 +141,8 @@
                                             <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
                                         </form>
                                     </details>
+                                </t>
+                                <t t-if="photo['can_change']">
                                     <details class="mt-1">
                                         <summary class="btn btn-sm btn-link">Retirer</summary>
                                         <form method="post" class="mt-1" t-attf-action="#{photo['url']}/retrait">

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The stage of the slideshow, used by the obituary and the full page.
+         "slides" holds the url and caption of each photo; "close_url" leaves
+         the full page, while without it the stage closes on itself. -->
+    <template id="slideshow_stage" name="Diaporama">
+        <div class="o_funeral_slideshow d-none d-print-none" role="dialog" aria-modal="true"
+             aria-label="Diaporama" tabindex="-1">
+            <figure t-foreach="slides" t-as="slide" class="o_funeral_slide d-none">
+                <img t-att-src="slide['url']" class="o_funeral_slide_image" loading="lazy"
+                     t-att-alt="slide['caption'] or 'Photo de l\'album'"/>
+                <figcaption t-if="slide['caption']" class="o_funeral_slide_caption" t-out="slide['caption']"/>
+            </figure>
+            <div class="o_funeral_slideshow_controls">
+                <button type="button" class="o_funeral_slideshow_previous btn btn-sm btn-light">Précédente</button>
+                <button type="button" class="o_funeral_slideshow_play btn btn-sm btn-light">
+                    <span class="o_funeral_slideshow_play_label">Lecture</span>
+                </button>
+                <button type="button" class="o_funeral_slideshow_next btn btn-sm btn-light">Suivante</button>
+                <button type="button" class="o_funeral_slideshow_fullscreen btn btn-sm btn-light">
+                    Plein écran
+                </button>
+                <a t-if="close_url" t-att-href="close_url" class="btn btn-sm btn-outline-light">Quitter</a>
+                <button t-else="" type="button" class="o_funeral_slideshow_close btn btn-sm btn-outline-light">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <template id="slideshow_page" name="Diaporama plein écran">
+        <t t-call="web.frontend_layout" no_header="True" no_footer="True">
+            <t t-set="title" t-value="name"/>
+            <div class="o_funeral_slideshow_host" data-autostart="1">
+                <t t-if="slides" t-call="funeral_album.slideshow_stage"/>
+                <div t-else="" class="container py-5 text-center">
+                    <p>Aucune photo pour le moment.</p>
+                    <a t-att-href="close_url" class="btn btn-primary">Retour</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

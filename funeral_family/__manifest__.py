@@ -1,6 +1,6 @@
 {
     'name': 'Famille du défunt',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Sales/CRM',
     'summary': 'Proches du défunt : liens familiaux et rôle dans le portail famille',
     'description': """

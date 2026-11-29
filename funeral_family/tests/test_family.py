@@ -78,12 +78,6 @@ class TestFamily(BaseCommon):
         self.assertFalse(self.relative.is_deceased)
         self.assertFalse(self.relative.parent_id)
 
-    def test_dates_are_saved_on_the_contact(self):
-        member = self._add_member(relation='father', birth_date='1920-05-04', death_date='1990-01-02')
-        self.assertEqual(str(self.relative.birth_date), '1920-05-04')
-        self.assertEqual(str(self.relative.death_date), '1990-01-02')
-        self.assertEqual(member.partner_id, self.relative)
-
     def test_one_link_per_relative(self):
         self._add_member()
         with self.assertRaises(IntegrityError), mute_logger('odoo.sql_db'):

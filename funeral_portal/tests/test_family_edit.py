@@ -22,18 +22,6 @@ class TestFamilyEdit(FamilyCommon, HttpCase):
     def _logs(self):
         return ' '.join(self.deceased.message_ids.mapped('body'))
 
-    def _add(self, **values):
-        return self._post('/proches', **{
-            'first_name': 'Arthur', 'last_name': 'Tremblay', 'relation': 'father',
-            'portal_role': 'none', **values,
-        })
-
-    def _relative_named(self, name):
-        return self.deceased.family_member_ids.filtered(lambda member: member.partner_id.name == name)
-
-    def _edit(self, member, **values):
-        return self._post('/proches/%d/fiche' % member.id, **values)
-
     # The deceased
 
     def test_manager_edits_the_deceased_before_publication(self):
@@ -87,81 +75,11 @@ class TestFamilyEdit(FamilyCommon, HttpCase):
         self.assertEqual(self.deceased.name, 'Jeanne Tremblay')
 
     def test_reader_cannot_edit(self):
-        member = self._add_relative(role='none')
-        for path in ('/renseignements', '/correction', '/proches', '/proches/%d/fiche' % member.id):
+        for path in ('/renseignements', '/correction', '/proches'):
             response = self._post(path, user=self.reader, birth_place='Alma', correction='x',
                                   first_name='A', last_name='B')
             self.assertEqual(response.status_code, 404, path)
         self.assertFalse(self.deceased.birth_place)
-        self.assertEqual(member.partner_id.name, 'Marc Roy')
         page = self.url_open(self.url).text
         self.assertNotIn('o_funeral_portal_deceased_form', page)
-        self.assertNotIn('/fiche', page)
-
-    # The relatives
-
-    def test_manager_adds_a_late_parent(self):
-        response = self._add(birth_date='1915-06-01', death_date='1988-02-03')
-        self.assertIn('Le proche est ajouté', response.text)
-        member = self._relative_named('Arthur Tremblay')
-        partner = member.partner_id
-        self.assertEqual(member.relation, 'father')
-        self.assertEqual(member.portal_role, 'none')
-        self.assertTrue(member.is_family_editable)
-        self.assertEqual(str(partner.death_date), '1988-02-03')
-        self.assertFalse(partner.is_deceased)
-        self.assertFalse(partner.parent_id)
-        self.assertFalse(partner.user_ids)
-        self.assertFalse(self._mails_to(partner))
-
-    def test_dead_relative_gets_no_access(self):
-        self._add(death_date='1988-02-03', portal_role='reader', email='arthur@example.com')
-        self.assertFalse(self._relative_named('Arthur Tremblay'))
-
-    def test_access_needs_an_email(self):
-        self._add(portal_role='reader')
-        self.assertFalse(self._relative_named('Arthur Tremblay'))
-
-    def test_manager_edits_a_relative(self):
-        self._add()
-        member = self._relative_named('Arthur Tremblay')
-        self._edit(member, first_name='Arthur', last_name='Gagnon', birth_date='1915-06-01',
-                   death_date='', relation='other', email='x@example.com')
-        self.assertEqual(member.partner_id.name, 'Arthur Gagnon')
-        self.assertEqual(str(member.partner_id.birth_date), '1915-06-01')
-        self.assertEqual(member.relation, 'other')
-        self.assertFalse(member.partner_id.email)
-        self.assertIn('Tremblay -&gt; Gagnon', self._logs())
-
-    def test_death_date_removes_the_role(self):
-        member = self._add_relative(role='reader')
-        self._edit(member, death_date='2020-01-01')
-        self.assertEqual(member.portal_role, 'none')
-
-    def test_protected_relatives_are_left_alone(self):
-        shared = self._add_relative(role='none')
-        self.Member.create({
-            'deceased_id': self.other_deceased.id, 'partner_id': shared.partner_id.id,
-            'relation': 'other',
-        })
-        locked = self._add_relative(role='none', name='Luc Roy', email='luc@example.com')
-        locked.is_family_editable = False
-        _user, other_manager = self._create_portal_relative('michel', 'manager')
-        for member in (shared, locked, other_manager, self.reader_member, self.manager_member):
-            name = member.partner_id.name
-            self.assertFalse(member._is_relative_editable(), name)
-            self._edit(member, birth_date='1950-01-01')
-            self.assertFalse(member.partner_id.birth_date, name)
-
-    def test_account_makes_a_relative_protected(self):
-        self.assertFalse(self.reader_member.is_family_editable)
-        # Even when the box is checked by mistake.
-        self.reader_member.is_family_editable = True
-        self._edit(self.reader_member, first_name='Pirate', last_name='Pirate')
-        self.assertEqual(self.reader.partner_id.name, 'Remi')
-
-    def test_relative_of_another_family_is_not_found(self):
-        stranger = self._add_relative(role='none', deceased=self.other_deceased)
-        response = self._edit(stranger, birth_date='1950-01-01')
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(stranger.partner_id.birth_date)
+        self.assertNotIn('o_funeral_portal_family', page)

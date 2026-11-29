@@ -164,6 +164,61 @@ class OfuneroFamilyMember(models.Model):
             user_id=(self.deceased_id.user_id or self.env.ref('base.user_admin')).id,
         )
 
+    def _manager_invite_relative(self, post):
+        """Add a relative who gets an access, and invite them.
+
+        Return False when the email cannot be used: the funeral home is then
+        asked to follow up. Existing contacts are never searched nor linked.
+        """
+        self._check_manager()
+        first_name = self._parse_family_text('first_name', post.get('first_name'))
+        last_name = self._parse_family_text('last_name', post.get('last_name'))
+        if not first_name or not last_name:
+            raise UserError(self.env._("Indiquez le prénom et le nom."))
+        email = email_normalize((post.get('email') or '').strip())
+        if not email or len(email) > EMAIL_MAX_LENGTH:
+            raise UserError(self.env._("Indiquez un courriel valide."))
+        relation = post.get('relation')
+        if relation not in dict(self._fields['relation'].selection):
+            raise UserError(self.env._("Choisissez le lien avec le défunt."))
+        portal_role = post.get('portal_role')
+        if portal_role not in MANAGER_ROLES or portal_role == 'none':
+            raise UserError(self.env._("Choisissez un rôle."))
+        family = self.deceased_id.family_member_ids
+        if len(family) >= MAX_FAMILY_MEMBERS:
+            raise UserError(self.env._("La liste des accès est complète. Communiquez avec le salon."))
+        if any(email_normalize(member.partner_id.email) == email for member in family):
+            raise UserError(self.env._("Un proche de la liste a déjà ce courriel."))
+        if self._is_email_taken(email):
+            self._ask_funeral_home(
+                self.env._("Portail famille : invitation à compléter"),
+                self.env._(
+                    "%(manager)s veut inviter %(first_name)s %(last_name)s (%(email)s), mais ce "
+                    "courriel a déjà un compte.",
+                    manager=self.partner_id.name, first_name=first_name, last_name=last_name, email=email,
+                ),
+            )
+            return False
+        # sudo: portal users cannot create contacts; only these checked values
+        # are written, on a new contact.
+        partner = self.env['res.partner'].sudo().create({
+            'first_name': first_name,
+            'last_name': last_name,
+            'email': email,
+        })
+        member = self.create({
+            'deceased_id': self.deceased_id.id,
+            'partner_id': partner.id,
+            'relation': relation,
+            'portal_role': portal_role,
+        })
+        member._send_portal_invitation()
+        self._log_family_change(self.env._(
+            "Portail famille : %(manager)s a invité %(relative)s.",
+            manager=self.partner_id.name, relative=partner.name,
+        ))
+        return member
+
     def _manager_set_role(self, member, portal_role):
         """Change the role of a relative, inviting those who gain access."""
         self._check_managed(member)

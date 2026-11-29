@@ -51,8 +51,6 @@ class OfuneroFamilyMember(models.Model):
              "Lecteur : consulte seulement.",
     )
     invitation_date = fields.Datetime(string='Invité le', readonly=True, copy=False)
-    birth_date = fields.Date(related='partner_id.birth_date', readonly=False)
-    death_date = fields.Date(related='partner_id.death_date', readonly=False)
     email = fields.Char(related='partner_id.email', readonly=False)
     phone = fields.Char(related='partner_id.phone', readonly=False)
 

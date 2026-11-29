@@ -9,9 +9,6 @@
                 <button name="action_open_family_invite" type="object" string="Inviter la famille"
                         class="btn-primary mb-2" groups="base.group_partner_manager"/>
             </xpath>
-            <xpath expr="//field[@name='family_member_ids']//field[@name='portal_role']" position="after">
-                <field name="is_family_editable" optional="show"/>
-            </xpath>
         </field>
     </record>
 </odoo>

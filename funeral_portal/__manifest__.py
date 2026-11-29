@@ -1,6 +1,6 @@
 {
     'name': 'Portail famille',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Website/Website',
     'summary': 'Espace privé des proches du défunt : accès, rassemblements et messages',
     'description': """
@@ -8,8 +8,9 @@ Portail famille
 ===============
 Un espace privé par défunt sur le portail client. Le salon invite les proches
 par un message de bienvenue ; le responsable de la famille peut ensuite inviter
-d'autres proches et corriger les renseignements. Chacun y voit les prochains
-rassemblements, les messages de sympathie et les coordonnées du salon.
+d'autres proches, corriger les renseignements et tenir la liste des proches à
+nommer dans l'avis. Chacun y voit les prochains rassemblements, les messages de
+sympathie, cette liste et les coordonnées du salon.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',

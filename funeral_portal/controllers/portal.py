@@ -19,10 +19,16 @@ from odoo.addons.funeral_portal.models.ofunero_family_member import (
     MANAGER_ROLES,
     NAME_MAX_LENGTH,
 )
+from odoo.addons.funeral_portal.models.ofunero_family_obituary import (
+    COMPANION_MAX_LENGTH,
+    RELATION_OTHER_MAX_LENGTH,
+)
 from odoo.addons.funeral_room.controllers.obituary import RoomBookingObituaryController
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 NOTICE_KEY = 'funeral_portal_notice'
+# Relation of the last relative added, proposed for the next one.
+LAST_RELATION_KEY = 'funeral_portal_last_relation'
 MESSAGES_LIMIT = 200
 
 
@@ -45,6 +51,14 @@ class FamilyPortal(CustomerPortal):
         if not member or (manager and member.portal_role != 'manager'):
             raise NotFound()
         return member
+
+    def _get_obituary_relative(self, manager, relative_id):
+        relative = manager.env['ofunero.obituary.relative'].search([
+            ('id', '=', relative_id), ('deceased_id', '=', manager.deceased_id.id),
+        ])
+        if not relative:
+            raise NotFound()
+        return relative
 
     def _get_managed_member(self, manager, member_id):
         relative = manager.search([('id', '=', member_id), ('deceased_id', '=', manager.deceased_id.id)])
@@ -74,6 +88,7 @@ class FamilyPortal(CustomerPortal):
             'events': self._get_family_events(deceased),
             'condolences': self._get_family_condolences(deceased),
             'funeral_home': self._get_funeral_home_values(),
+            'obituary_groups': self._get_family_obituary_groups(member),
             'notice': request.session.pop(NOTICE_KEY, None),
         })
         if values['is_manager']:
@@ -91,6 +106,11 @@ class FamilyPortal(CustomerPortal):
                 'today': fields.Date.context_today(deceased).isoformat(),
                 'deceased_form': self._prepare_person_form_values(deceased, NAME_FIELDS + DATE_FIELDS + PLACE_FIELDS),
                 'is_deceased_locked': deceased.obituary_published,
+                'obituary_relation_choices': request.env['ofunero.obituary.relative']._fields[
+                    'relation']._description_selection(request.env),
+                'last_relation': request.session.get(LAST_RELATION_KEY, ''),
+                'relation_other_max_length': RELATION_OTHER_MAX_LENGTH,
+                'companion_max_length': COMPANION_MAX_LENGTH,
             })
         return values
 
@@ -170,6 +190,31 @@ class FamilyPortal(CustomerPortal):
                     relative != member and relative.portal_role != 'manager' and not is_dead),
             })
         return accesses
+
+    def _get_family_obituary_groups(self, member):
+        """The relatives of the obituary, grouped by relation."""
+        relatives = member.deceased_id.obituary_relative_ids._sort_for_obituary()
+        labels = dict(member.env['ofunero.obituary.relative']._fields[
+            'relation']._description_selection(request.env))
+        groups = []
+        for relative in relatives:
+            if not groups or groups[-1]['relation'] != relative.relation:
+                groups.append({
+                    'relation': relative.relation,
+                    'label': labels[relative.relation],
+                    'relatives': [],
+                })
+            groups[-1]['relatives'].append({
+                'id': relative.id,
+                'name': relative.display_name,
+                'first_name': relative.first_name,
+                'last_name': relative.last_name,
+                'relation': relative.relation,
+                'relation_other': relative.relation_other or '',
+                'companion_name': relative.companion_name or '',
+                'is_predeceased': relative.is_predeceased,
+            })
+        return groups
 
     def _get_funeral_home_values(self):
         # sudo: the public contact details of the website's company.
@@ -331,3 +376,52 @@ class FamilyPortal(CustomerPortal):
             return 'success', request.env._("L'invitation est en route.")
 
         return self._apply_family_change(member, change)
+
+    # Relatives of the obituary
+
+    @http.route('/my/defunt/<int:deceased_id>/avis/proches', type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def family_add_obituary_relative(self, deceased_id, **post):
+        member = self._get_family_member(deceased_id, manager=True)
+
+        def change():
+            relative = member._manager_add_obituary_relative(post)
+            request.session[LAST_RELATION_KEY] = relative.relation
+            return 'success', request.env._("%s est dans la liste.", relative.display_name)
+
+        return self._apply_family_change(member, change, block='obituary')
+
+    @http.route('/my/defunt/<int:deceased_id>/avis/proches/<int:relative_id>', type='http', auth='user',
+                website=True, methods=['POST'], sitemap=False)
+    def family_update_obituary_relative(self, deceased_id, relative_id, **post):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+
+        def change():
+            return self._saved_notice(member._manager_update_obituary_relative(relative, post))
+
+        return self._apply_family_change(member, change, block='obituary')
+
+    @http.route('/my/defunt/<int:deceased_id>/avis/proches/<int:relative_id>/retrait', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_remove_obituary_relative(self, deceased_id, relative_id, **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+
+        def change():
+            member._manager_remove_obituary_relative(relative)
+            return 'success', request.env._("Le proche est retiré de la liste.")
+
+        return self._apply_family_change(member, change, block='obituary')
+
+    @http.route('/my/defunt/<int:deceased_id>/avis/proches/<int:relative_id>/ordre', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_move_obituary_relative(self, deceased_id, relative_id, direction='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+
+        def change():
+            member._manager_move_obituary_relative(relative, direction)
+            return 'success', request.env._("L'ordre est à jour.")
+
+        return self._apply_family_change(member, change, block='obituary')

@@ -9,6 +9,8 @@ class ResPartner(models.Model):
     last_name = fields.Char(string='Nom de famille', copy=False)
     birth_name = fields.Char(string='Nom à la naissance')
     family_member_ids = fields.One2many('ofunero.family.member', 'deceased_id', string='Famille')
+    obituary_relative_ids = fields.One2many(
+        'ofunero.obituary.relative', 'deceased_id', string="Proches pour l'avis")
 
     @api.onchange('first_name', 'last_name')
     def _onchange_name_parts(self):

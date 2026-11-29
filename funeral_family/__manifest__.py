@@ -1,15 +1,17 @@
 {
     'name': 'Famille du défunt',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Sales/CRM',
-    'summary': 'Proches du défunt : liens familiaux et rôle dans le portail famille',
+    'summary': "Proches du défunt : accès au portail famille et liste pour l'avis",
     'description': """
 Famille du défunt
 =================
 Ajoute aux contacts le prénom, le nom de famille et le nom à la naissance, et
-relie au défunt ses proches (conjoint, parents, enfants, etc.). Chaque lien
-porte le rôle que le proche aura dans le portail famille. Un proche reste un
-contact ordinaire : ni enfant du défunt, ni marqué comme défunt du salon.
+tient deux listes par défunt :
+
+- les accès : des contacts reliés au défunt avec leur rôle dans le portail
+  famille, ni enfants du défunt ni marqués comme défunts du salon ;
+- les proches à nommer dans l'avis de décès (nom, lien), sans contact.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',

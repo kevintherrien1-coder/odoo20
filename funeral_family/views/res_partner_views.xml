@@ -23,6 +23,19 @@
                         </list>
                     </field>
                 </page>
+                <page name="funeral_obituary_relatives" string="Proches pour l'avis" invisible="not is_deceased">
+                    <field name="obituary_relative_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="first_name"/>
+                            <field name="last_name"/>
+                            <field name="relation"/>
+                            <field name="relation_other" optional="show" readonly="relation != 'other'"/>
+                            <field name="companion_name" optional="show"/>
+                            <field name="is_predeceased" optional="show"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

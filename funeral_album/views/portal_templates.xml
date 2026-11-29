@@ -66,8 +66,14 @@
                     </div>
                 </section>
                 <p t-if="not photos" class="text-muted">Aucune photo pour le moment.</p>
-                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
-                    <div t-foreach="photos" t-as="photo" class="col">
+                <p t-if="can_order" class="small text-muted">
+                    Changez l'ordre en glissant la poignée d'une photo, ou avec « Avant » et « Après ».
+                </p>
+                <div class="o_funeral_album_grid row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
+                     t-att-data-order-url="'%s/ordre' % album_url if can_order else None"
+                     t-att-data-csrf="request.csrf_token()">
+                    <div t-foreach="photos" t-as="photo" class="o_funeral_album_item col"
+                         t-att-data-photo-id="photo['id']">
                         <figure class="card h-100 mb-0">
                             <a t-att-href="photo['large_url']" target="_blank" rel="noopener">
                                 <img t-att-src="photo['thumbnail_url']" class="o_funeral_album_thumbnail card-img-top"
@@ -78,7 +84,33 @@
                                 <small t-if="photo['uploaded_by']" class="text-muted d-block">
                                     Ajoutée par <t t-out="photo['uploaded_by']"/>
                                 </small>
+                                <div t-if="can_order" class="d-flex flex-wrap gap-1 mt-2">
+                                    <button type="button" class="o_funeral_album_handle o_funeral_album_script btn btn-sm btn-secondary d-none"
+                                            t-attf-aria-label="Glisser pour déplacer la photo">
+                                        <i class="oi" data-icon="drag_indicator"/>
+                                    </button>
+                                    <form method="post" class="d-flex gap-1" t-attf-action="#{photo['url']}/ordre">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" name="direction" value="before"
+                                                class="btn btn-sm btn-secondary">Avant</button>
+                                        <button type="submit" name="direction" value="after"
+                                                class="btn btn-sm btn-secondary">Après</button>
+                                    </form>
+                                </div>
                                 <t t-if="photo['can_change']">
+                                    <!-- Shown by the script, which opens the editor. -->
+                                    <button type="button" class="o_funeral_album_edit o_funeral_album_script btn btn-sm btn-primary mt-2 d-none"
+                                            t-att-data-src="photo['large_url']"
+                                            t-attf-data-save-url="#{photo['url']}/retouche">
+                                        Retoucher
+                                    </button>
+                                    <form t-if="photo['is_edited']" method="post" class="mt-1"
+                                          t-attf-action="#{photo['url']}/retablir">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-secondary">
+                                            Rétablir l'original
+                                        </button>
+                                    </form>
                                     <details class="mt-2">
                                         <summary class="btn btn-sm btn-secondary">Légende</summary>
                                         <form method="post" class="mt-2" t-att-action="photo['url']">

@@ -29,7 +29,7 @@ class OfuneroAlbumPhoto(models.Model):
         ondelete='cascade',
         index=True,
     )
-    sequence = fields.Integer(string='Ordre', default=1000)
+    sequence = fields.Integer(string='Ordre', help="Les nouvelles photos vont à la fin de l'album.")
     caption = fields.Char(string='Légende')
     image_1920 = fields.Image(string='Photo', required=True)
     original_image = fields.Binary(
@@ -38,6 +38,7 @@ class OfuneroAlbumPhoto(models.Model):
         readonly=True,
         help="La photo en pleine résolution, sans ses renseignements cachés.",
     )
+    is_edited = fields.Boolean(string='Retouchée', readonly=True, copy=False)
     uploaded_by_id = fields.Many2one(
         'res.partner',
         string='Ajoutée par',
@@ -70,10 +71,27 @@ class OfuneroAlbumPhoto(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        return super().create([self._with_clean_image(vals) for vals in vals_list])
+        vals_list = [self._with_clean_image(vals) for vals in vals_list]
+        self._set_last_positions(vals_list)
+        return super().create(vals_list)
 
     def write(self, vals):
+        # Writing a picture replaces the photo, original included. Editing it
+        # goes through _set_edited_image, which keeps the original.
         return super().write(self._with_clean_image(vals))
+
+    @api.model
+    def _set_last_positions(self, vals_list):
+        """Place the new photos without a position at the end of their album."""
+        new = [vals for vals in vals_list if not vals.get('sequence')]
+        deceased_ids = [vals.get('deceased_id') or self.env.context.get('default_deceased_id') for vals in new]
+        last = {
+            deceased.id: sequence
+            for deceased, sequence in self._read_group(
+                [('deceased_id', 'in', list(filter(None, deceased_ids)))], ['deceased_id'], ['sequence:max'])
+        }
+        for vals, deceased_id in zip(new, deceased_ids):
+            last[deceased_id] = vals['sequence'] = (last.get(deceased_id) or 0) + 10
 
     @api.model
     def _with_clean_image(self, vals):
@@ -82,7 +100,7 @@ class OfuneroAlbumPhoto(models.Model):
             return vals
         value = self._fields['image_1920'].convert_to_cache(vals['image_1920'], self)
         image = self._clean_image(value.content)
-        return {**vals, 'image_1920': image, 'original_image': image}
+        return {**vals, 'image_1920': image, 'original_image': image, 'is_edited': False}
 
     @api.model
     def _clean_image(self, content):
@@ -119,3 +137,43 @@ class OfuneroAlbumPhoto(models.Model):
         else:
             clean.save(output, 'JPEG', quality=92, optimize=True, **options)
         return BinaryBytes(output.getvalue())
+
+    def _set_edited_image(self, content):
+        """Show an edited version of the photo; the original is kept."""
+        self.ensure_one()
+        super().write({'image_1920': self._clean_image(content), 'is_edited': True})
+
+    def _restore_original(self):
+        self.ensure_one()
+        # Already clean: written as it is, the original itself does not change.
+        super().write({'image_1920': self.original_image, 'is_edited': False})
+
+    def _move(self, offset):
+        """Move one place towards the start (-1) or the end (1) of the album."""
+        self.ensure_one()
+        photos = list(self.deceased_id.album_photo_ids.sorted(lambda p: (p.sequence, p.id)))
+        position = photos.index(self)
+        target = position + offset
+        if not 0 <= target < len(photos):
+            return False
+        photos[position], photos[target] = photos[target], photos[position]
+        self._number(photos)
+        return True
+
+    @api.model
+    def _reorder(self, deceased, photo_ids):
+        """Put the album of ``deceased`` in the order of ``photo_ids``. Photos
+        left out, added meanwhile for instance, stay after the listed ones.
+        """
+        photos = deceased.album_photo_ids.sorted(lambda p: (p.sequence, p.id))
+        by_id = {photo.id: photo for photo in photos}
+        if len(set(photo_ids)) != len(photo_ids) or not set(photo_ids) <= set(by_id):
+            raise UserError(self.env._("L'album a changé. Actualisez la page."))
+        listed = [by_id[photo_id] for photo_id in photo_ids]
+        self._number(listed + [photo for photo in photos if photo.id not in set(photo_ids)])
+
+    @api.model
+    def _number(self, photos):
+        for rank, photo in enumerate(photos, start=1):
+            if photo.sequence != rank * 10:
+                photo.sequence = rank * 10

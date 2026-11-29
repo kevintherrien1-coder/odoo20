@@ -43,6 +43,8 @@ class FamilyAlbumPortal(FamilyPortal):
             'caption': photo.caption or '',
             'uploaded_by': photo.uploaded_by_id.name or '',
             'can_change': member._can_change_photo(photo),
+            'id': photo.id,
+            'is_edited': photo.is_edited,
         }
 
     def _get_album_photo(self, member, photo_id):
@@ -81,6 +83,7 @@ class FamilyAlbumPortal(FamilyPortal):
                 self._prepare_photo_values(member, photo, album_url) for photo in deceased.album_photo_ids
             ],
             'can_add': member._can_add_photos(),
+            'can_order': member.portal_role == 'manager' and len(deceased.album_photo_ids) > 1,
             'max_photos': MAX_PHOTOS,
             'max_photo_size': MAX_PHOTO_SIZE,
             'max_photo_megabytes': MAX_PHOTO_SIZE // (1024 * 1024),
@@ -154,3 +157,63 @@ class FamilyAlbumPortal(FamilyPortal):
             return request.env._("La photo est retirée de l'album.")
 
         return self._apply_photo_change(member, change)
+
+    # Editing. Called by the page script, which reads a JSON answer.
+
+    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/retouche', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_album_edit(self, deceased_id, photo_id, **kwargs):
+        member = self._get_family_member(deceased_id)
+        photo = self._get_album_photo(member, photo_id)
+        if not member._can_change_photo(photo):
+            raise NotFound()
+        upload = request.httprequest.files.get('image')
+        content = upload.read(MAX_PHOTO_SIZE + 1) if upload else b''
+        try:
+            with request.env.cr.savepoint():
+                member._replace_album_image(photo, content)
+        except UserError as error:
+            return request.make_json_response({'ok': False, 'error': error.args[0]})
+        return request.make_json_response({'ok': True})
+
+    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/retablir', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_album_restore(self, deceased_id, photo_id, **kwargs):
+        member = self._get_family_member(deceased_id)
+        photo = self._get_album_photo(member, photo_id)
+        if not member._can_change_photo(photo):
+            raise NotFound()
+
+        def change():
+            member._restore_album_image(photo)
+            return request.env._("La photo originale est rétablie.")
+
+        return self._apply_photo_change(member, change)
+
+    # Order
+
+    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/ordre', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_album_move(self, deceased_id, photo_id, direction='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        photo = self._get_album_photo(member, photo_id)
+
+        def change():
+            member._move_album_photo(photo, direction)
+            return request.env._("L'ordre est à jour.")
+
+        return self._apply_photo_change(member, change)
+
+    @http.route('/my/defunt/<int:deceased_id>/album/ordre', type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def family_album_reorder(self, deceased_id, ids='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        values = ids.split(',')
+        if len(values) > MAX_PHOTOS or not all(value.isdecimal() for value in values):
+            return request.make_json_response({'ok': False, 'error': request.env._("Ordre invalide.")})
+        try:
+            with request.env.cr.savepoint():
+                member._reorder_album([int(value) for value in values])
+        except UserError as error:
+            return request.make_json_response({'ok': False, 'error': error.args[0]})
+        return request.make_json_response({'ok': True})

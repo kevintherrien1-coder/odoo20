@@ -4,7 +4,8 @@
         <field name="name">ofunero.album.photo.view.kanban</field>
         <field name="model">ofunero.album.photo</field>
         <field name="arch" type="xml">
-            <kanban>
+            <kanban default_order="sequence, id">
+                <field name="sequence" widget="handle"/>
                 <templates>
                     <t t-name="card">
                         <field name="image_512" widget="image" class="text-center"/>
@@ -26,8 +27,8 @@
                     <group>
                         <field name="deceased_id"/>
                         <field name="caption"/>
-                        <field name="sequence"/>
                         <field name="uploaded_by_id"/>
+                        <field name="is_edited"/>
                     </group>
                 </sheet>
             </form>

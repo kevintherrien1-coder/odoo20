@@ -5,3 +5,9 @@
     aspect-ratio: 1;
     object-fit: cover;
 }
+
+// Dragging starts on the handle only: the page still scrolls elsewhere.
+.o_funeral_album_handle {
+    touch-action: none;
+    cursor: grab;
+}

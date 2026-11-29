@@ -50,3 +50,28 @@ class OfuneroFamilyMember(models.Model):
             "Portail famille : %(member)s a retiré « %(photo)s » de l'album.",
             member=self.partner_id.name, photo=name,
         ))
+
+    def _replace_album_image(self, photo, content):
+        if not self._can_change_photo(photo):
+            raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
+        photo._set_edited_image(content)
+
+    def _restore_album_image(self, photo):
+        if not self._can_change_photo(photo):
+            raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
+        photo._restore_original()
+
+    # The order of the album belongs to the family manager.
+
+    def _move_album_photo(self, photo, direction):
+        self._check_manager()
+        offsets = {'before': -1, 'after': 1}
+        if direction not in offsets or photo.deceased_id != self.deceased_id:
+            raise UserError(self.env._("Déplacement impossible."))
+        return photo._move(offsets[direction])
+
+    def _reorder_album(self, photo_ids):
+        self._check_manager()
+        # sudo: self is sudo-ed; only the photos of the manager's deceased are
+        # accepted by _reorder.
+        self.env['ofunero.album.photo'].sudo()._reorder(self.deceased_id, photo_ids)

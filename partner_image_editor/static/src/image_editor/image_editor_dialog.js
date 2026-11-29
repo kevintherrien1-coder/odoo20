@@ -202,6 +202,26 @@ export class ImageEditorDialog extends Component {
 
     rotate(degrees) {
         this.cropper.rotate(degrees);
+        if (this.state.ratio === "free") {
+            this.fitCropToPhoto();
+        }
+    }
+
+    /**
+     * Show the whole photo and fit the crop box to it: after a quarter turn, a free crop box
+     * would otherwise keep the former proportions, cutting the photo and leaving blank bands.
+     */
+    fitCropToPhoto() {
+        const container = this.cropper.getContainerData();
+        const photo = this.cropper.getCanvasData();
+        const scale = Math.min(container.width / photo.width, container.height / photo.height);
+        const width = photo.width * scale;
+        this.cropper.setCanvasData({
+            width,
+            left: (container.width - width) / 2,
+            top: (container.height - photo.height * scale) / 2,
+        });
+        this.cropper.setCropBoxData(this.cropper.getCanvasData());
     }
 
     flip(axis) {

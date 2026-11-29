@@ -1,0 +1,52 @@
+"""What a relative may do in the album, from the portal.
+
+``self`` is the visitor's own membership, as returned by _get_portal_member
+(sudo-ed).
+"""
+
+from odoo import models
+from odoo.exceptions import UserError
+from odoo.tools.binary import BinaryBytes
+
+
+class OfuneroFamilyMember(models.Model):
+    _inherit = 'ofunero.family.member'
+
+    def _can_add_photos(self):
+        self.ensure_one()
+        return self.portal_role in ('manager', 'contributor')
+
+    def _can_change_photo(self, photo):
+        """The manager changes the whole album; a contributor their own photos."""
+        self.ensure_one()
+        if photo.deceased_id != self.deceased_id:
+            return False
+        if self.portal_role == 'manager':
+            return True
+        return self.portal_role == 'contributor' and photo.uploaded_by_id == self.partner_id
+
+    def _upload_album_photo(self, content):
+        if not self._can_add_photos():
+            raise UserError(self.env._("Votre accès ne permet pas d'ajouter des photos."))
+        # sudo: portal users have no access to photos; the deceased is the
+        # member's and the content is checked and cleaned by the model.
+        return self.env['ofunero.album.photo'].sudo().create({
+            'deceased_id': self.deceased_id.id,
+            'uploaded_by_id': self.partner_id.id,
+            'image_1920': BinaryBytes(content),
+        })
+
+    def _set_album_caption(self, photo, caption):
+        if not self._can_change_photo(photo):
+            raise UserError(self.env._("Vous ne pouvez pas modifier cette photo."))
+        photo.caption = ' '.join((caption or '').split()) or False
+
+    def _remove_album_photo(self, photo):
+        if not self._can_change_photo(photo):
+            raise UserError(self.env._("Vous ne pouvez pas retirer cette photo."))
+        name = photo.display_name
+        photo.unlink()
+        self._log_family_change(self.env._(
+            "Portail famille : %(member)s a retiré « %(photo)s » de l'album.",
+            member=self.partner_id.name, photo=name,
+        ))

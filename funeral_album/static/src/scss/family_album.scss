@@ -1,0 +1,7 @@
+// Family album: square thumbnails whatever the shape of the photos.
+
+.o_funeral_album_thumbnail {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}

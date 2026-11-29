@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.funeral.album</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="funeral_family.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_album" type="object" class="oe_stat_button"
+                        icon="photo_library" invisible="not is_deceased">
+                    <field name="album_photo_count" widget="statinfo" string="Photos"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

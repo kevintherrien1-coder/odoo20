@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs" inherit_id="portal.portal_breadcrumbs" name="Portal Breadcrumbs: album">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'funeral_album'" class="breadcrumb-item">
+                <a t-att-href="family_url" t-out="deceased['name']"/>
+            </li>
+            <li t-if="page_name == 'funeral_album'" class="breadcrumb-item active">Album photo</li>
+        </xpath>
+    </template>
+
+    <template id="portal_family_space" inherit_id="funeral_portal.portal_family_space"
+              name="Espace famille : album photo">
+        <xpath expr="//div[@id='o_funeral_portal_main']" position="inside">
+            <t t-call="funeral_album.portal_family_album_summary"/>
+        </xpath>
+    </template>
+
+    <template id="portal_family_album_summary" name="Espace famille : aperçu de l'album">
+        <section id="o_funeral_portal_album" class="card order-first">
+            <div class="card-body">
+                <h2 class="h5 card-title">Album photo</h2>
+                <p t-if="not album_summary['count']" class="text-muted">Aucune photo pour le moment.</p>
+                <div t-else="" class="row row-cols-3 g-2 mb-3">
+                    <div t-foreach="album_summary['photos']" t-as="photo" class="col">
+                        <a t-att-href="album_summary['url']">
+                            <img t-att-src="photo['thumbnail_url']" class="o_funeral_album_thumbnail rounded"
+                                 t-att-alt="photo['caption'] or 'Photo de l\'album'" loading="lazy"/>
+                        </a>
+                    </div>
+                </div>
+                <a t-att-href="album_summary['url']" class="btn btn-primary">
+                    <t t-if="album_summary['can_add']">Ouvrir et ajouter des photos</t>
+                    <t t-else="">Ouvrir l'album</t>
+                    <t t-if="album_summary['count']"> (<t t-out="album_summary['count']"/>)</t>
+                </a>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_album" name="Espace famille : album photo">
+        <t t-call="portal.portal_layout">
+            <div class="o_funeral_portal">
+                <h1 class="h3">Album photo</h1>
+                <p class="text-muted">
+                    Les photos sont visibles par la famille invitée et le salon. Elles ne sont pas publiques.
+                </p>
+                <t t-call="funeral_portal.portal_family_notice" block.f="album"/>
+                <section t-if="can_add" class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Ajouter des photos</h2>
+                        <form method="post" enctype="multipart/form-data" class="o_funeral_album_upload"
+                              t-attf-action="#{album_url}/photos" t-att-data-max-size="max_photo_size">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label class="form-label" for="o_funeral_album_files">Photos à ajouter</label>
+                            <input id="o_funeral_album_files" type="file" name="photos" multiple="multiple"
+                                   required="required" class="form-control mb-2"
+                                   accept="image/jpeg,image/png,image/webp"/>
+                            <p class="small text-muted">
+                                JPEG, PNG ou WebP, <t t-out="max_photo_megabytes"/> Mo par photo,
+                                <t t-out="max_photos"/> photos au maximum dans l'album.
+                            </p>
+                            <button type="submit" class="btn btn-primary">Téléverser</button>
+                            <div class="o_funeral_album_progress mt-2" role="status" aria-live="polite"/>
+                        </form>
+                    </div>
+                </section>
+                <p t-if="not photos" class="text-muted">Aucune photo pour le moment.</p>
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    <div t-foreach="photos" t-as="photo" class="col">
+                        <figure class="card h-100 mb-0">
+                            <a t-att-href="photo['large_url']" target="_blank" rel="noopener">
+                                <img t-att-src="photo['thumbnail_url']" class="o_funeral_album_thumbnail card-img-top"
+                                     t-att-alt="photo['caption'] or 'Photo de l\'album'" loading="lazy"/>
+                            </a>
+                            <figcaption class="card-body p-2">
+                                <p t-if="photo['caption']" class="mb-1" t-out="photo['caption']"/>
+                                <small t-if="photo['uploaded_by']" class="text-muted d-block">
+                                    Ajoutée par <t t-out="photo['uploaded_by']"/>
+                                </small>
+                                <t t-if="photo['can_change']">
+                                    <details class="mt-2">
+                                        <summary class="btn btn-sm btn-secondary">Légende</summary>
+                                        <form method="post" class="mt-2" t-att-action="photo['url']">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <input type="text" name="caption" class="form-control form-control-sm mb-1"
+                                                   aria-label="Légende" t-att-value="photo['caption']"
+                                                   t-att-maxlength="caption_max_length"/>
+                                            <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
+                                        </form>
+                                    </details>
+                                    <details class="mt-1">
+                                        <summary class="btn btn-sm btn-link">Retirer</summary>
+                                        <form method="post" class="mt-1" t-attf-action="#{photo['url']}/retrait">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                Confirmer le retrait
+                                            </button>
+                                        </form>
+                                    </details>
+                                </t>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+                <p class="mt-3"><a t-att-href="family_url">Retour à l'espace famille</a></p>
+            </div>
+        </t>
+    </template>
+</odoo>

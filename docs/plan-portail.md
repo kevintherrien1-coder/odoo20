@@ -1,7 +1,7 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P6, R1 et R2 faits, prochaine étape R3
-(déclaration de décès), qui attend le formulaire utilisé par le salon.
+État : plan validé le 28 novembre 2026. P0 à P6 et R1 à R3 faits, prochaine étape P7
+(album photo). Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
 
@@ -20,7 +20,7 @@ design ne couvre pas ce portail.
 | Messages de sympathie | Messages publics et privés, marque « remercié » |
 | Le défunt | Prénom, nom, nom à la naissance, dates et lieux |
 | Proches pour l'avis | Prénom, nom, lien, conjoint, « décédé avant », ordre |
-| Déclaration de décès | Défunt, parents, mariage, conjoint, déclarant (à faire) |
+| Déclaration de décès | Défunt, parents, mariage, conjoint, déclarant |
 | Accès | Qui se connecte et avec quel rôle |
 | Fleurs reçues | Expéditeur et mot de la carte, sans les prix |
 | Démarches | Liste à cocher gérée dans Odoo : Retraite Québec, RAMQ, Service Canada, SAAQ, institutions financières, recherche testamentaire |
@@ -40,7 +40,7 @@ design ne couvre pas ce portail.
 
 | Module | Rôle |
 |---|---|
-| `funeral_family` | Prénom, nom et nom à la naissance sur `res.partner` ; accès (`ofunero.family.member`) et proches de l'avis (`ofunero.obituary.relative`), chacun son onglet |
+| `funeral_family` | Prénom, nom et nom à la naissance sur `res.partner` ; accès (`ofunero.family.member`), proches de l'avis (`ofunero.obituary.relative`) et déclaration de décès (`ofunero.death.declaration`) |
 | `funeral_portal` | Accès, invitations, tableau de bord et blocs, avec points d'extension |
 | `funeral_album` | Photos, bloc du portail et bloc public sur l'avis |
 | `funeral_portal_shop` | Fleurs reçues |
@@ -58,7 +58,7 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 
 ### Trois listes distinctes (décision de Kevin)
 
-| | Accès au portail | Déclaration de décès (R3) | Proches pour l'avis |
+| | Accès au portail | Déclaration de décès | Proches pour l'avis |
 |---|---|---|---|
 | But | Se connecter | Formulaire officiel | Rédiger l'avis |
 | Données | Prénom, nom, courriel, lien, rôle | Renseignements détaillés | Prénom, nom, lien |
@@ -66,8 +66,8 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 | Remplie par | Salon ou responsable | Responsable, validée par le salon | Responsable ou salon |
 | Visible par | Responsable et salon | Responsable et salon | Toute la famille invitée |
 
-Une même personne peut figurer dans les trois ; un bouton pour reprendre son nom est prévu
-avec R3.
+Une même personne peut figurer dans les trois. La déclaration reprend de la liste de l'avis
+les noms du père, de la mère (prénom) et du conjoint (prénom).
 
 ### Accès au portail
 
@@ -91,14 +91,25 @@ avec R3.
   fiche du défunt.
 - La liste ne modifie pas le texte de l'avis (brouillon généré : voir les suggestions).
 
-### Déclaration de décès (R3, à faire)
+### Déclaration de décès
 
-Un formulaire par défunt (brouillon, soumise, validée). Contenu tiré des aide-mémoire du
-Directeur de l'état civil (art. 126 CCQ), à confirmer avec le formulaire DEC-100 : nom, sexe
-à l'acte de naissance, naissance, dernier domicile, décès (date, heure, lieu), état
-matrimonial (l'union de fait n'en est pas un), noms des père et mère, dernier mariage ou
-union civile, conjoint ou ex-conjoint, déclarant (téléphone, courriel), disposition du corps
-(salon). Ni NAS ni numéro d'assurance maladie.
+Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du défunt
+(bouton « Déclaration de décès »).
+
+- Contenu tiré des aide-mémoire du Directeur de l'état civil (art. 126 CCQ), **à confirmer
+  avec le formulaire DEC-100** : identité, sexe à l'acte de naissance (Masculin, Féminin, X),
+  naissance, dernier domicile, décès (date, heure, lieu), état matrimonial, dernier mariage
+  ou union, conjoint ou ex-conjoint, parents, déclarant. Disposition du corps (art. 125) :
+  salon seulement. Ni NAS ni numéro d'assurance maladie.
+- Préremplie à partir du contact du défunt, de la liste de l'avis et, sur le portail, du
+  contact du responsable. Elle ne modifie pas la fiche du défunt.
+- Brouillon : le responsable remplit et enregistre. Soumise : activité pour le salon,
+  lecture seule pour la famille. Validée : par le salon, avec la disposition du corps ;
+  verrouillée jusqu'au retour en brouillon.
+- Obligatoires pour soumettre : `FAMILY_REQUIRED_FIELDS`. Parents, conjoint et mariage sont
+  facultatifs, car ils peuvent être inconnus.
+- Droits : tout employé peut la lire et la modifier, sans la supprimer. La note sur la fiche
+  du défunt ne reprend aucun renseignement. La page du portail n'est pas mise en cache.
 
 ### Renseignements du défunt (responsable)
 
@@ -147,7 +158,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P6 | Édition du défunt et de la famille, historique des changements | Les modifications sont validées et tracées | ✅ |
 | R1 | Le bloc des accès ne gère que les accès | La saisie détaillée des proches est retirée | ✅ |
 | R2 | Liste des proches pour l'avis, côté salon et portail | La famille voit la liste, le responsable la tient | ✅ |
-| R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | |
+| R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | ✅ |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |

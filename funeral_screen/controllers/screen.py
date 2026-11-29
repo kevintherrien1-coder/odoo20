@@ -11,6 +11,8 @@ from werkzeug.exceptions import NotFound
 from odoo import fields, http
 from odoo.http import request
 
+from odoo.addons.funeral_deceased.controllers.obituary import get_portrait_stream
+
 # Keys are 43 characters: anything far from that is not looked up.
 TOKEN_MIN_LENGTH = 32
 TOKEN_MAX_LENGTH = 64
@@ -66,6 +68,8 @@ class RoomScreenController(http.Controller):
             'room_name': room.name,
             'company_name': request.env.website.sudo().company_id.name,
             'state_url': '/ecran/%s/etat' % token,
+            # The key is in the address: no third-party code on this page.
+            'funeral_private_page': True,
         })
         return self._set_private_headers(response)
 
@@ -90,5 +94,5 @@ class RoomScreenController(http.Controller):
         deceased = booking.deceased_id.filtered(lambda partner: partner.id == partner_id)
         if not deceased or not deceased.image_1920:
             raise NotFound()
-        response = request.env['ir.binary']._get_image_stream_from(deceased, 'image_1024').get_response()
+        response = get_portrait_stream(deceased, 'image_1024').get_response()
         return self._set_private_headers(response)

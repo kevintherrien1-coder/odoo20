@@ -9,6 +9,7 @@ from odoo.tools import mute_logger
 from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.funeral_album.tests.common import picture
+from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
 
 
 @tagged('post_install', '-at_install')
@@ -65,6 +66,14 @@ class TestRoomScreen(HttpCase):
         return self.url_open('%s/photo/%d' % (self.url, (photo or self.photo).id)).status_code
 
     # The address
+
+    def test_screen_loads_no_third_party_code(self):
+        enable_website_trackers(self.env)
+        page = self.url_open(self.url)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.headers['Referrer-Policy'], 'no-referrer')
+        for marker in TRACKER_MARKERS:
+            self.assertNotIn(marker, page.text)
 
     def test_each_address_is_long_and_replaceable(self):
         token = self.room.screen_token

@@ -1,12 +1,17 @@
+import io
 from datetime import date, datetime
+
+from PIL import Image
 
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.funeral_deceased.controllers.obituary import (
     format_date_fr,
     format_time_fr,
 )
+from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
 
 
 @tagged('post_install', '-at_install')
@@ -46,6 +51,25 @@ class TestObituaryPage(HttpCase):
         self.assertIn('<p>Second paragraphe.</p>', response.text)
         # The page uses the website layout (header and footer of the site).
         self.assertIn('id="wrapwrap"', response.text)
+
+    def test_public_page_keeps_the_website_trackers(self):
+        # Only private pages leave them out; this also checks the markers.
+        enable_website_trackers(self.env)
+        response = self.url_open(self.deceased.get_obituary_url())
+        for marker in TRACKER_MARKERS:
+            self.assertIn(marker, response.text)
+
+    def test_public_portrait_keeps_no_metadata(self):
+        # A small portrait is not resized: it must not be served as uploaded.
+        exif = Image.Exif()
+        exif[0x010F] = 'FuneralCamera'  # Make
+        output = io.BytesIO()
+        Image.new('RGB', (300, 400), '#7A5C2E').save(output, 'JPEG', exif=exif)
+        self.deceased.image_1920 = BinaryBytes(output.getvalue())
+        response = self.url_open('/avis-de-deces/%d/photo' % self.deceased.id)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Image.open(io.BytesIO(response.content)).size, (300, 400))
+        self.assertNotIn(b'FuneralCamera', response.content)
 
     def test_obituary_html_is_sanitized(self):
         self.deceased.obituary_html = '<p>Texte</p><script>alert(1)</script>'

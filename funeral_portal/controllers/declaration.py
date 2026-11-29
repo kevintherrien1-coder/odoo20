@@ -50,7 +50,7 @@ class FamilyDeclarationPortal(FamilyPortal):
         else:
             form = {name: post.get(name, '') for name in FAMILY_FIELDS}
         deceased = member.deceased_id
-        values = self._prepare_portal_layout_values()
+        values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_declaration',
             'family_url': '/my/defunt/%d' % deceased.id,

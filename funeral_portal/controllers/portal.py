@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.http import request
 
-from odoo.addons.funeral_deceased.controllers.obituary import format_date_fr
+from odoo.addons.funeral_deceased.controllers.obituary import format_date_fr, get_portrait_stream
 from odoo.addons.funeral_portal.models.ofunero_family_edit import (
     CORRECTION_MAX_LENGTH,
     DATE_FIELDS,
@@ -76,10 +76,15 @@ class FamilyPortal(CustomerPortal):
 
     # Values. Only plain values are given to the templates.
 
+    def _prepare_family_layout_values(self):
+        """Layout values of every page of a family space."""
+        # Private pages: no third-party code can read them.
+        return {**self._prepare_portal_layout_values(), 'funeral_private_page': True}
+
     def _prepare_family_values(self, member):
         """Values of the family space; other modules add their blocks here."""
         deceased = member.deceased_id
-        values = self._prepare_portal_layout_values()
+        values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_family',
             'family_url': '/my/defunt/%d' % deceased.id,
@@ -237,7 +242,7 @@ class FamilyPortal(CustomerPortal):
             request.env['ofunero.family.member']._get_portal_domain(request.env.user.partner_id))
         if len(members) == 1:
             return request.redirect('/my/defunt/%d' % members.deceased_id.id)
-        values = self._prepare_portal_layout_values()
+        values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_families',
             'families': [{
@@ -257,7 +262,7 @@ class FamilyPortal(CustomerPortal):
         deceased = self._get_family_member(deceased_id).deceased_id
         if not deceased.image_1920:
             raise NotFound()
-        return request.env['ir.binary']._get_image_stream_from(deceased, 'image_512').get_response()
+        return get_portrait_stream(deceased, 'image_512').get_response()
 
     @http.route('/my/defunt/<int:deceased_id>/rassemblement/<int:booking_id>.ics', type='http',
                 auth='user', website=True, sitemap=False)

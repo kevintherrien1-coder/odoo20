@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A page with a secret address, or with private details, renders with
+         ``funeral_private_page``: the trackers and the custom code of the
+         website are left out, so that neither its address nor its content
+         reaches a third party. After the custom code view (priority 55). -->
+    <template id="private_page_layout" name="Pages privées sans traceurs" inherit_id="website.layout"
+              priority="99">
+        <xpath expr="//t[@t-if='website.google_analytics_key and not editable']" position="attributes">
+            <attribute name="t-if">website.google_analytics_key and not editable and not funeral_private_page</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='website.plausible_shared_key and not editable']" position="attributes">
+            <attribute name="t-if">website.plausible_shared_key and not editable and not funeral_private_page</attribute>
+        </xpath>
+        <xpath expr="//t[@t-out='website._control_third_party_trackers_in_html(website.custom_code_head)']"
+               position="attributes">
+            <attribute name="t-if">not funeral_private_page</attribute>
+        </xpath>
+        <xpath expr="//t[@t-out='website._control_third_party_trackers_in_html(website.custom_code_footer)']"
+               position="attributes">
+            <attribute name="t-if">not funeral_private_page</attribute>
+        </xpath>
+        <!-- Nothing to consent to, and the bar would cover a room screen. -->
+        <xpath expr="//div[@id='website_cookies_bar']" position="attributes">
+            <attribute name="t-if">website.cookies_bar and not funeral_private_page</attribute>
+        </xpath>
+    </template>
+</odoo>

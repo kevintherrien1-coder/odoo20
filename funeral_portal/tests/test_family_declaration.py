@@ -2,6 +2,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
+
 from .common import FamilyCommon
 
 COMPLETE_FORM = {
@@ -34,6 +36,16 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
 
     def _declaration(self):
         return self.Declaration.search([('deceased_id', '=', self.deceased.id)])
+
+    def test_family_pages_load_no_third_party_code(self):
+        enable_website_trackers(self.env)
+        self._login()
+        base = '/my/defunt/%d' % self.deceased.id
+        for url in (base, base + '/declaration', base + '/demarches'):
+            page = self.url_open(url)
+            self.assertEqual(page.status_code, 200, url)
+            for marker in TRACKER_MARKERS:
+                self.assertNotIn(marker, page.text, url)
 
     def test_opening_the_page_saves_nothing(self):
         self._login()

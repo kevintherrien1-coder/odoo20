@@ -20,6 +20,7 @@ Ce module étend les contacts (res.partner) avec les informations nécessaires
     'data': [
         'views/res_partner_views.xml',
         'views/obituary_templates.xml',
+        'views/private_page_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [

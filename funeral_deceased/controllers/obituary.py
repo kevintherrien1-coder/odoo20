@@ -7,6 +7,9 @@ from odoo.http import request
 from odoo.tools import is_html_empty
 
 DEFAULT_TZ = 'America/Toronto'
+JPEG_SIGNATURE = b'\xff\xd8\xff'
+# Quality of a portrait written again to drop its metadata.
+PORTRAIT_QUALITY = 95
 MONTHS_FR = [
     'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
     'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
@@ -28,6 +31,19 @@ def format_time_fr(value):
     if value.minute:
         return '%d h %02d' % (value.hour, value.minute)
     return '%d h' % value.hour
+
+
+def get_portrait_stream(partner, field_name):
+    """Return the stream of a portrait, without the metadata of a JPEG.
+
+    A portrait smaller than the requested size is stored as uploaded, GPS
+    position and camera included: giving a quality writes the JPEG again. Other
+    formats are left as they are, a quality would reduce a PNG to 256 colours.
+    """
+    value = partner[field_name]
+    is_jpeg = bool(value) and value.content.startswith(JPEG_SIGNATURE)
+    return request.env['ir.binary']._get_image_stream_from(
+        partner, field_name, quality=PORTRAIT_QUALITY if is_jpeg else 0)
 
 
 class DeceasedObituaryController(http.Controller):
@@ -100,5 +116,4 @@ class DeceasedObituaryController(http.Controller):
             return request.not_found()
         if not partner.image_1920:
             return request.not_found()
-        stream = request.env['ir.binary']._get_image_stream_from(partner, 'image_1024')
-        return stream.get_response()
+        return get_portrait_stream(partner, 'image_1024').get_response()

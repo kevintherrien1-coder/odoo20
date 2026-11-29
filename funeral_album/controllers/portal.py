@@ -75,7 +75,7 @@ class FamilyAlbumPortal(FamilyPortal):
         deceased = member.deceased_id
         family_url = '/my/defunt/%d' % deceased.id
         album_url = '%s/album' % family_url
-        values = self._prepare_portal_layout_values()
+        values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_album',
             'family_url': family_url,
@@ -246,6 +246,8 @@ class FamilyAlbumPortal(FamilyPortal):
             'name': name,
             'slides': slides,
             'close_url': close_url,
+            # Private photos: no third-party code can read them.
+            'funeral_private_page': True,
         })
 
     @http.route('/my/defunt/<int:deceased_id>/album/diaporama', type='http', auth='user',

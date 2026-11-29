@@ -2,6 +2,12 @@ from odoo import http
 from odoo.http import request
 from odoo.tools import consteq
 
+PRIVATE_HEADERS = {
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow',
+}
+
 
 class FlowerSupplierController(http.Controller):
 
@@ -27,10 +33,14 @@ class FlowerSupplierController(http.Controller):
         order = self._get_funeral_purchase(order_id, access_token)
         if not order:
             return request.not_found()
-        return request.render('funeral_shop.supplier_order_page', {
+        response = request.render('funeral_shop.supplier_order_page', {
             'order': order,
             'access_token': access_token,
+            # The token is in the address: no third-party code on this page.
+            'funeral_private_page': True,
         })
+        response.headers.update(PRIVATE_HEADERS)
+        return response
 
     @http.route('/fleuriste/commande/<int:order_id>/confirmer', type='http', auth='public', website=True,
                 methods=['POST'], sitemap=False)

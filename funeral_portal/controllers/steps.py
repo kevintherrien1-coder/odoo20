@@ -43,7 +43,7 @@ class FamilyStepsPortal(FamilyPortal):
     def family_steps(self, deceased_id, **kwargs):
         member = self._get_family_member(deceased_id, manager=True)
         deceased = member.deceased_id
-        values = self._prepare_portal_layout_values()
+        values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_steps',
             'family_url': '/my/defunt/%d' % deceased.id,

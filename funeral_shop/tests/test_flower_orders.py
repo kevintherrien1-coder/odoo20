@@ -5,6 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.funeral_deceased.controllers.obituary import WEEKDAYS_FR
+from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
 from odoo.addons.website_sale.tests.common import MockRequest
 
 
@@ -235,6 +236,16 @@ class TestFlowerOrders(HttpCase):
         self.assertEqual(cart.activity_ids.mapped('summary'), ['Rassemblement modifié : aviser le fleuriste'])
         with self.assertRaises(UserError):
             self.booking.unlink()
+
+    def test_supplier_page_loads_no_third_party_code(self):
+        _cart, purchase = self._confirmed_order()
+        enable_website_trackers(self.env)
+        page = self.url_open('/fleuriste/commande/%d?access_token=%s' % (purchase.id, purchase.access_token))
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.headers['Referrer-Policy'], 'no-referrer')
+        self.assertEqual(page.headers['Cache-Control'], 'no-store')
+        for marker in TRACKER_MARKERS:
+            self.assertNotIn(marker, page.text)
 
     def test_supplier_confirms_with_the_button_only(self):
         _cart, purchase = self._confirmed_order()

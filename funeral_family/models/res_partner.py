@@ -12,6 +12,9 @@ class ResPartner(models.Model):
     obituary_relative_ids = fields.One2many(
         'ofunero.obituary.relative', 'deceased_id', string="Proches pour l'avis")
 
+    death_declaration_ids = fields.One2many(
+        'ofunero.death.declaration', 'deceased_id', string='Déclaration de décès')
+
     @api.onchange('first_name', 'last_name')
     def _onchange_name_parts(self):
         self.name = self._compose_name(self.first_name, self.last_name, self.name)
@@ -32,6 +35,21 @@ class ResPartner(models.Model):
                 if partner.name != name:
                     partner.name = name
         return res
+
+    def action_open_death_declaration(self):
+        """Open the declaration of this deceased, started from their file."""
+        self.ensure_one()
+        Declaration = self.env['ofunero.death.declaration']
+        declaration = self.death_declaration_ids or Declaration.create({
+            **Declaration._get_default_values(self), 'deceased_id': self.id,
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Déclaration de décès"),
+            'res_model': Declaration._name,
+            'res_id': declaration.id,
+            'view_mode': 'form',
+        }
 
     @api.model
     def _compose_name(self, first_name, last_name, current_name):

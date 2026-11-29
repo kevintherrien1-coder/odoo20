@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_death_declaration_view_form" model="ir.ui.view">
+        <field name="name">ofunero.death.declaration.view.form</field>
+        <field name="model">ofunero.death.declaration</field>
+        <field name="arch" type="xml">
+            <form string="Déclaration de décès">
+                <header>
+                    <button name="action_validate" type="object" string="Valider" class="btn-primary"
+                            invisible="state == 'validated'"/>
+                    <button name="action_reset_to_draft" type="object" string="Remettre en brouillon"
+                            invisible="state == 'draft'"/>
+                    <button name="action_fill_from_obituary_list" type="object"
+                            string="Reprendre les noms de la liste de l'avis" invisible="state == 'validated'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="status" invisible="not missing_information or state == 'validated'">
+                        À compléter avant de valider : <field name="missing_information" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <field name="deceased_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <group string="Défunt">
+                            <field name="first_name"/>
+                            <field name="last_name"/>
+                            <field name="birth_name"/>
+                            <field name="sex"/>
+                            <field name="birth_date"/>
+                            <field name="birth_place"/>
+                            <field name="last_address"/>
+                        </group>
+                        <group string="Décès">
+                            <field name="death_date"/>
+                            <field name="death_time" placeholder="14:30"/>
+                            <field name="death_place"/>
+                        </group>
+                        <group string="Mariage ou union civile">
+                            <field name="marital_status"/>
+                            <field name="union_date"/>
+                            <field name="union_place"/>
+                            <field name="dissolution_date"/>
+                            <field name="judgment_number"/>
+                            <field name="dissolution_place"/>
+                        </group>
+                        <group string="Conjoint ou ex-conjoint">
+                            <field name="spouse_first_name"/>
+                            <field name="spouse_birth_name"/>
+                            <field name="spouse_birth_date"/>
+                            <field name="spouse_birth_place"/>
+                            <field name="spouse_unknown"/>
+                        </group>
+                        <group string="Parents">
+                            <field name="father_first_name"/>
+                            <field name="father_last_name"/>
+                            <field name="mother_first_name"/>
+                            <field name="mother_birth_name"/>
+                        </group>
+                        <group string="Déclarant">
+                            <field name="declarant_name"/>
+                            <field name="declarant_relation"/>
+                            <field name="declarant_phone" widget="phone"/>
+                            <field name="declarant_email" widget="email"/>
+                        </group>
+                        <group string="Disposition du corps">
+                            <field name="disposition_mode"/>
+                            <field name="disposition_date"/>
+                            <field name="disposition_place"/>
+                        </group>
+                        <group string="Suivi">
+                            <field name="submitted_date"/>
+                            <field name="validated_date"/>
+                            <field name="validated_by"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

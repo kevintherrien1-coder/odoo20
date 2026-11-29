@@ -1,0 +1,125 @@
+from odoo.exceptions import AccessError
+from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
+
+from .common import FamilyCommon
+
+COMPLETE_FORM = {
+    'first_name': 'Jeanne', 'last_name': 'Tremblay', 'sex': 'female', 'birth_date': '1942-03-04',
+    'birth_place': 'Alma', 'last_address': '1, rue des Pins\r\nAlma', 'death_date': '2026-11-20',
+    'death_time': '14:30', 'death_place': 'Alma', 'marital_status': 'widowed',
+    'declarant_name': 'Manon Roy', 'declarant_phone': '418 555-0100',
+}
+
+
+@tagged('post_install', '-at_install')
+class TestFamilyDeclaration(FamilyCommon, HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._create_family_records()
+        cls.manager, _member = cls._create_portal_relative('manon', 'manager')
+        cls.reader, _member = cls._create_portal_relative('remi', 'contributor')
+        cls.url = '/my/defunt/%d/declaration' % cls.deceased.id
+        cls.Declaration = cls.env['ofunero.death.declaration']
+
+    def _login(self, user=None):
+        user = user or self.manager
+        self.authenticate(user.login, user.login + '-password')
+
+    def _post(self, user=None, action='save', **values):
+        self._login(user)
+        return self.url_open(self.url, data={'csrf_token': self.csrf_token(), 'action': action, **values})
+
+    def _declaration(self):
+        return self.Declaration.search([('deceased_id', '=', self.deceased.id)])
+
+    def test_opening_the_page_saves_nothing(self):
+        self._login()
+        response = self.url_open(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        # Proposed from the manager's own contact.
+        self.assertIn('value="manon@example.com"', response.text)
+        self.assertFalse(self._declaration())
+        self.assertIn(self.url, self.url_open('/my/defunt/%d' % self.deceased.id).text)
+
+    def test_manager_saves_a_draft(self):
+        response = self._post(**COMPLETE_FORM)
+        self.assertIn('Le brouillon est enregistré', response.text)
+        declaration = self._declaration()
+        self.assertEqual(declaration.state, 'draft')
+        self.assertEqual(declaration.last_address, '1, rue des Pins\nAlma')
+        self.assertEqual(declaration.death_time, '14:30')
+        logs = ' '.join(self.deceased.message_ids.mapped('body'))
+        self.assertIn('a enregistré la déclaration', logs)
+        self.assertNotIn('rue des Pins', logs)
+
+    def test_manager_submits_a_complete_declaration(self):
+        response = self._post(action='submit', **COMPLETE_FORM)
+        self.assertIn('transmise au salon', response.text)
+        self.assertEqual(self._declaration().state, 'submitted')
+        self.assertEqual(len(self.deceased.activity_ids), 1)
+        self._post(first_name='Autre')
+        self.assertEqual(self._declaration().first_name, 'Jeanne')
+
+    def test_incomplete_declaration_stays_a_draft(self):
+        response = self._post(action='submit', first_name='Jeanne')
+        self.assertIn('Avant de soumettre', response.text)
+        self.assertEqual(self._declaration().state, 'draft')
+        self.assertEqual(self._declaration().first_name, 'Jeanne')
+        self.assertFalse(self.deceased.activity_ids)
+
+    def test_errors_keep_what_was_typed(self):
+        for values in (
+            {'birth_date': '2999-01-01'}, {'death_time': '99:99'}, {'sex': 'z'},
+            {'declarant_email': 'pas-un-courriel'}, {'birth_place': 'x' * 200},
+            {'birth_date': '2000-01-01', 'death_date': '1990-01-01'},
+        ):
+            response = self._post(**{'spouse_first_name': 'Gardé', **values})
+            self.assertIn('alert-danger', response.text, values)
+            self.assertIn('value="Gardé"', response.text, values)
+            self.assertFalse(self._declaration(), values)
+
+    def test_funeral_home_fields_are_ignored(self):
+        self._post(state='validated', disposition_mode='burial', disposition_place='Ailleurs',
+                   deceased_id=str(self.other_deceased.id), first_name='Jeanne')
+        declaration = self._declaration()
+        self.assertEqual(declaration.state, 'draft')
+        self.assertFalse(declaration.disposition_mode)
+        self.assertFalse(declaration.disposition_place)
+
+    def test_names_come_from_the_obituary_list(self):
+        self.env['ofunero.obituary.relative'].create({
+            'deceased_id': self.deceased.id, 'first_name': 'Arthur', 'last_name': 'Tremblay',
+            'relation': 'father',
+        })
+        self._post(action='fill', father_first_name='', mother_first_name='Rose')
+        self.assertEqual(self._declaration().father_first_name, 'Arthur')
+        self.assertEqual(self._declaration().mother_first_name, 'Rose')
+
+    def test_only_the_manager_reaches_the_declaration(self):
+        self._login(self.reader)
+        self.assertEqual(self.url_open(self.url).status_code, 404)
+        self.assertEqual(self._post(self.reader, **COMPLETE_FORM).status_code, 404)
+        self.assertFalse(self._declaration())
+        self.assertNotIn('/declaration', self.url_open('/my/defunt/%d' % self.deceased.id).text)
+        self._login()
+        other = '/my/defunt/%d/declaration' % self.other_deceased.id
+        self.assertEqual(self.url_open(other).status_code, 404)
+
+    def test_no_direct_access_for_the_manager(self):
+        self._post(**COMPLETE_FORM)
+        with self.assertRaises(AccessError), mute_logger('odoo.addons.base.models.ir_access'):
+            self.Declaration.with_user(self.manager).search([])
+
+    def test_csrf_token_is_required(self):
+        self._login()
+        response = self.url_open(self.url, data={'first_name': 'Jeanne'})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._declaration())
+
+    def test_markup_is_escaped(self):
+        response = self._post(declarant_name='"><script>alert(1)</script>')
+        self.assertNotIn('<script>alert(1)', response.text)

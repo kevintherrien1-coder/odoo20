@@ -5,6 +5,12 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="funeral_deceased.view_partner_form_funeral_deceased"/>
         <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_death_declaration" type="object" class="oe_stat_button"
+                        icon="description" invisible="not is_deceased">
+                    <div class="o_form_field o_stat_info">Déclaration de décès</div>
+                </button>
+            </div>
             <xpath expr="//page[@name='funeral_info']//field[@name='birth_date']" position="before">
                 <field name="first_name" invisible="is_company"/>
                 <field name="last_name" invisible="is_company"/>

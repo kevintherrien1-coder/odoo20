@@ -1,23 +1,25 @@
 {
     'name': 'Famille du défunt',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Sales/CRM',
-    'summary': "Proches du défunt : accès au portail famille et liste pour l'avis",
+    'summary': "Famille du défunt : accès au portail, proches de l'avis et déclaration de décès",
     'description': """
 Famille du défunt
 =================
 Ajoute aux contacts le prénom, le nom de famille et le nom à la naissance, et
-tient deux listes par défunt :
+tient pour chaque défunt :
 
 - les accès : des contacts reliés au défunt avec leur rôle dans le portail
   famille, ni enfants du défunt ni marqués comme défunts du salon ;
-- les proches à nommer dans l'avis de décès (nom, lien), sans contact.
+- les proches à nommer dans l'avis de décès (nom, lien), sans contact ;
+- les renseignements de la déclaration de décès, validés par le salon.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
     'depends': ['funeral_deceased'],
     'data': [
         'security/ir.access.csv',
+        'views/ofunero_death_declaration_views.xml',
         'views/res_partner_views.xml',
     ],
     'installable': True,

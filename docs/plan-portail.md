@@ -1,7 +1,8 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P10, R1 à R3 et l'écran de salle faits,
-prochaine étape P11 (revue de sécurité, tests mobiles, mise en ligne). L'éditeur de photo a été validé par Kevin le 29 novembre.
+État : plan validé le 28 novembre 2026. P0 à P10, R1 à R3 et l'écran de salle faits.
+P11 : revue de sécurité et essais faits le 29 novembre ; reste la mise en ligne
+([mise-en-ligne.md](mise-en-ligne.md)). L'éditeur de photo a été validé par Kevin le 29 novembre.
 Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
@@ -231,7 +232,23 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | ✅ |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | ✅ |
 | É1 | Écran de salle | L'album suit la réservation de la salle | ✅ (à essayer sur un appareil) |
-| P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |
+| P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | Revue et essais ✅ ; mise en ligne à faire |
+
+## Revue de sécurité (P11, 29 novembre)
+
+Périmètre : modules `funeral_*` (et le correctif de `partner_image_editor`) ; `vending` exclu.
+
+- Vérifié : aucun droit portail ou public sur les modèles funéraires, ni écriture d'un compte
+  portail sur son contact par l'ORM ; le formulaire d'adresse du portail n'accepte aucun de nos
+  champs ; routes d'écriture en POST avec CSRF ; la seule requête SQL est paramétrée ; aucun
+  `Markup`, `eval` ni `innerHTML`.
+- Corrigé : les pages privées ne chargent plus les traceurs ni le code personnalisé du site
+  (l'adresse secrète d'un écran ou d'un fleuriste leur aurait été transmise) ; le portrait du
+  défunt en JPEG est servi sans ses métadonnées.
+- Accepté : tout employé voit les déclarations de décès et gère les accès des familles ; les clés
+  secrètes figurent dans les journaux du serveur (voir le guide de mise en ligne).
+- Essais : clé d'écran réelle, vues du salon et blocs du portail à 375 px dans le navigateur.
+  Pas d'essai sur un vrai téléphone, une tablette ou un Raspberry Pi.
 
 ## Prérequis et limites
 

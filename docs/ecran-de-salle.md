@@ -26,6 +26,7 @@ pendant la réservation de cette salle.
 - Toute personne qui connaît l'adresse voit ce que l'écran montre. Ne pas l'envoyer par
   courriel.
 - Hors de la plage, les photos ne sont plus servies.
+- La page ne charge aucun service externe du site (statistiques, code personnalisé).
 - « Remplacer l'adresse » coupe l'ancienne immédiatement (appareil perdu, adresse partagée).
 - La clé figure dans les journaux du serveur Web : en limiter l'accès.
 - Servir le site en HTTPS. Sans HTTPS, la clé circule en clair et le navigateur refuse de

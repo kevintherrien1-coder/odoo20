@@ -100,6 +100,7 @@ contact de la société du site, `America/Toronto` par défaut).
   le rendu et le comportement, mais en vrai QWeb, en SCSS déclaré dans `assets` et avec le
   pattern JS d'Odoo 20. Ne le colle pas tel quel.
 - Correspondance entre blocs et champs, et champs manquants : `docs/correspondance-champs.md`.
+- Mise en ligne : `docs/mise-en-ligne.md`.
 - Ordre de travail : `docs/plan-de-travail.md`. Sa section « État » dit ce qui est fait et
   ce qui reste à faire : lis-la au début de chaque session et tiens-la à jour.
 - Classes CSS : préfixe `o_funeral_`, nommage plat (`o_funeral_event_title`), même si le
@@ -114,6 +115,11 @@ contact de la société du site, `America/Toronto` par défaut).
 
 - **Paiement** : uniquement par le module `payment` d'Odoo (fournisseur Stripe ou autre).
   Jamais de champ de numéro de carte, de date d'expiration ou de CVC dans nos gabarits.
+- **Pages privées** (espace famille, écran de salle, diaporama, page du fleuriste) : le
+  contrôleur passe `funeral_private_page` au rendu, pour qu'aucun traceur ni code
+  personnalisé du site ne soit chargé. Un portrait se sert par `get_portrait_stream`.
+- **Essais dans le navigateur** : `dev/seed_demo.py` crée les données « [TEST] » et les comptes
+  de test (mots de passe dans un fichier ignoré par git) ; `SEED_DEMO=remove` les désactive.
 - **Formulaire public** : `csrf_token` obligatoire, validation côté serveur, aucun `sudo()`
   plus large que nécessaire, avec un commentaire qui explique chaque `sudo()`. Les messages
   sont créés en `draft` et publiés après modération.

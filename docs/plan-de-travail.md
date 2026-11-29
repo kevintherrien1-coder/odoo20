@@ -1,6 +1,6 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 28 novembre 2026 (à lire en premier)
+## État au 29 novembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen`.
@@ -70,13 +70,14 @@ On commite après chaque étape. Tests :
 
 1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P10, R1
    à R3 et l'écran de salle faits (`funeral_family`, `funeral_portal`, `funeral_album`,
-   `funeral_portal_shop`, `funeral_screen`), prochaine étape P11 (revue de sécurité, tests
-   mobiles, mise en ligne). Comparer la déclaration de décès au formulaire DEC-100.
+   `funeral_portal_shop`, `funeral_screen`) ; revue de sécurité et essais de P11 faits le
+   29 novembre. Reste : essais sur de vrais appareils et comparaison de la déclaration de décès
+   au formulaire DEC-100.
 2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
-3. **Mise en ligne** : moteur PDF, serveur de courriel sortant, adresse publique du site,
-   fournisseur de paiement, taxes et pays de la société ; décider si les fleurs restent dans
-   `/shop`.
+3. **Mise en ligne** : suivre `docs/mise-en-ligne.md` (rien n'est fait sur un serveur de
+   production) ; décider si les fleurs restent dans `/shop`. Les données et comptes « [TEST] »
+   de `dev/seed_demo.py` sont encore dans la base de développement.
 4. **Étape 8 (gestes payants)** : gros module que Kevin travaille à part (les fleurs sont
    déjà couvertes par `funeral_shop`). Ne pas commencer sans sa demande.
 

@@ -1,6 +1,6 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P5 faits, prochaine étape P6.
+État : plan validé le 28 novembre 2026. P0 à P6 faits, prochaine étape P7.
 
 ## But
 
@@ -69,6 +69,24 @@ Choix faits au codage, à confirmer par Kevin :
 Le salon voit et invite depuis la fiche du défunt (bouton « Inviter la famille », droit
 « Création de contacts »), avec un message de bienvenue modifiable.
 
+### Édition par le responsable (P6)
+
+Code : `funeral_portal/models/ofunero_family_edit.py`.
+
+- Défunt : prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis
+  demande de correction (activité pour le salon, 5 en attente au maximum). Les lieux restent
+  modifiables.
+- Ajouter un proche : identité, dates, lien, et accès facultatif (« Aucun accès » par
+  défaut ; courriel obligatoire avec un accès).
+- Modifier la fiche d'un proche : identité, dates et lien. Jamais le courriel. Une date de
+  décès retire le rôle.
+- Fiche protégée si le contact a un compte, est responsable, défunt du salon, contact enfant,
+  entreprise ou proche de plusieurs défunts, ou si le salon décoche « Fiche modifiable par la
+  famille » (cochée par défaut pour un contact sans compte). À décocher pour un client
+  existant.
+- Le retrait d'un proche reste au salon.
+- Chaque changement laisse une note « ancien -> nouveau » sur la fiche du défunt.
+
 ### Ce que la famille voit
 
 - Rassemblements à venir, confirmés et affichés sur l'avis.
@@ -110,7 +128,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P3 | Carte « Espace famille » sur `/my`, liste, tableau de bord, mobile d'abord | Le portail s'ouvre selon le rôle | ✅ |
 | P4 | Événements, fichier calendrier, coordonnées du salon | Seuls les rassemblements permis apparaissent | ✅ |
 | P5 | Messages de sympathie | La famille voit les messages approuvés | ✅ |
-| P6 | Édition du défunt et de la famille, historique des changements | Les modifications sont validées et tracées | |
+| P6 | Édition du défunt et de la famille, historique des changements | Les modifications sont validées et tracées | ✅ |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |

@@ -68,9 +68,9 @@ On commite après chaque étape. Tests :
 
 ### Reste à faire
 
-1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P5
-   faits (`funeral_family`, `funeral_portal`), prochaine étape P6 (édition du défunt et de la
-   famille).
+1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P6
+   faits (`funeral_family`, `funeral_portal`), prochaine étape P7 (album photo,
+   `funeral_album`).
 2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
 3. **Mise en ligne** : moteur PDF, serveur de courriel sortant, adresse publique du site,

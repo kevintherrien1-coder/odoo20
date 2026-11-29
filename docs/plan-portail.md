@@ -1,6 +1,7 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P6 faits, prochaine étape P7.
+État : plan validé le 28 novembre 2026. P0 à P6, R1 et R2 faits, prochaine étape R3
+(déclaration de décès), qui attend le formulaire utilisé par le salon.
 
 ## But
 
@@ -18,7 +19,9 @@ design ne couvre pas ce portail.
 | Album photo | Téléversement multiple, ordre, légendes, retouche, choix de la photo principale |
 | Messages de sympathie | Messages publics et privés, marque « remercié » |
 | Le défunt | Prénom, nom, nom à la naissance, dates et lieux |
-| La famille | Parents, conjoint, enfants, frères et sœurs, et leurs accès |
+| Proches pour l'avis | Prénom, nom, lien, conjoint, « décédé avant », ordre |
+| Déclaration de décès | Défunt, parents, mariage, conjoint, déclarant (à faire) |
+| Accès | Qui se connecte et avec quel rôle |
 | Fleurs reçues | Expéditeur et mot de la carte, sans les prix |
 | Démarches | Liste à cocher gérée dans Odoo : Retraite Québec, RAMQ, Service Canada, SAAQ, institutions financières, recherche testamentaire |
 | Nous joindre | Conseiller attitré, téléphone, adresse, demande de correction |
@@ -37,7 +40,7 @@ design ne couvre pas ce portail.
 
 | Module | Rôle |
 |---|---|
-| `funeral_family` | Prénom, nom et nom à la naissance sur `res.partner` ; modèle `ofunero.family.member` (défunt, contact, lien, rôle, date d'invitation) ; onglet « Famille » |
+| `funeral_family` | Prénom, nom et nom à la naissance sur `res.partner` ; accès (`ofunero.family.member`) et proches de l'avis (`ofunero.obituary.relative`), chacun son onglet |
 | `funeral_portal` | Accès, invitations, tableau de bord et blocs, avec points d'extension |
 | `funeral_album` | Photos, bloc du portail et bloc public sur l'avis |
 | `funeral_portal_shop` | Fleurs reçues |
@@ -48,59 +51,72 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 
 | Rôle | Droits |
 |---|---|
-| Responsable | Modifie les infos, la famille et tout l'album ; choisit les photos publiques |
+| Responsable | Modifie les infos, les listes, les accès et tout l'album ; choisit les photos publiques |
 | Contributeur | Ajoute des photos et gère les siennes |
 | Lecteur | Consulte |
-| Aucun accès | Simple lien familial (par exemple un parent décédé) |
+| Aucun accès | Accès retiré |
 
-### Accès gérés par le responsable
+### Trois listes distinctes (décision de Kevin)
 
-Choix faits au codage, à confirmer par Kevin :
+| | Accès au portail | Déclaration de décès (R3) | Proches pour l'avis |
+|---|---|---|---|
+| But | Se connecter | Formulaire officiel | Rédiger l'avis |
+| Données | Prénom, nom, courriel, lien, rôle | Renseignements détaillés | Prénom, nom, lien |
+| Contact Odoo | Oui | Non (simples champs) | Non |
+| Remplie par | Salon ou responsable | Responsable, validée par le salon | Responsable ou salon |
+| Visible par | Responsable et salon | Responsable et salon | Toute la famille invitée |
 
-- Il invite un nouveau proche (prénom, nom, courriel, lien) comme Contributeur ou Lecteur,
-  et change ou retire ces rôles. Le rôle Responsable reste au salon.
+Une même personne peut figurer dans les trois ; un bouton pour reprendre son nom est prévu
+avec R3.
+
+### Accès au portail
+
+- Le responsable invite un nouveau proche comme Contributeur ou Lecteur, change ou retire
+  ces rôles et renvoie l'invitation. Le rôle Responsable reste au salon.
 - Il ne modifie ni lui-même ni un autre responsable, ni le courriel d'un contact.
 - Un courriel qui a déjà un compte n'est pas rattaché automatiquement : une activité demande
   au salon de faire le suivi.
-- Limites : 50 proches par défunt, une invitation par proche aux 10 minutes, message de
-  bienvenue par défaut seulement. Chaque changement laisse une note sur la fiche du défunt.
+- Limites : 50 accès par défunt, une invitation par proche aux 10 minutes, message de
+  bienvenue par défaut seulement.
 - Retirer un accès met le rôle à « Aucun accès » ; le compte n'est pas archivé.
+- Le salon invite depuis la fiche du défunt (bouton « Inviter la famille », droit
+  « Création de contacts »), avec un message de bienvenue modifiable.
 
-Le salon voit et invite depuis la fiche du défunt (bouton « Inviter la famille », droit
-« Création de contacts »), avec un message de bienvenue modifiable.
+### Proches pour l'avis
 
-### Édition par le responsable (P6)
+- Aucun contact ni compte créé. Liens, dans l'ordre d'affichage : `OBITUARY_RELATIONS`
+  (`funeral_family`), de conjoint à « Autre » (avec précision).
+- Ordre modifiable à l'intérieur d'un même lien. 200 proches au maximum.
+- Le responsable ajoute, modifie et retire ; modifications et retraits sont notés sur la
+  fiche du défunt.
+- La liste ne modifie pas le texte de l'avis (brouillon généré : voir les suggestions).
 
-Code : `funeral_portal/models/ofunero_family_edit.py`.
+### Déclaration de décès (R3, à faire)
 
-- Défunt : prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis
-  demande de correction (activité pour le salon, 5 en attente au maximum). Les lieux restent
-  modifiables.
-- Ajouter un proche : identité, dates, lien, et accès facultatif (« Aucun accès » par
-  défaut ; courriel obligatoire avec un accès).
-- Modifier la fiche d'un proche : identité, dates et lien. Jamais le courriel. Une date de
-  décès retire le rôle.
-- Fiche protégée si le contact a un compte, est responsable, défunt du salon, contact enfant,
-  entreprise ou proche de plusieurs défunts, ou si le salon décoche « Fiche modifiable par la
-  famille » (cochée par défaut pour un contact sans compte). À décocher pour un client
-  existant.
-- Le retrait d'un proche reste au salon.
-- Chaque changement laisse une note « ancien -> nouveau » sur la fiche du défunt.
+Un formulaire par défunt (brouillon, soumise, validée). Contenu tiré des aide-mémoire du
+Directeur de l'état civil (art. 126 CCQ), à confirmer avec le formulaire DEC-100 : nom, sexe
+à l'acte de naissance, naissance, dernier domicile, décès (date, heure, lieu), état
+matrimonial (l'union de fait n'en est pas un), noms des père et mère, dernier mariage ou
+union civile, conjoint ou ex-conjoint, déclarant (téléphone, courriel), disposition du corps
+(salon). Ni NAS ni numéro d'assurance maladie.
 
-### Ce que la famille voit
+### Renseignements du défunt (responsable)
+
+Prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis demande de
+correction (activité pour le salon, 5 en attente au maximum). Les lieux restent modifiables.
+
+### Ce que toute la famille invitée voit
 
 - Rassemblements à venir, confirmés et affichés sur l'avis.
-- Messages publiés, privés compris, pour tous les rôles ; jamais le courriel de l'auteur.
-- Tous les proches par leur nom et leur lien ; courriels et rôles pour le responsable.
+- Messages publiés, privés compris ; jamais le courriel de l'auteur.
+- La liste des proches pour l'avis.
 
-### Contacts de la famille
+### Contacts
 
-- Les parents, le conjoint, etc. sont des contacts liés par `ofunero.family.member`, jamais
-  par `parent_id` (hiérarchie des entreprises et des adresses).
-- Ils ne sont pas cochés « Défunt » (réservé aux dossiers du salon) ; la date de décès suffit.
+- Les accès sont des contacts liés par `ofunero.family.member`, jamais par `parent_id`
+  (hiérarchie des entreprises et des adresses), ni cochés « Défunt ».
 - `name` est composé quand le prénom et le nom sont saisis tous les deux (ou à la création
   sans nom). Un seul des deux ne remplace jamais un nom existant.
-- Ajouter un parent depuis le portail ne donne aucun accès.
 
 ### Sécurité
 
@@ -129,6 +145,9 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P4 | Événements, fichier calendrier, coordonnées du salon | Seuls les rassemblements permis apparaissent | ✅ |
 | P5 | Messages de sympathie | La famille voit les messages approuvés | ✅ |
 | P6 | Édition du défunt et de la famille, historique des changements | Les modifications sont validées et tracées | ✅ |
+| R1 | Le bloc des accès ne gère que les accès | La saisie détaillée des proches est retirée | ✅ |
+| R2 | Liste des proches pour l'avis, côté salon et portail | La famille voit la liste, le responsable la tient | ✅ |
+| R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |
@@ -142,7 +161,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 - Le lien d'activation expire après 144 heures par défaut
   (`auth_signup.signup.validity.hours`) : prévoir « Renvoyer l'invitation ».
 - Un courriel égale un compte : deux proches qui partagent une adresse n'ont qu'un accès. Un
-  employé (utilisateur interne) ne peut pas être invité comme contact du portail.
+  employé relié comme proche ouvre l'espace avec son compte, sans lien d'activation.
 - Photos (proposition, à confirmer en P7) : 15 Mo chacune, 200 par défunt, retrait des
   données GPS, gestion du format HEIC des iPhone.
 
@@ -155,6 +174,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 
 ## Suggestions pas encore planifiées
 
+- Brouillon de l'avis généré à partir de la liste des proches (« Il laisse dans le deuil »).
 - Approbation de l'avis par la famille avant publication, avec date et nom.
 - Liste de remerciements exportable (messages et fleurs).
 - Téléchargement de tout l'album en ZIP.

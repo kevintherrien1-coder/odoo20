@@ -1,7 +1,7 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P9 et R1 à R3 faits, prochaine étape P10
-(fleurs reçues, démarches, courriel récapitulatif). L'éditeur de photo a été validé par Kevin le 29 novembre.
+État : plan validé le 28 novembre 2026. P0 à P10 et R1 à R3 faits, prochaine étape P11
+(revue de sécurité, tests mobiles, mise en ligne). L'éditeur de photo a été validé par Kevin le 29 novembre.
 Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
@@ -44,7 +44,7 @@ design ne couvre pas ce portail.
 | `funeral_family` | Prénom, nom et nom à la naissance sur `res.partner` ; accès (`ofunero.family.member`), proches de l'avis (`ofunero.obituary.relative`) et déclaration de décès (`ofunero.death.declaration`) |
 | `funeral_portal` | Accès, invitations, tableau de bord et blocs, avec points d'extension |
 | `funeral_album` | Photos, bloc du portail et bloc public sur l'avis |
-| `funeral_portal_shop` | Fleurs reçues |
+| `funeral_portal_shop` | Fleurs reçues (installé avec le portail et la boutique) |
 
 Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `CLAUDE.md`).
 
@@ -147,6 +147,29 @@ Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du 
   (`/my/defunt/<id>/album/diaporama`, tout l'album) et pour l'écran d'une salle, réservé aux
   employés (`/ofunero/album/<id>/diaporama`, tout l'album, bouton « Diaporama » du défunt).
 
+### Fleurs reçues (`funeral_portal_shop`)
+
+Responsable seulement (décision de Kevin, 29 novembre). Commandes payées des rassemblements
+du défunt : expéditeur saisi, mot de la carte, fleurs, rassemblement. Ni prix, ni nom ou
+courriel de l'acheteur.
+
+### Démarches (responsable)
+
+- Liste `ofunero.family.step`, tenue par le salon (menu « Démarches familiales »), cochée sur
+  `/my/defunt/<id>/demarches` et visible sur la fiche du défunt.
+- Liste de départ tirée de la page « Aide-mémoire : proches » de Québec.ca (mise à jour du
+  4 novembre 2026). **Le salon doit la relire** ; les données ne sont pas réécrites aux mises
+  à jour du module (`noupdate`).
+
+### Courriel récapitulatif
+
+- Tâche planifiée « Portail famille : courriel récapitulatif », quotidienne et **inactive** :
+  le salon l'active dans Odoo quand le courriel sortant est prêt.
+- Envoyé aux proches ayant un compte, seulement s'il y a du nouveau depuis le dernier envoi
+  (ou l'invitation) : nombre de messages publiés, de rassemblements, de photos ajoutées par
+  les autres et, pour le responsable, de commandes de fleurs. Aucun contenu.
+- Chaque proche l'active ou l'arrête dans l'espace famille (activé par défaut).
+
 ### Renseignements du défunt (responsable)
 
 Prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis demande de
@@ -198,7 +221,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | ✅ (à essayer sur un vrai téléphone) |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | ✅ |
-| P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | |
+| P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | ✅ |
 | P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |
 
 ## Prérequis et limites
@@ -215,7 +238,6 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 ## À trancher en cours de route
 
 - Montrer à la famille les rassemblements non affichés sur l'avis.
-- P10 : quels rôles voient les fleurs reçues.
 - Marque « remercié » sur les messages, « Envoyer des fleurs » et code QR depuis le portail
   (pas faits en P3 à P5).
 

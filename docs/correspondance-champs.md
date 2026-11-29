@@ -33,10 +33,26 @@ salle (choix de Kevin, 28 novembre).
 | Jour, date, mois | `date_start` | ✅ | En heure locale (`_to_local`). |
 | Titre (Exposition, Cérémonie) | `event_type` | ✅ | Libellé de la sélection (`funeral` = « Cérémonie »). « Rassemblement » si vide. |
 | Heures (14 h à 21 h) | `date_start`, `date_end` | ✅ | Format québécois, « Jeudi 3 décembre · 14 h à 21 h ». |
-| Lieu et adresse | `location_id` (nom, adresse du contact), `room_id` | ✅ | Le lieu sera aussi l'adresse de livraison de la boutique. |
+| Lieu et adresse | `location_id` (nom, adresse du contact), `room_id` | ✅ | Sert aussi d'adresse de livraison des fleurs. |
 | Lien Itinéraire | nom et adresse du lieu | ✅ | Google Maps, adresse encodée. |
-| Bouton « Envoyer des fleurs » | dessertes, `product.supplierinfo` | 🟡 | Module `funeral_shop`. La commande n'est pas encore liée au rassemblement. |
+| Bouton « Envoyer des fleurs » | dessertes, `product.supplierinfo` | ✅ | Module `funeral_shop` : la commande est liée au rassemblement (voir « Commandes de fleurs »). |
 | Filtre | `show_on_obituary`, `state = confirmed` | ✅ | Coché par défaut pour une cérémonie avec défunt. L'objet et les notes ne sont jamais publiés. |
+
+## Commandes de fleurs (module `funeral_shop`)
+
+Hors canevas, sauf le bouton « Envoyer des fleurs ». Flux et décisions :
+`docs/plan-boutique.md`.
+
+| Élément | Champ | État | Note |
+|---|---|---|---|
+| Produit de fleuriste | `product.template.is_funeral_flower` | ✅ | Type « Biens », un seul fournisseur, route Dropship ajoutée. |
+| Offre selon le lieu | `ofunero.delivery.service` (`funeral_room`), `product.supplierinfo` | ✅ | `supplier_id`, `delivery_fee`, `notice_hours`. Délai d'au moins 2 h. |
+| Rassemblement et fleuriste | `sale.order.funeral_booking_id`, `funeral_supplier_id` | ✅ | Un rassemblement et un fleuriste par panier. |
+| Carte | `sale.order.funeral_card_message`, `funeral_sender` | ✅ | 500 et 100 caractères au maximum. |
+| Frais de livraison | `sale.order.line.is_funeral_fee` | ✅ | Gardés par nous, absents du bon de commande. |
+| Livraison | `partner_shipping_id`, `commitment_date` | ✅ | Au lieu, 2 h avant. Si le lieu est la société, adresse de livraison sous son contact. |
+| Bon de commande | `purchase.order.funeral_sale_order_id` | ✅ | Confirmé et envoyé au fleuriste, qui le confirme sur `/fleuriste/commande/<id>`. |
+| Commandes d'un rassemblement | `ofunero.room.booking.flower_order_ids` | ✅ | Un changement au rassemblement crée une activité. |
 
 ## Messages de sympathie (`ofunero.condolence`, module `funeral_condolences`)
 

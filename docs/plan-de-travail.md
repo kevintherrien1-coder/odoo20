@@ -3,7 +3,7 @@
 ## État au 28 novembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_room,/funeral_condolences`.
+`--test-tags /funeral_deceased,/funeral_room,/funeral_condolences,/funeral_shop`.
 
 ### Fait
 
@@ -24,8 +24,9 @@ On commite après chaque étape. Tests :
 - **Adoption des noms du canevas** : `ofunero.service.event`, `ofunero.condolence`,
   `image_1920` (photo du défunt = avatar du contact), `obituary_html` (Html). Migration
   `funeral_deceased` 20.0.1.2.0. Les modules gardent leur nom `funeral_*`.
-- **Étape 5 (événements), réduite** : libellé « Cérémonie », événements créés en `draft`
-  (boutons Confirmer / Annuler / Remettre en brouillon), contrainte `date_end >= date_start`.
+  `ofunero.service.event` a ensuite été remplacé par `ofunero.room.booking`.
+- **Étape 5 (événements), réduite** : libellé « Cérémonie ». Remplacée ensuite par la
+  réservation des salles (états « Réservée » et « Annulée », fin après le début).
 - **Étape 6 (messages)** : champ `relation` (sélection facultative, validée côté serveur),
   affiché sous le nom de l'auteur sauf « Autre ».
 - **Étape 7 (formulaire)** : select « Lien avec le défunt », boutons d'inspiration
@@ -40,9 +41,9 @@ On commite après chaque étape. Tests :
     canevas épinglé fait foi) ; bloc « Faire un don en son nom » retiré pour l'instant ;
   - `plant_tree` retiré sans migration : gestes (arbre, don), compteurs, mur commémoratif et
     puces de geste attendent l'achat commémoratif (étape 8) ;
-  - modèle du lieu (aussi lieu de livraison, emplacement interne ou externe à trancher),
-    lien Itinéraire et bouton « Envoyer des fleurs » attendent la boutique. On garde
-    `location` d'ici là.
+  - le modèle du lieu, le lien Itinéraire et le bouton « Envoyer des fleurs », d'abord
+    reportés, ont été faits le même jour : le lieu est un contact (`location_id`, case
+    « Établissement interne »).
 
 - **Réservation des salles** (`funeral_room`, 28 novembre) : la réservation remplace les
   événements (module `funeral_events` désinstallé et retiré). Salle ou lieu externe,
@@ -61,13 +62,21 @@ On commite après chaque étape. Tests :
   (wkhtmltopdf, sans lui une vente payée n'est pas confirmée), serveur de courriel sortant,
   adresse publique du site (`web.base.url`), vrai fournisseur de paiement, taxes et pays de
   la société. La boutique générale (`/shop`) montre encore les fleurs.
+- **Étape 9 (tests)** : écrits au fil des étapes dans les 4 modules `funeral_*` (page non
+  publiée en 404, message créé en brouillon, message privé absent de la page). Les
+  compteurs de gestes attendent l'étape 8.
 
 ### Reste à faire
 
-1. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
+1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 fait,
+   prochaine étape P1 (`funeral_family`).
+2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
-2. **Étape 8 (vente en ligne liée aux événements et gestes payants)** : gros module que
-   Kevin travaille à part. Ne pas commencer sans sa demande.
+3. **Mise en ligne** : moteur PDF, serveur de courriel sortant, adresse publique du site,
+   fournisseur de paiement, taxes et pays de la société ; décider si les fleurs restent dans
+   `/shop`.
+4. **Étape 8 (gestes payants)** : gros module que Kevin travaille à part (les fleurs sont
+   déjà couvertes par `funeral_shop`). Ne pas commencer sans sa demande.
 
 Pour chaque étape : ouvre Claude Code dans `C:\Dev\custom-addons\odoo20`, passe en **mode plan**
 (Shift+Tab jusqu'à voir « plan mode ») et colle le prompt. Valide le plan, repasse en mode

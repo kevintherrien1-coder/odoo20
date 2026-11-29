@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The page left open on the device of a room. Everything about the
+         booking comes from the state address, read by the script. -->
+    <template id="room_screen" name="Écran de salle">
+        <t t-call="web.frontend_layout" no_header="True" no_footer="True">
+            <t t-set="title" t-value="room_name"/>
+            <t t-set="head">
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="referrer" content="no-referrer"/>
+            </t>
+            <div class="o_funeral_screen" t-att-data-state-url="state_url">
+                <div class="o_funeral_screen_idle">
+                    <p class="o_funeral_screen_company" t-out="company_name"/>
+                    <p class="o_funeral_screen_room" t-out="room_name"/>
+                    <p class="o_funeral_screen_message" role="status"/>
+                </div>
+                <div class="o_funeral_screen_stage d-none">
+                    <div class="o_funeral_screen_welcome d-none">
+                        <img class="o_funeral_screen_portrait d-none" alt=""/>
+                        <p class="o_funeral_screen_heading"/>
+                        <p class="o_funeral_screen_name"/>
+                        <p class="o_funeral_screen_years"/>
+                    </div>
+                    <figure class="o_funeral_screen_photo d-none">
+                        <img class="o_funeral_screen_image" alt=""/>
+                        <figcaption class="o_funeral_screen_caption"/>
+                    </figure>
+                </div>
+                <!-- For a tablet: a browser only goes full screen on a touch. -->
+                <button type="button" class="o_funeral_screen_fullscreen btn btn-sm btn-outline-light">
+                    Plein écran
+                </button>
+            </div>
+        </t>
+    </template>
+</odoo>

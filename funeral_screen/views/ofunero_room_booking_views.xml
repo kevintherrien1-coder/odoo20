@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_room_booking_view_form" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.form.inherit.funeral.screen</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
+        <field name="arch" type="xml">
+            <field name="show_on_obituary" position="after">
+                <field name="show_album_on_screen" invisible="not deceased_id or not room_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

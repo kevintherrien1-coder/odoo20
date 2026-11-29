@@ -1,0 +1,92 @@
+// Screen of a room: dark, readable from a distance. Fonts come from
+// funeral_deceased/static/src/scss/obituary.scss (same bundle).
+
+.o_funeral_screen {
+    position: fixed;
+    inset: 0;
+    z-index: $zindex-modal;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+    font-family: $o-funeral-font-title;
+    text-align: center;
+}
+
+.o_funeral_screen_idle,
+.o_funeral_screen_stage,
+.o_funeral_screen_welcome {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+.o_funeral_screen_stage,
+.o_funeral_screen_welcome {
+    width: 100%;
+}
+
+.o_funeral_screen_company {
+    font-size: 6vmin;
+}
+
+.o_funeral_screen_room,
+.o_funeral_screen_heading,
+.o_funeral_screen_years {
+    color: #C9D3CC;
+    font-size: 4vmin;
+}
+
+.o_funeral_screen_name {
+    margin: 0;
+    font-size: 8vmin;
+}
+
+.o_funeral_screen_portrait {
+    max-height: 50vh;
+    max-width: 80vw;
+    margin-bottom: 4vmin;
+    border-radius: 16px;
+}
+
+.o_funeral_screen_photo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+}
+
+.o_funeral_screen_image {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.o_funeral_screen_caption {
+    padding: 2vmin;
+    font-size: 4vmin;
+}
+
+// Hidden once the page fills the screen.
+.o_funeral_screen_fullscreen {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    opacity: 0.4;
+}
+
+:fullscreen .o_funeral_screen_fullscreen {
+    display: none;
+}
+
+@media (display-mode: fullscreen) {
+    .o_funeral_screen_fullscreen {
+        display: none;
+    }
+}

@@ -1,6 +1,6 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 fait, rien de codé.
+État : plan validé le 28 novembre 2026. P0 et P1 faits, prochaine étape P2.
 
 ## But
 
@@ -57,8 +57,8 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 - Les parents, le conjoint, etc. sont des contacts liés par `ofunero.family.member`, jamais
   par `parent_id` (hiérarchie des entreprises et des adresses).
 - Ils ne sont pas cochés « Défunt » (réservé aux dossiers du salon) ; la date de décès suffit.
-- `name` n'est composé à partir du prénom et du nom que lorsqu'ils sont saisis. Les noms
-  existants restent intacts.
+- `name` est composé quand le prénom et le nom sont saisis tous les deux (ou à la création
+  sans nom). Un seul des deux ne remplace jamais un nom existant.
 - Ajouter un parent depuis le portail ne donne aucun accès.
 
 ### Sécurité
@@ -67,6 +67,9 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 - Contrôleurs `auth='user'`, une seule méthode de vérification d'appartenance et de rôle,
   404 sinon.
 - CSRF, liste blanche des champs, chaque `sudo()` commenté.
+- Un rôle ne suffit pas : la vérification d'accès (P2) refuse aussi un proche décédé. La
+  contrainte de `ofunero.family.member` ne s'applique qu'à la saisie du rôle, pas à une date
+  de décès ajoutée ensuite.
 - Le portail ne cherche jamais un contact existant par nom ou courriel.
 
 ## Étapes
@@ -76,7 +79,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | Étape | Travail | Terminé quand | État |
 |---|---|---|---|
 | P0 | Corriger les documents et ajouter le portail au plan | Documents à jour | ✅ |
-| P1 | `funeral_family` : champs, liens, onglet « Famille » | On saisit une famille dans Odoo | |
+| P1 | `funeral_family` : champs, liens, onglet « Famille » | On saisit une famille dans Odoo | ✅ |
 | P2 | Assistant « Inviter la famille » : contacts, rôle, bienvenue, renvoi, retrait | Un invité active son compte ; un autre défunt lui est inaccessible | |
 | P3 | Carte « Espace famille » sur `/my`, liste, tableau de bord, mobile d'abord | Le portail s'ouvre selon le rôle | |
 | P4 | Événements, fichier calendrier, coordonnées du salon | Seuls les rassemblements permis apparaissent | |

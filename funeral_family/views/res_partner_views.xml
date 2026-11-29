@@ -29,6 +29,15 @@
                         </list>
                     </field>
                 </page>
+                <page name="funeral_steps" string="Démarches" invisible="not is_deceased">
+                    <field name="family_step_done_ids">
+                        <list editable="bottom">
+                            <field name="step_id"/>
+                            <field name="done_date"/>
+                            <field name="done_by_id"/>
+                        </list>
+                    </field>
+                </page>
                 <page name="funeral_obituary_relatives" string="Proches pour l'avis" invisible="not is_deceased">
                     <field name="obituary_relative_ids">
                         <list editable="bottom">

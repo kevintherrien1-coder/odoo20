@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_family_digest" model="mail.template">
+        <field name="name">Portail famille : récapitulatif</field>
+        <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
+        <field name="subject">Du nouveau dans l'espace famille en mémoire de {{ object.deceased_id.name }}</field>
+        <field name="email_from">{{ object.env.company.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+    <p>Voici ce qui est nouveau dans l'espace famille en mémoire de <t t-out="object.deceased_id.name"/> :</p>
+    <ul>
+        <li t-foreach="ctx.get('digest_news') or []" t-as="line" t-out="line"/>
+    </ul>
+    <p>
+        <a t-att-href="ctx.get('family_url')"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            Ouvrir l'espace famille
+        </a>
+    </p>
+    <p style="font-size: 12px;">
+        Pour ne plus recevoir ce courriel, décochez l'option « Courriel récapitulatif » dans l'espace famille.
+    </p>
+    <p><t t-out="object.env.company.name"/></p>
+</div>
+        </field>
+    </record>
+
+    <!-- Inactive until the funeral home turns it on: it emails the families. -->
+    <record id="ir_cron_family_digest" model="ir.cron">
+        <field name="name">Portail famille : courriel récapitulatif</field>
+        <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_family_digests()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

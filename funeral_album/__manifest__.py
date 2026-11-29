@@ -1,6 +1,6 @@
 {
     'name': 'Album photo du défunt',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Website/Website',
     'summary': "Photos partagées par la famille dans l'album du défunt",
     'description': """

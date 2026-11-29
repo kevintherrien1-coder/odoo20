@@ -1,6 +1,6 @@
 {
     'name': 'Portail famille',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.5.0',
     'category': 'Website/Website',
     'summary': 'Espace privé des proches du défunt : accès, rassemblements et messages',
     'description': """
@@ -11,7 +11,9 @@ par un message de bienvenue ; le responsable de la famille peut ensuite inviter
 d'autres proches, corriger les renseignements, tenir la liste des proches à
 nommer dans l'avis et remplir la déclaration de décès pour le salon. Chacun y
 voit les prochains rassemblements, les messages de sympathie, la liste des
-proches et les coordonnées du salon.
+proches et les coordonnées du salon. Le responsable suit les démarches après le
+décès, et un courriel récapitulatif, inactif tant que le salon ne l'active pas,
+annonce les nouveautés.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
@@ -20,10 +22,12 @@ proches et les coordonnées du salon.
         'security/ir.access.csv',
         'data/mail_template_data.xml',
         'data/portal_entry_data.xml',
+        'data/family_digest_data.xml',
         'wizard/ofunero_family_invite_views.xml',
         'views/res_partner_views.xml',
         'views/portal_templates.xml',
         'views/portal_declaration_templates.xml',
+        'views/portal_steps_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [

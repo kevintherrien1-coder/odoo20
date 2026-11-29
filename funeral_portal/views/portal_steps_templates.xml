@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_steps" inherit_id="portal.portal_breadcrumbs"
+              name="Portal Breadcrumbs: procedures">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'funeral_steps'" class="breadcrumb-item">
+                <a t-att-href="family_url" t-out="deceased['name']"/>
+            </li>
+            <li t-if="page_name == 'funeral_steps'" class="breadcrumb-item active">Démarches</li>
+        </xpath>
+    </template>
+
+    <template id="portal_family_space_steps" inherit_id="funeral_portal.portal_family_space"
+              name="Espace famille : démarches et courriels">
+        <xpath expr="//aside[@id='o_funeral_portal_side']" position="inside">
+            <t t-if="is_manager" t-call="funeral_portal.portal_family_steps_summary"/>
+            <t t-call="funeral_portal.portal_family_digest"/>
+        </xpath>
+    </template>
+
+    <template id="portal_family_steps_summary" name="Espace famille : avancement des démarches">
+        <section id="o_funeral_portal_steps" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Démarches</h2>
+                <p class="mb-2">
+                    <t t-out="steps_summary['done_count']"/> sur <t t-out="steps_summary['count']"/> cochées.
+                </p>
+                <a t-att-href="steps_summary['url']" class="btn btn-secondary">Voir la liste</a>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_digest" name="Espace famille : courriel récapitulatif">
+        <section id="o_funeral_portal_digest" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Courriel récapitulatif</h2>
+                <t t-call="funeral_portal.portal_family_notice" block.f="digest"/>
+                <p class="small">
+                    <t t-if="digest_enabled">Vous recevez un courriel quand il y a du nouveau.</t>
+                    <t t-else="">Vous ne recevez pas ce courriel.</t>
+                </p>
+                <form method="post" t-attf-action="#{family_url}/courriels">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button t-if="digest_enabled" type="submit" name="digest" value="0"
+                            class="btn btn-sm btn-secondary">Ne plus le recevoir</button>
+                    <button t-else="" type="submit" name="digest" value="1"
+                            class="btn btn-sm btn-primary">Le recevoir</button>
+                </form>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_steps" name="Espace famille : démarches">
+        <t t-call="portal.portal_layout">
+            <div class="o_funeral_portal">
+                <h1 class="h3">Démarches après un décès</h1>
+                <p class="text-muted">
+                    Un aide-mémoire pour ne rien oublier. Selon la situation, certaines démarches ne vous
+                    concernent pas. Les pages officielles font foi.
+                </p>
+                <p t-if="not steps" class="text-muted">Aucune démarche dans la liste.</p>
+                <ul class="list-unstyled">
+                    <li t-foreach="steps" t-as="step" t-attf-id="o_funeral_step_#{step['id']}"
+                        class="card mb-2">
+                        <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-md-start">
+                            <div class="flex-grow-1">
+                                <h2 class="h6 mb-1">
+                                    <t t-out="step['name']"/>
+                                    <span t-if="step['is_done']" class="badge text-bg-success ms-1">Fait</span>
+                                </h2>
+                                <p t-if="step['description']" class="o_funeral_portal_message mb-1"
+                                   t-out="step['description']"/>
+                                <a t-if="step['url']" t-att-href="step['url']" target="_blank"
+                                   rel="noopener noreferrer">Page officielle</a>
+                                <small t-if="step['is_done']" class="d-block text-muted">
+                                    Cochée le <t t-out="step['done_date']"/><t t-if="step['done_by']"> par <t t-out="step['done_by']"/></t>
+                                </small>
+                            </div>
+                            <form method="post" t-attf-action="#{family_url}/demarches/#{step['id']}">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button t-if="step['is_done']" type="submit" name="done" value="0"
+                                        class="btn btn-sm btn-secondary">Décocher</button>
+                                <button t-else="" type="submit" name="done" value="1"
+                                        class="btn btn-sm btn-primary">Marquer comme fait</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+                <p><a t-att-href="family_url">Retour à l'espace famille</a></p>
+            </div>
+        </t>
+    </template>
+</odoo>

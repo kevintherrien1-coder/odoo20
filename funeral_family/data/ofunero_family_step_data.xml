@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Starting list, from the page "Aide-memoire: proches" of Quebec.ca as updated
+    on 4 November 2026. The funeral home keeps it up to date in Odoo.
+-->
+<odoo noupdate="1">
+    <record id="step_documents" model="ofunero.family.step">
+        <field name="sequence">10</field>
+        <field name="name">Obtenir les documents officiels</field>
+        <field name="description">Demander le certificat de décès ou la copie d'acte au Directeur de l'état civil. Le salon peut faire la demande ou vous remettre le formulaire.</field>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/deces/que-faire/demarches-prioritaires/obtenir-documents-officiels</field>
+    </record>
+    <record id="step_notify" model="ofunero.family.step">
+        <field name="sequence">20</field>
+        <field name="name">Aviser les ministères et organismes</field>
+        <field name="description">La demande de transmission simplifiée, remplie avec le salon, avise notamment la RAMQ, Retraite Québec, Revenu Québec, l'Agence du revenu du Canada et Service Canada. Sans elle, avisez-les vous-même. D'autres organismes peuvent être concernés, comme la SAAQ.</field>
+        <field name="url">https://www.etatcivil.gouv.qc.ca/fr/deces/Transmission_Simplifiee_Deces2.html</field>
+    </record>
+    <record id="step_health_card" model="ofunero.family.step">
+        <field name="sequence">30</field>
+        <field name="name">Retourner la carte d'assurance maladie</field>
+        <field name="description">Informer la RAMQ et lui retourner la carte, qui peut être remise au directeur des funérailles. S'il y a une assurance privée, aviser l'assureur.</field>
+        <field name="url">https://www.ramq.gouv.qc.ca/fr/citoyens/deces-proche</field>
+    </record>
+    <record id="step_bank" model="ofunero.family.step">
+        <field name="sequence">40</field>
+        <field name="name">Aviser les institutions financières</field>
+        <field name="description">Pour un compte conjoint, l'institution remet au survivant la part du solde qui lui revient.</field>
+        <field name="url">https://www.quebec.ca/justice-et-etat-civil/testament-succession/succession/a-faire/cotitulaires-compte-bancaire</field>
+    </record>
+    <record id="step_will" model="ofunero.family.step">
+        <field name="sequence">50</field>
+        <field name="name">Rechercher un testament</field>
+        <field name="description">Faire la recherche auprès de la Chambre des notaires du Québec et du Barreau du Québec.</field>
+        <field name="url">https://www.quebec.ca/justice-et-etat-civil/testament-succession/succession/a-faire/recherche-testament</field>
+    </record>
+    <record id="step_estate" model="ofunero.family.step">
+        <field name="sequence">60</field>
+        <field name="name">Accepter ou refuser la succession</field>
+        <field name="description">Les successibles ont 6 mois à compter de l'ouverture de la succession.</field>
+        <field name="url">https://www.quebec.ca/justice-et-etat-civil/testament-succession/succession/a-faire/acceptation-refus-succession</field>
+    </record>
+    <record id="step_claims" model="ofunero.family.step">
+        <field name="sequence">70</field>
+        <field name="name">Vérifier les sommes à réclamer</field>
+        <field name="description">Frais funéraires, assurance vie, régime de retraite, accident de la route ou du travail.</field>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/deces/que-faire/reclamer-montant</field>
+    </record>
+    <record id="step_services" model="ofunero.family.step">
+        <field name="sequence">80</field>
+        <field name="name">Mettre fin aux services et aux procurations</field>
+        <field name="description">Une procuration doit être déclarée sans effet par écrit ; aviser les personnes et les institutions concernées.</field>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/deces/que-faire/demarches-prioritaires/mettre-fin-services-prestations</field>
+    </record>
+    <record id="step_lease" model="ofunero.family.step">
+        <field name="sequence">90</field>
+        <field name="name">Aviser le propriétaire du logement</field>
+        <field name="description">Si la personne était locataire.</field>
+        <field name="url">https://www.tal.gouv.qc.ca/fr/etre-locataire/le-deces-du-locataire</field>
+    </record>
+    <record id="step_medication" model="ofunero.family.step">
+        <field name="sequence">100</field>
+        <field name="name">Rapporter les médicaments à la pharmacie</field>
+        <field name="description">Les médicaments inutilisés ou périmés.</field>
+        <field name="url">https://www.quebec.ca/sante/conseils-et-prevention/prevention-des-accidents-des-lesions-et-des-maladies/elimination-securitaire-medicaments</field>
+    </record>
+    <record id="step_leave" model="ofunero.family.step">
+        <field name="sequence">110</field>
+        <field name="name">Vérifier les congés de deuil au travail</field>
+        <field name="description">Les journées d'absence prévues en cas de décès d'un proche.</field>
+        <field name="url">https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/lies-famille/deces</field>
+    </record>
+</odoo>

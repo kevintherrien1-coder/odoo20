@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_family_step_view_list" model="ir.ui.view">
+        <field name="name">ofunero.family.step.view.list</field>
+        <field name="model">ofunero.family.step</field>
+        <field name="arch" type="xml">
+            <list string="Démarches">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description" optional="show"/>
+                <field name="url" widget="url" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_family_step_view_form" model="ir.ui.view">
+        <field name="name">ofunero.family.step.view.form</field>
+        <field name="model">ofunero.family.step</field>
+        <field name="arch" type="xml">
+            <form string="Démarche">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="url" widget="url" placeholder="https://..."/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Explication">
+                        <field name="description" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_family_step_action" model="ir.actions.act_window">
+        <field name="name">Démarches après un décès</field>
+        <field name="res_model">ofunero.family.step</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="ofunero_family_step_menu" name="Démarches familiales"
+              action="ofunero_family_step_action" sequence="36"/>
+</odoo>

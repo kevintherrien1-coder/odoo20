@@ -15,6 +15,9 @@ class ResPartner(models.Model):
     death_declaration_ids = fields.One2many(
         'ofunero.death.declaration', 'deceased_id', string='Déclaration de décès')
 
+    family_step_done_ids = fields.One2many(
+        'ofunero.family.step.done', 'deceased_id', string='Démarches faites')
+
     @api.onchange('first_name', 'last_name')
     def _onchange_name_parts(self):
         self.name = self._compose_name(self.first_name, self.last_name, self.name)

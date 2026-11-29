@@ -12,6 +12,18 @@ from odoo.tools.binary import BinaryBytes
 class OfuneroFamilyMember(models.Model):
     _inherit = 'ofunero.family.member'
 
+    def _get_digest_news(self, since):
+        news = super()._get_digest_news(since)
+        photos = self.env['ofunero.album.photo'].search_count([
+            ('deceased_id', '=', self.deceased_id.id),
+            ('create_date', '>', since),
+            # Not their own additions.
+            ('uploaded_by_id', '!=', self.partner_id.id),
+        ])
+        if photos:
+            news.append(self.env._("Nouvelles photos dans l'album : %s", photos))
+        return news
+
     def _can_add_photos(self):
         self.ensure_one()
         return self.portal_role in ('manager', 'contributor')

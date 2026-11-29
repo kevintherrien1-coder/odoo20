@@ -1,0 +1,91 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
+
+from odoo.addons.base.tests.common import BaseCommon
+
+from .common import FamilyCommon
+
+
+@tagged('post_install', '-at_install')
+class TestFamilyInvitation(FamilyCommon, BaseCommon):
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager')
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._create_family_records()
+
+    def _invite(self, members, **values):
+        wizard = self.env['ofunero.family.invite'].create({
+            'deceased_id': self.deceased.id,
+            **values,
+        })
+        wizard.member_ids = members
+        return wizard.action_send()
+
+    def test_wizard_proposes_relatives_never_invited(self):
+        reader = self._add_relative()
+        self._add_relative(role='none', email='nobody@example.com')
+        wizard = self.env['ofunero.family.invite'].create({'deceased_id': self.deceased.id})
+        self.assertEqual(wizard.member_ids, reader)
+        self.assertIn('Jeanne Tremblay', wizard.welcome_message)
+
+    def test_invitation_creates_a_portal_account(self):
+        member = self._add_relative()
+        self._invite(member, welcome_message="Bienvenue chez nous.")
+        user = member.partner_id.user_ids
+        self.assertEqual(user.login, 'marc@example.com')
+        self.assertTrue(user.sudo()._is_portal())
+        self.assertTrue(member.invitation_date)
+        mail = self._mails_to(member.partner_id)
+        self.assertIn('Bienvenue chez nous.', mail.body_html)
+        self.assertIn('/web/signup', mail.body_html)
+        self.assertIn('token=', mail.body_html)
+
+    def test_used_account_gets_no_signup_token(self):
+        user, member = self._create_portal_relative('claire', 'reader')
+        user.with_user(user).sudo()._update_last_login()
+        self._invite(member)
+        mail = self._mails_to(user.partner_id)
+        self.assertIn('/my/defunt/%d' % self.deceased.id, mail.body_html)
+        self.assertNotIn('token=', mail.body_html)
+
+    def test_relative_without_email_is_refused(self):
+        member = self._add_relative(email=False)
+        with self.assertRaises(UserError):
+            self._invite(member)
+
+    def test_relative_without_role_is_refused(self):
+        member = self._add_relative(role='none')
+        with self.assertRaises(UserError):
+            self._invite(member)
+
+    def test_dead_relative_is_refused_and_loses_access(self):
+        user, member = self._create_portal_relative('luc', 'manager')
+        self.assertTrue(self.Member._get_portal_member(user, self.deceased.id))
+        member.partner_id.death_date = '2026-01-02'
+        self.assertFalse(self.Member._get_portal_member(user, self.deceased.id))
+        with self.assertRaises(UserError):
+            self._invite(member)
+
+    def test_email_of_another_account_is_refused(self):
+        new_test_user(self.env, login='marc@example.com', groups='base.group_portal')
+        member = self._add_relative()
+        with self.assertRaises(UserError):
+            self._invite(member)
+        self.assertFalse(member.partner_id.user_ids)
+
+    def test_access_follows_the_role_and_the_deceased(self):
+        user, member = self._create_portal_relative('anne', 'reader')
+        self.assertEqual(self.Member._get_portal_member(user, self.deceased.id), member)
+        self.assertFalse(self.Member._get_portal_member(user, self.other_deceased.id))
+        member.portal_role = 'none'
+        self.assertFalse(self.Member._get_portal_member(user, self.deceased.id))
+
+    def test_inviting_needs_contact_management_rights(self):
+        member = self._add_relative()
+        wizard = self.env['ofunero.family.invite'].create({'deceased_id': self.deceased.id})
+        employee = new_test_user(self.env, login='employee', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            wizard.with_user(employee).action_send()
+        self.assertFalse(member.partner_id.user_ids)

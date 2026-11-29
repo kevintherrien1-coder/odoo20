@@ -1,0 +1,34 @@
+{
+    'name': 'Portail famille',
+    'version': '20.0.1.0.0',
+    'category': 'Website/Website',
+    'summary': 'Espace privé des proches du défunt : accès, rassemblements et messages',
+    'description': """
+Portail famille
+===============
+Un espace privé par défunt sur le portail client. Le salon invite les proches
+par un message de bienvenue ; le responsable de la famille peut ensuite inviter
+d'autres proches. Chacun y voit les prochains rassemblements, les messages de
+sympathie, la famille et les coordonnées du salon.
+    """,
+    'author': 'Maison Aurore',
+    'website': 'https://www.maison-aurore.com',
+    'depends': ['funeral_family', 'funeral_room', 'funeral_condolences', 'portal', 'auth_signup'],
+    'data': [
+        'security/ir.access.csv',
+        'data/mail_template_data.xml',
+        'data/portal_entry_data.xml',
+        'wizard/ofunero_family_invite_views.xml',
+        'views/res_partner_views.xml',
+        'views/portal_templates.xml',
+    ],
+    'assets': {
+        'web.assets_frontend': [
+            'funeral_portal/static/src/scss/family_portal.scss',
+        ],
+    },
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

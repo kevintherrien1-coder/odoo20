@@ -1,0 +1,25 @@
+// Family space of the portal: the layout and the cards are Bootstrap's; only
+// the obituary identity is added, with the variables of funeral_deceased.
+
+.o_funeral_portal_header {
+    background: $o-funeral-color-hero;
+    color: $o-funeral-color-text;
+}
+
+.o_funeral_portal_photo {
+    width: 128px;
+    height: 128px;
+    object-fit: cover;
+}
+
+.o_funeral_portal_name {
+    font-family: $o-funeral-font-title;
+}
+
+.o_funeral_portal_item + .o_funeral_portal_item {
+    border-top: 1px solid $o-funeral-color-line;
+}
+
+.o_funeral_portal_message {
+    white-space: pre-line;
+}

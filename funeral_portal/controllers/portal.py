@@ -1,0 +1,289 @@
+from werkzeug.exceptions import NotFound
+
+from odoo import fields, http
+from odoo.exceptions import UserError
+from odoo.fields import Domain
+from odoo.http import request
+
+from odoo.addons.funeral_deceased.controllers.obituary import format_date_fr
+from odoo.addons.funeral_portal.models.ofunero_family_member import (
+    EMAIL_MAX_LENGTH,
+    MANAGER_ROLES,
+    NAME_MAX_LENGTH,
+)
+from odoo.addons.funeral_room.controllers.obituary import RoomBookingObituaryController
+from odoo.addons.portal.controllers.portal import CustomerPortal
+
+NOTICE_KEY = 'funeral_portal_notice'
+MESSAGES_LIMIT = 200
+
+
+class FamilyPortal(CustomerPortal):
+
+    def _prepare_portal_counter_values(self, counter):
+        if counter == 'funeral_family_count':
+            Member = request.env['ofunero.family.member']
+            return Member._name, Member._get_portal_domain(request.env.user.partner_id), 'sudo'
+        return super()._prepare_portal_counter_values(counter)
+
+    # Access
+
+    def _get_family_member(self, deceased_id, manager=False):
+        """Return the visitor's membership (sudo-ed), or answer 404.
+
+        Every route of a family space starts here.
+        """
+        member = request.env['ofunero.family.member']._get_portal_member(request.env.user, deceased_id)
+        if not member or (manager and member.portal_role != 'manager'):
+            raise NotFound()
+        return member
+
+    def _get_managed_member(self, manager, member_id):
+        relative = manager.search([('id', '=', member_id), ('deceased_id', '=', manager.deceased_id.id)])
+        if not relative:
+            raise NotFound()
+        return relative
+
+    def _get_booking_domain(self, deceased):
+        # The family sees the gatherings announced on the obituary.
+        return Domain([
+            ('deceased_id', '=', deceased.id),
+            ('show_on_obituary', '=', True),
+            ('state', '=', 'confirmed'),
+        ])
+
+    # Values. Only plain values are given to the templates.
+
+    def _prepare_family_values(self, member):
+        """Values of the family space; other modules add their blocks here."""
+        deceased = member.deceased_id
+        values = self._prepare_portal_layout_values()
+        values.update({
+            'page_name': 'funeral_family',
+            'family_url': '/my/defunt/%d' % deceased.id,
+            'deceased': self._prepare_family_deceased_values(deceased),
+            'is_manager': member.portal_role == 'manager',
+            'events': self._get_family_events(deceased),
+            'condolences': self._get_family_condolences(deceased),
+            'relatives': self._get_family_relatives(member),
+            'funeral_home': self._get_funeral_home_values(),
+            'notice': request.session.pop(NOTICE_KEY, None),
+        })
+        if values['is_manager']:
+            Member = request.env['ofunero.family.member']
+            roles = Member._fields['portal_role']._description_selection(request.env)
+            values.update({
+                'relation_choices': Member._fields['relation']._description_selection(request.env),
+                'role_choices': [(value, label) for value, label in roles if value in MANAGER_ROLES],
+                'name_max_length': NAME_MAX_LENGTH,
+                'email_max_length': EMAIL_MAX_LENGTH,
+            })
+        return values
+
+    def _prepare_family_deceased_values(self, deceased):
+        published = deceased.obituary_published
+        return {
+            'name': deceased.name,
+            'birth_name': deceased.birth_name or '',
+            'birth_date': format_date_fr(deceased.birth_date),
+            'death_date': format_date_fr(deceased.death_date),
+            'birth_place': deceased.birth_place or '',
+            'death_place': deceased.death_place or '',
+            'photo_url': '/my/defunt/%d/photo' % deceased.id if deceased.image_1920 else '',
+            'obituary_url': deceased.get_obituary_url() if published else '',
+        }
+
+    def _get_family_events(self, deceased):
+        now = fields.Datetime.now()
+        upcoming = Domain('date_end', '>=', now) | (
+            Domain('date_end', '=', False) & Domain('date_start', '>=', now))
+        # sudo: limited to the announced bookings of the visitor's deceased.
+        bookings = request.env['ofunero.room.booking'].sudo().search(
+            self._get_booking_domain(deceased) & upcoming, order='date_start asc, id asc')
+        gatherings = RoomBookingObituaryController()
+        return [{
+            **gatherings._prepare_obituary_booking_values(booking),
+            'calendar_url': '/my/defunt/%d/rassemblement/%d.ics' % (deceased.id, booking.id),
+        } for booking in bookings]
+
+    def _get_family_condolences(self, deceased):
+        # sudo: the moderated messages of the visitor's deceased, private ones
+        # included; the author's email is never exported.
+        messages = request.env['ofunero.condolence'].sudo().search([
+            ('deceased_id', '=', deceased.id),
+            ('state', '=', 'published'),
+        ], order='date desc, id desc', limit=MESSAGES_LIMIT)
+        relation_labels = dict(messages._fields['relation']._description_selection(request.env))
+        obituary = RoomBookingObituaryController()
+        return [{
+            'author': (
+                request.env._("Un proche") if message.visibility == 'anonymous'
+                else message.author_name
+            ),
+            'relation': relation_labels[message.relation] if message.relation not in (False, 'other') else '',
+            'date': format_date_fr(obituary._to_local(message.date)),
+            'message': message.message,
+            'is_private': message.visibility == 'family',
+        } for message in messages]
+
+    def _get_family_relatives(self, member):
+        is_manager = member.portal_role == 'manager'
+        relation_labels = dict(member._fields['relation']._description_selection(request.env))
+        role_labels = dict(member._fields['portal_role']._description_selection(request.env))
+        obituary = RoomBookingObituaryController()
+        relatives = []
+        for relative in member.deceased_id.family_member_ids:
+            partner = relative.partner_id
+            values = {
+                'id': relative.id,
+                'name': partner.name,
+                'relation': relation_labels[relative.relation],
+                'is_self': relative == member,
+                'is_dead': bool(partner.death_date or partner.is_deceased),
+            }
+            if is_manager:
+                invited = obituary._to_local(relative.invitation_date)
+                values.update({
+                    'email': partner.email or '',
+                    'role': relative.portal_role,
+                    'role_label': role_labels[relative.portal_role],
+                    'invited_on': format_date_fr(invited),
+                    'is_editable': (
+                        relative != member and relative.portal_role != 'manager' and not values['is_dead']),
+                })
+            relatives.append(values)
+        return relatives
+
+    def _get_funeral_home_values(self):
+        # sudo: the public contact details of the website's company.
+        company = request.env.website.sudo().company_id
+        return {
+            'name': company.name,
+            'phone': company.phone or '',
+            'email': company.email or '',
+            'address': ', '.join(filter(None, [
+                company.street, company.street2, company.city, company.state_id.code, company.zip,
+            ])),
+        }
+
+    # Pages
+
+    @http.route('/my/defunts', type='http', auth='user', website=True, sitemap=False)
+    def family_list(self, **kwargs):
+        # sudo: limited to the memberships of the visitor's own contact.
+        members = request.env['ofunero.family.member'].sudo().search(
+            request.env['ofunero.family.member']._get_portal_domain(request.env.user.partner_id))
+        if len(members) == 1:
+            return request.redirect('/my/defunt/%d' % members.deceased_id.id)
+        values = self._prepare_portal_layout_values()
+        values.update({
+            'page_name': 'funeral_families',
+            'families': [{
+                'url': '/my/defunt/%d' % member.deceased_id.id,
+                'name': member.deceased_id.name,
+            } for member in members],
+        })
+        return request.render('funeral_portal.portal_family_list', values)
+
+    @http.route('/my/defunt/<int:deceased_id>', type='http', auth='user', website=True, sitemap=False)
+    def family_space(self, deceased_id, **kwargs):
+        member = self._get_family_member(deceased_id)
+        return request.render('funeral_portal.portal_family_space', self._prepare_family_values(member))
+
+    @http.route('/my/defunt/<int:deceased_id>/photo', type='http', auth='user', sitemap=False)
+    def family_photo(self, deceased_id, **kwargs):
+        deceased = self._get_family_member(deceased_id).deceased_id
+        if not deceased.image_1920:
+            raise NotFound()
+        return request.env['ir.binary']._get_image_stream_from(deceased, 'image_512').get_response()
+
+    @http.route('/my/defunt/<int:deceased_id>/rassemblement/<int:booking_id>.ics', type='http',
+                auth='user', website=True, sitemap=False)
+    def family_event_calendar(self, deceased_id, booking_id, **kwargs):
+        deceased = self._get_family_member(deceased_id).deceased_id
+        # sudo: limited to the announced bookings of the visitor's deceased.
+        booking = request.env['ofunero.room.booking'].sudo().search(
+            self._get_booking_domain(deceased) & Domain('id', '=', booking_id))
+        if not booking:
+            raise NotFound()
+        content = self._get_calendar_content(booking)
+        return request.make_response(content, headers=[
+            ('Content-Type', 'text/calendar; charset=utf-8'),
+            ('Content-Disposition', 'attachment; filename="rassemblement-%d.ics"' % booking.id),
+        ])
+
+    def _get_calendar_content(self, booking):
+        def escape_text(value):
+            for character in ('\\', ';', ','):
+                value = value.replace(character, '\\' + character)
+            return ' '.join(value.split())
+
+        def utc(value):
+            return value.strftime('%Y%m%dT%H%M%SZ')
+
+        card = RoomBookingObituaryController()._prepare_obituary_booking_values(booking)
+        lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Ofunero//Family portal//FR',
+            'BEGIN:VEVENT',
+            'UID:ofunero-booking-%d@%s' % (booking.id, request.httprequest.host),
+            'DTSTAMP:%s' % utc(fields.Datetime.now()),
+            'DTSTART:%s' % utc(booking.date_start),
+            'DTEND:%s' % utc(booking.date_end) if booking.date_end else '',
+            'SUMMARY:%s' % escape_text('%s - %s' % (card['title'], booking.deceased_id.name)),
+            'LOCATION:%s' % escape_text(', '.join(filter(None, [card['location'], card['room'], card['address']]))),
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ]
+        return '\r\n'.join(filter(None, lines)) + '\r\n'
+
+    # Family manager
+
+    def _apply_family_change(self, member, change):
+        """Run ``change`` entirely or not at all, then tell the manager how it went."""
+        try:
+            with request.env.cr.savepoint():
+                notice = change()
+        except UserError as error:
+            notice = ('danger', error.args[0])
+        request.session[NOTICE_KEY] = notice
+        return request.redirect('/my/defunt/%d#o_funeral_portal_family' % member.deceased_id.id)
+
+    @http.route('/my/defunt/<int:deceased_id>/proches', type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def family_invite_relative(self, deceased_id, first_name='', last_name='', email='', relation='',
+                               portal_role='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+
+        def change():
+            if member._manager_invite_relative(first_name, last_name, email, relation, portal_role):
+                return 'success', request.env._("L'invitation est en route.")
+            return 'warning', request.env._(
+                "L'invitation ne peut pas être envoyée automatiquement. Le salon fera le suivi.")
+
+        return self._apply_family_change(member, change)
+
+    @http.route('/my/defunt/<int:deceased_id>/proches/<int:member_id>/role', type='http', auth='user',
+                website=True, methods=['POST'], sitemap=False)
+    def family_set_role(self, deceased_id, member_id, portal_role='', **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_managed_member(member, member_id)
+
+        def change():
+            member._manager_set_role(relative, portal_role)
+            return 'success', request.env._("L'accès est à jour.")
+
+        return self._apply_family_change(member, change)
+
+    @http.route('/my/defunt/<int:deceased_id>/proches/<int:member_id>/invitation', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_resend_invitation(self, deceased_id, member_id, **kwargs):
+        member = self._get_family_member(deceased_id, manager=True)
+        relative = self._get_managed_member(member, member_id)
+
+        def change():
+            member._manager_resend_invitation(relative)
+            return 'success', request.env._("L'invitation est en route.")
+
+        return self._apply_family_change(member, change)

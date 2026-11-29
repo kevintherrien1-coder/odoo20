@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_family_invite_view_form" model="ir.ui.view">
+        <field name="name">ofunero.family.invite.view.form</field>
+        <field name="model">ofunero.family.invite</field>
+        <field name="arch" type="xml">
+            <form string="Inviter la famille">
+                <group>
+                    <field name="deceased_id"/>
+                </group>
+                <p class="text-muted">
+                    Seuls les proches ayant un rôle dans le portail peuvent être invités.
+                </p>
+                <field name="member_ids" options="{'no_create': True}">
+                    <list>
+                        <field name="partner_id"/>
+                        <field name="relation"/>
+                        <field name="email"/>
+                        <field name="portal_role"/>
+                        <field name="invitation_date"/>
+                    </list>
+                </field>
+                <group string="Message de bienvenue">
+                    <field name="welcome_message" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object" string="Envoyer les invitations"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_family_invite_action" model="ir.actions.act_window">
+        <field name="name">Inviter la famille</field>
+        <field name="res_model">ofunero.family.invite</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

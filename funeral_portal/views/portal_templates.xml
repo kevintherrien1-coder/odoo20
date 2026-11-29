@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs" inherit_id="portal.portal_breadcrumbs" name="Portal Breadcrumbs: family">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'funeral_families'" class="breadcrumb-item active">Espace famille</li>
+            <li t-if="page_name == 'funeral_family'" class="breadcrumb-item">
+                <a href="/my/defunts">Espace famille</a>
+            </li>
+            <li t-if="page_name == 'funeral_family'" class="breadcrumb-item active" t-out="deceased['name']"/>
+        </xpath>
+    </template>
+
+    <template id="portal_family_list" name="Espace famille : liste">
+        <t t-call="portal.portal_layout">
+            <h1 class="h3 mb-3">Espace famille</h1>
+            <div t-if="families" class="list-group">
+                <a t-foreach="families" t-as="family" t-att-href="family['url']"
+                   class="list-group-item list-group-item-action" t-out="family['name']"/>
+            </div>
+            <p t-else="">Aucun espace famille n'est associé à votre compte.</p>
+        </t>
+    </template>
+
+    <template id="portal_family_space" name="Espace famille">
+        <t t-call="portal.portal_layout">
+            <div class="o_funeral_portal">
+                <div t-if="notice" t-attf-class="alert alert-#{notice[0]}" role="status" t-out="notice[1]"/>
+                <t t-call="funeral_portal.portal_family_header"/>
+                <div class="row g-3">
+                    <div id="o_funeral_portal_main" class="col-12 col-lg-8 d-flex flex-column gap-3">
+                        <t t-call="funeral_portal.portal_family_events"/>
+                        <t t-call="funeral_portal.portal_family_condolences"/>
+                        <t t-call="funeral_portal.portal_family_relatives"/>
+                    </div>
+                    <aside id="o_funeral_portal_side" class="col-12 col-lg-4 d-flex flex-column gap-3">
+                        <t t-call="funeral_portal.portal_family_deceased"/>
+                        <t t-call="funeral_portal.portal_family_contact"/>
+                    </aside>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_family_header" name="Espace famille : en-tête">
+        <header class="o_funeral_portal_header d-flex flex-column flex-sm-row align-items-center gap-3 rounded p-3 mb-3">
+            <img t-if="deceased['photo_url']" t-att-src="deceased['photo_url']"
+                 class="o_funeral_portal_photo rounded" t-att-alt="deceased['name']"/>
+            <div class="text-center text-sm-start">
+                <p class="mb-1">En souvenir de</p>
+                <h1 class="o_funeral_portal_name mb-2" t-out="deceased['name']"/>
+                <a t-if="deceased['obituary_url']" t-att-href="deceased['obituary_url']" class="btn btn-secondary">
+                    Voir l'avis de décès
+                </a>
+                <p t-else="" class="mb-0 text-muted">L'avis de décès n'est pas encore publié.</p>
+            </div>
+        </header>
+    </template>
+
+    <template id="portal_family_events" name="Espace famille : rassemblements">
+        <section id="o_funeral_portal_events" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Prochains rassemblements</h2>
+                <p t-if="not events" class="mb-0 text-muted">Aucun rassemblement à venir.</p>
+                <ul t-else="" class="list-unstyled mb-0">
+                    <li t-foreach="events" t-as="event" class="o_funeral_portal_item py-3">
+                        <h3 class="h6 mb-1" t-out="event['title']"/>
+                        <p class="mb-1">
+                            <time t-att-datetime="event['datetime_iso']" t-out="event['when']"/>
+                        </p>
+                        <p class="mb-2 text-muted">
+                            <t t-out="event['location']"/><t t-if="event['room']">, <t t-out="event['room']"/></t>
+                            <t t-if="event['address']"><br/><t t-out="event['address']"/></t>
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a t-att-href="event['map_url']" class="btn btn-sm btn-secondary"
+                               target="_blank" rel="noopener">Itinéraire</a>
+                            <a t-att-href="event['calendar_url']" class="btn btn-sm btn-secondary">
+                                Ajouter au calendrier
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_condolences" name="Espace famille : messages de sympathie">
+        <section id="o_funeral_portal_condolences" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Messages de sympathie</h2>
+                <p t-if="not condolences" class="mb-0 text-muted">Aucun message pour le moment.</p>
+                <ul t-else="" class="list-unstyled mb-0">
+                    <li t-foreach="condolences" t-as="condolence" class="o_funeral_portal_item py-3">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <h3 class="h6 mb-0">
+                                <t t-out="condolence['author']"/>
+                                <span t-if="condolence['is_private']" class="badge text-bg-secondary ms-1">Privé</span>
+                            </h3>
+                            <small class="text-muted" t-out="condolence['date']"/>
+                        </div>
+                        <small t-if="condolence['relation']" class="text-muted" t-out="condolence['relation']"/>
+                        <p class="o_funeral_portal_message mb-0 mt-1" t-out="condolence['message']"/>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_relatives" name="Espace famille : proches et accès">
+        <section id="o_funeral_portal_family" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">
+                    <t t-if="is_manager">La famille et les accès</t>
+                    <t t-else="">La famille</t>
+                </h2>
+                <ul class="list-unstyled mb-0">
+                    <li t-foreach="relatives" t-as="relative" class="o_funeral_portal_item py-3">
+                        <strong t-out="relative['name']"/>
+                        <span class="text-muted"> (<t t-out="relative['relation']"/>)</span>
+                        <span t-if="relative['is_self']" class="badge text-bg-secondary ms-1">Vous</span>
+                        <t t-if="is_manager and not relative['is_dead']">
+                            <div class="small text-muted">
+                                <t t-if="relative['email']" t-out="relative['email']"/>
+                                <t t-else="">Aucun courriel : demandez au salon de l'ajouter.</t>
+                                <t t-if="relative['invited_on']"> · invité le <t t-out="relative['invited_on']"/></t>
+                            </div>
+                            <div t-if="not relative['is_editable']" class="small">
+                                Rôle : <t t-out="relative['role_label']"/>
+                            </div>
+                            <div t-else="" class="d-flex flex-wrap gap-2 mt-2">
+                                <form method="post" class="d-flex gap-2"
+                                      t-attf-action="#{family_url}/proches/#{relative['id']}/role">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <select name="portal_role" class="form-select form-select-sm w-auto"
+                                            t-attf-aria-label="Rôle de #{relative['name']}">
+                                        <option t-foreach="role_choices" t-as="choice" t-att-value="choice[0]"
+                                                t-att-selected="'selected' if choice[0] == relative['role'] else None"
+                                                t-out="choice[1]"/>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
+                                </form>
+                                <form t-if="relative['role'] != 'none'" method="post"
+                                      t-attf-action="#{family_url}/proches/#{relative['id']}/invitation">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-secondary">
+                                        Envoyer l'invitation
+                                    </button>
+                                </form>
+                            </div>
+                        </t>
+                    </li>
+                </ul>
+                <form t-if="is_manager" id="o_funeral_portal_invite" method="post" class="row g-2 border-top mt-2 pt-3"
+                      t-attf-action="#{family_url}/proches">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <h3 class="h6">Inviter un proche</h3>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="o_funeral_first_name">Prénom</label>
+                        <input id="o_funeral_first_name" name="first_name" type="text" required="required"
+                               class="form-control" t-att-maxlength="name_max_length"/>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="o_funeral_last_name">Nom de famille</label>
+                        <input id="o_funeral_last_name" name="last_name" type="text" required="required"
+                               class="form-control" t-att-maxlength="name_max_length"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="o_funeral_email">Courriel</label>
+                        <input id="o_funeral_email" name="email" type="email" required="required"
+                               class="form-control" t-att-maxlength="email_max_length"/>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="o_funeral_relation">Lien avec le défunt</label>
+                        <select id="o_funeral_relation" name="relation" required="required" class="form-select">
+                            <option value="">Choisir...</option>
+                            <option t-foreach="relation_choices" t-as="choice" t-att-value="choice[0]"
+                                    t-out="choice[1]"/>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="o_funeral_role">Rôle</label>
+                        <select id="o_funeral_role" name="portal_role" required="required" class="form-select">
+                            <t t-foreach="role_choices" t-as="choice">
+                                <option t-if="choice[0] != 'none'" t-att-value="choice[0]"
+                                        t-att-selected="'selected' if choice[0] == 'reader' else None"
+                                        t-out="choice[1]"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Envoyer l'invitation</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_deceased" name="Espace famille : le défunt">
+        <section id="o_funeral_portal_deceased" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Renseignements</h2>
+                <dl class="mb-0">
+                    <t t-if="deceased['birth_name']">
+                        <dt>Nom à la naissance</dt>
+                        <dd t-out="deceased['birth_name']"/>
+                    </t>
+                    <t t-if="deceased['birth_date']">
+                        <dt>Naissance</dt>
+                        <dd>
+                            <t t-out="deceased['birth_date']"/>
+                            <t t-if="deceased['birth_place']">, <t t-out="deceased['birth_place']"/></t>
+                        </dd>
+                    </t>
+                    <t t-if="deceased['death_date']">
+                        <dt>Décès</dt>
+                        <dd>
+                            <t t-out="deceased['death_date']"/>
+                            <t t-if="deceased['death_place']">, <t t-out="deceased['death_place']"/></t>
+                        </dd>
+                    </t>
+                </dl>
+                <p class="small text-muted mb-0 mt-2">Une correction à apporter? Communiquez avec le salon.</p>
+            </div>
+        </section>
+    </template>
+
+    <template id="portal_family_contact" name="Espace famille : nous joindre">
+        <section id="o_funeral_portal_contact" class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Nous joindre</h2>
+                <p class="mb-1"><strong t-out="funeral_home['name']"/></p>
+                <p t-if="funeral_home['address']" class="mb-1" t-out="funeral_home['address']"/>
+                <p t-if="funeral_home['phone']" class="mb-1">
+                    <a t-attf-href="tel:#{funeral_home['phone']}" t-out="funeral_home['phone']"/>
+                </p>
+                <p t-if="funeral_home['email']" class="mb-0">
+                    <a t-attf-href="mailto:#{funeral_home['email']}" t-out="funeral_home['email']"/>
+                </p>
+            </div>
+        </section>
+    </template>
+</odoo>

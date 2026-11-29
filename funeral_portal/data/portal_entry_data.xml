@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Shown only to those whose family space counter is not zero. -->
+    <record id="portal_entry_family" model="portal.entry">
+        <field name="name">Espace famille</field>
+        <field name="description">Rassemblements, messages de sympathie et proches</field>
+        <field name="url">/my/defunts</field>
+        <field name="placeholder_count">funeral_family_count</field>
+        <field name="sequence">1</field>
+    </record>
+</odoo>

@@ -3,7 +3,7 @@
 ## État au 28 novembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal`.
 
 ### Fait
 
@@ -68,8 +68,9 @@ On commite après chaque étape. Tests :
 
 ### Reste à faire
 
-1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 et P1
-   (`funeral_family`) faits, prochaine étape P2 (invitations).
+1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P5
+   faits (`funeral_family`, `funeral_portal`), prochaine étape P6 (édition du défunt et de la
+   famille).
 2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
 3. **Mise en ligne** : moteur PDF, serveur de courriel sortant, adresse publique du site,

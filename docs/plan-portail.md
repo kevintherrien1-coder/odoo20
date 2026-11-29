@@ -1,6 +1,6 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 et P1 faits, prochaine étape P2.
+État : plan validé le 28 novembre 2026. P0 à P5 faits, prochaine étape P6.
 
 ## But
 
@@ -25,7 +25,8 @@ design ne couvre pas ce portail.
 
 ## Décisions du 28 novembre
 
-1. **Invitations** : par le salon seulement. Le responsable de la famille peut en demander.
+1. **Invitations** : par le salon et par le responsable de la famille (changé à la demande
+   de Kevin). Détails dans « Accès gérés par le responsable ».
 2. **Modifications** : noms et dates du défunt modifiables directement tant que l'avis n'est
    pas publié, puis sur demande de correction. Le reste demeure modifiable.
 3. **Messages privés** : visibles à la famille après modération par un employé, sans le
@@ -52,6 +53,28 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 | Lecteur | Consulte |
 | Aucun accès | Simple lien familial (par exemple un parent décédé) |
 
+### Accès gérés par le responsable
+
+Choix faits au codage, à confirmer par Kevin :
+
+- Il invite un nouveau proche (prénom, nom, courriel, lien) comme Contributeur ou Lecteur,
+  et change ou retire ces rôles. Le rôle Responsable reste au salon.
+- Il ne modifie ni lui-même ni un autre responsable, ni le courriel d'un contact.
+- Un courriel qui a déjà un compte n'est pas rattaché automatiquement : une activité demande
+  au salon de faire le suivi.
+- Limites : 50 proches par défunt, une invitation par proche aux 10 minutes, message de
+  bienvenue par défaut seulement. Chaque changement laisse une note sur la fiche du défunt.
+- Retirer un accès met le rôle à « Aucun accès » ; le compte n'est pas archivé.
+
+Le salon voit et invite depuis la fiche du défunt (bouton « Inviter la famille », droit
+« Création de contacts »), avec un message de bienvenue modifiable.
+
+### Ce que la famille voit
+
+- Rassemblements à venir, confirmés et affichés sur l'avis.
+- Messages publiés, privés compris, pour tous les rôles ; jamais le courriel de l'auteur.
+- Tous les proches par leur nom et leur lien ; courriels et rôles pour le responsable.
+
 ### Contacts de la famille
 
 - Les parents, le conjoint, etc. sont des contacts liés par `ofunero.family.member`, jamais
@@ -70,7 +93,10 @@ Aucun module de base ne lit les modèles d'un module qui dépend de lui (voir `C
 - Un rôle ne suffit pas : la vérification d'accès (P2) refuse aussi un proche décédé. La
   contrainte de `ofunero.family.member` ne s'applique qu'à la saisie du rôle, pas à une date
   de décès ajoutée ensuite.
-- Le portail ne cherche jamais un contact existant par nom ou courriel.
+- Le portail ne cherche ni ne rattache jamais un contact existant par nom ou courriel. Il
+  vérifie seulement si un compte utilise déjà un courriel.
+- Le courriel d'invitation est créé par le superutilisateur : Odoo laisse chacun lire les
+  messages qu'il a créés, et celui-ci contient le lien d'activation d'un autre.
 
 ## Étapes
 
@@ -80,10 +106,10 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 |---|---|---|---|
 | P0 | Corriger les documents et ajouter le portail au plan | Documents à jour | ✅ |
 | P1 | `funeral_family` : champs, liens, onglet « Famille » | On saisit une famille dans Odoo | ✅ |
-| P2 | Assistant « Inviter la famille » : contacts, rôle, bienvenue, renvoi, retrait | Un invité active son compte ; un autre défunt lui est inaccessible | |
-| P3 | Carte « Espace famille » sur `/my`, liste, tableau de bord, mobile d'abord | Le portail s'ouvre selon le rôle | |
-| P4 | Événements, fichier calendrier, coordonnées du salon | Seuls les rassemblements permis apparaissent | |
-| P5 | Messages de sympathie | La famille voit les messages approuvés | |
+| P2 | Assistant « Inviter la famille » : contacts, rôle, bienvenue, renvoi, retrait | Un invité active son compte ; un autre défunt lui est inaccessible | ✅ |
+| P3 | Carte « Espace famille » sur `/my`, liste, tableau de bord, mobile d'abord | Le portail s'ouvre selon le rôle | ✅ |
+| P4 | Événements, fichier calendrier, coordonnées du salon | Seuls les rassemblements permis apparaissent | ✅ |
+| P5 | Messages de sympathie | La famille voit les messages approuvés | ✅ |
 | P6 | Édition du défunt et de la famille, historique des changements | Les modifications sont validées et tracées | |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
@@ -104,9 +130,10 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 
 ## À trancher en cours de route
 
-- P4 : montrer à la famille tous les rassemblements réservés, ou seulement ceux affichés sur
-  l'avis.
-- P5 et P10 : quels rôles voient les messages privés et les fleurs reçues.
+- Montrer à la famille les rassemblements non affichés sur l'avis.
+- P10 : quels rôles voient les fleurs reçues.
+- Marque « remercié » sur les messages, « Envoyer des fleurs » et code QR depuis le portail
+  (pas faits en P3 à P5).
 
 ## Suggestions pas encore planifiées
 

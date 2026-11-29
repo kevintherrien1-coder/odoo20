@@ -68,9 +68,9 @@ On commite après chaque étape. Tests :
 
 ### Reste à faire
 
-1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P7 et R1
-   à R3 faits (`funeral_family`, `funeral_portal`, `funeral_album`), prochaine étape P8
-   (ordre et retouche des photos). Comparer la déclaration de décès au formulaire DEC-100.
+1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P8 et R1
+   à R3 faits (`funeral_family`, `funeral_portal`, `funeral_album`), prochaine étape P9
+   (album sur l'avis et diaporama). Essayer l'éditeur de photo de l'album. Comparer la déclaration de décès au formulaire DEC-100.
 2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
 3. **Mise en ligne** : moteur PDF, serveur de courriel sortant, adresse publique du site,

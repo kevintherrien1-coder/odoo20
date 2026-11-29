@@ -1,8 +1,8 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P7 et R1 à R3 faits, prochaine étape P8
-(ordre et retouche des photos). Les champs de la déclaration restent à comparer au
-formulaire DEC-100.
+État : plan validé le 28 novembre 2026. P0 à P8 et R1 à R3 faits, prochaine étape P9
+(album sur l'avis et diaporama). L'éditeur de photo (P8) reste à valider par Kevin. Les
+champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
 
@@ -126,6 +126,13 @@ Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du 
   couleur conservé. L'original en pleine résolution est gardé pour P8 et l'impression.
 - Le script envoie les photos une à une ; sans lui, le formulaire les envoie ensemble
   (128 Mo au maximum par envoi).
+- Ordre : réservé au responsable, par glisser la poignée ou boutons « Avant » et « Après ».
+  Les nouvelles photos vont à la fin. Le salon glisse les cartes dans Odoo.
+- Retouche (responsable, ou contributeur pour ses photos) : l'éditeur de
+  `partner_image_editor` (recadrage, rotation, retournement, zoom), sans les fonctions de
+  fond, chargé au premier usage (`funeral_album.assets_editor`). La version retouchée
+  remplace la photo affichée ; « Rétablir l'original » revient à la copie d'origine.
+- L'éditeur est traduit par son `fr.po` : il paraît en anglais si le site est en anglais.
 - Aucune photo n'est publique (P9).
 
 ### Renseignements du défunt (responsable)
@@ -177,7 +184,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | R2 | Liste des proches pour l'avis, côté salon et portail | La famille voit la liste, le responsable la tient | ✅ |
 | R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | ✅ |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | ✅ (à essayer sur un vrai téléphone) |
-| P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
+| P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ (éditeur à valider) |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | |
 | P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |

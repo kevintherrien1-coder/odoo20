@@ -14,3 +14,6 @@ __pycache__/
 # Éditeurs
 .vscode/
 .idea/
+
+# Mots de passe des comptes de test (dev/seed_demo.py)
+*.local.env

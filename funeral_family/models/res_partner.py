@@ -1,0 +1,44 @@
+from odoo import api, fields, models
+
+
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
+
+    # Not copied: a duplicate keeps the "(copy)" name that the ORM gives it.
+    first_name = fields.Char(string='Prénom', copy=False)
+    last_name = fields.Char(string='Nom de famille', copy=False)
+    birth_name = fields.Char(string='Nom à la naissance')
+    family_member_ids = fields.One2many('ofunero.family.member', 'deceased_id', string='Famille')
+
+    @api.onchange('first_name', 'last_name')
+    def _onchange_name_parts(self):
+        self.name = self._compose_name(self.first_name, self.last_name, self.name)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('first_name') or vals.get('last_name'):
+                vals['name'] = self._compose_name(
+                    vals.get('first_name'), vals.get('last_name'), vals.get('name'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'first_name' in vals or 'last_name' in vals:
+            for partner in self:
+                name = self._compose_name(partner.first_name, partner.last_name, partner.name)
+                if partner.name != name:
+                    partner.name = name
+        return res
+
+    @api.model
+    def _compose_name(self, first_name, last_name, current_name):
+        """Return the name of a contact having these name parts.
+
+        A single part never replaces an existing name: filling only the first
+        name of "Jeanne Tremblay" must not drop the last name.
+        """
+        parts = [part.strip() for part in (first_name, last_name) if part and part.strip()]
+        if len(parts) == 2 or (parts and not current_name):
+            return ' '.join(parts)
+        return current_name

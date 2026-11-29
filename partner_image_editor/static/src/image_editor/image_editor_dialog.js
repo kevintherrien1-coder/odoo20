@@ -36,8 +36,13 @@ export class ImageEditorDialog extends Component {
     props = useProps({
         close: t.function(),
         src: t.string(),
-        // async (content: string, mimetype: string) => void; `content` est du base64 sans préfixe.
+        // async (content: string, mimetype: string) => void | false; `content` est du base64 sans
+        // préfixe.
         onSave: t.function(),
+        // Ratio proposé à l'ouverture: "free", "square", "landscape" ou "portrait".
+        ratio: t.string().optional("square"),
+        // Retrait et choix du fond, propres aux portraits.
+        withBackground: t.boolean().optional(true),
     });
 
     imageRef = signal.ref();
@@ -65,7 +70,7 @@ export class ImageEditorDialog extends Component {
         ];
         this.swatches = ["#ffffff", "#f1f3f5", "#d6e4f0", "#f3e9dc", "#6c757d", "#1f3a5f"];
         this.state = proxy({
-            ratio: "square",
+            ratio: this.props.ratio,
             isReady: false,
             isSaving: false,
             removeBackground: false,
@@ -132,7 +137,7 @@ export class ImageEditorDialog extends Component {
                 viewMode: 0,
                 dragMode: "move",
                 autoCropArea: 1,
-                aspectRatio: this.ratios[1].value,
+                aspectRatio: this.ratios.find((ratio) => ratio.id === this.state.ratio).value,
                 ready: () => {
                     this.state.isReady = true;
                 },
@@ -365,11 +370,15 @@ export class ImageEditorDialog extends Component {
         }
         const mimetype = getOutputMimetype(result.background);
         const content = result.canvas.toDataURL(mimetype, 0.92).split(",")[1];
+        let saved;
         try {
-            await this.props.onSave(content, mimetype);
+            saved = await this.props.onSave(content, mimetype);
         } finally {
             this.state.isSaving = false;
         }
-        this.props.close();
+        // `false` : rien n'a été enregistré, le dialogue garde les changements.
+        if (saved !== false) {
+            this.props.close();
+        }
     }
 }

@@ -47,7 +47,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div t-if="this.props.withBackground">
                         <div class="form-check form-switch">
                             <input
                                 type="checkbox"
@@ -65,7 +65,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div t-if="this.props.withBackground">
                         <div class="fw-bold mb-2">Background</div>
                         <div class="btn-group w-100 mb-2" role="group" aria-label="Background type">
                             <t t-foreach="this.backgrounds" t-as="background" t-key="background.id">

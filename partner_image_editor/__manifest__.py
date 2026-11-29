@@ -1,6 +1,6 @@
 {
     'name': "Éditeur de photo des contacts",
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Productivity',
     'summary': "Recadrer, mettre un fond et retirer l'arrière-plan de la photo d'un contact",
     'description': """

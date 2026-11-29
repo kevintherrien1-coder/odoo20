@@ -1,8 +1,8 @@
 # Plan : portail famille
 
 État : plan validé le 28 novembre 2026. P0 à P8 et R1 à R3 faits, prochaine étape P9
-(album sur l'avis et diaporama). L'éditeur de photo (P8) reste à valider par Kevin. Les
-champs de la déclaration restent à comparer au formulaire DEC-100.
+(album sur l'avis et diaporama). L'éditeur de photo a été validé par Kevin le 29 novembre.
+Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
 
@@ -184,7 +184,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | R2 | Liste des proches pour l'avis, côté salon et portail | La famille voit la liste, le responsable la tient | ✅ |
 | R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | ✅ |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | ✅ (à essayer sur un vrai téléphone) |
-| P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ (éditeur à valider) |
+| P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | |
 | P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |

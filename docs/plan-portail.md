@@ -1,7 +1,7 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P8 et R1 à R3 faits, prochaine étape P9
-(album sur l'avis et diaporama). L'éditeur de photo a été validé par Kevin le 29 novembre.
+État : plan validé le 28 novembre 2026. P0 à P9 et R1 à R3 faits, prochaine étape P10
+(fleurs reçues, démarches, courriel récapitulatif). L'éditeur de photo a été validé par Kevin le 29 novembre.
 Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
 ## But
@@ -133,7 +133,19 @@ Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du 
   fond, chargé au premier usage (`funeral_album.assets_editor`). La version retouchée
   remplace la photo affichée ; « Rétablir l'original » revient à la copie d'origine.
 - L'éditeur est traduit par son `fr.po` : il paraît en anglais si le site est en anglais.
-- Aucune photo n'est publique (P9).
+
+### Photos publiques et diaporama
+
+- `show_on_obituary` : décoché par défaut. Le responsable le change sur le portail (noté sur
+  la fiche du défunt), le salon dans Odoo.
+- L'avis publié montre les photos choisies (« Album souvenir », avant les messages), servies
+  par `/avis-de-deces/<id>/album/<photo>/<taille>`. L'original n'est jamais public. Le
+  canevas de design ne couvre pas ce bloc.
+- Une photo publiée ne se modifie plus que par le responsable ou le salon ; le contributeur
+  peut encore la retirer.
+- Diaporama (`funeral_album.slideshow`, 6 secondes) : sur l'avis, sur le portail
+  (`/my/defunt/<id>/album/diaporama`, tout l'album) et pour l'écran d'une salle, réservé aux
+  employés (`/ofunero/album/<id>/diaporama`, tout l'album, bouton « Diaporama » du défunt).
 
 ### Renseignements du défunt (responsable)
 
@@ -185,7 +197,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | ✅ |
 | P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | ✅ (à essayer sur un vrai téléphone) |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | ✅ |
-| P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |
+| P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | ✅ |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | |
 | P11 | Revue de sécurité, tests mobiles, mise en ligne | Aucun point bloquant | |
 

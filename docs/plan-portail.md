@@ -1,7 +1,8 @@
 # Plan : portail famille
 
-État : plan validé le 28 novembre 2026. P0 à P6 et R1 à R3 faits, prochaine étape P7
-(album photo). Les champs de la déclaration restent à comparer au formulaire DEC-100.
+État : plan validé le 28 novembre 2026. P0 à P7 et R1 à R3 faits, prochaine étape P8
+(ordre et retouche des photos). Les champs de la déclaration restent à comparer au
+formulaire DEC-100.
 
 ## But
 
@@ -113,6 +114,20 @@ Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du 
 - Droits : tout employé peut la lire et la modifier, sans la supprimer. La note sur la fiche
   du défunt ne reprend aucun renseignement. La page du portail n'est pas mise en cache.
 
+### Album photo (`funeral_album`)
+
+- Modèle `ofunero.album.photo` : photo (`image_1920` et dérivées), original, légende, ordre,
+  ajoutée par. Page `/my/defunt/<id>/album`, bouton « Photos » sur la fiche du défunt.
+- Tous les rôles voient l'album. Le responsable le gère en entier ; un contributeur ajoute
+  des photos et modifie ou retire les siennes.
+- JPEG, PNG et WebP, 15 Mo par photo, 50 millions de pixels, 200 photos par défunt. HEIC
+  refusé avec un message (un iPhone convertit d'ordinaire en JPEG à l'envoi).
+- Chaque photo est réenregistrée : redressée, sans GPS ni autres métadonnées, profil de
+  couleur conservé. L'original en pleine résolution est gardé pour P8 et l'impression.
+- Le script envoie les photos une à une ; sans lui, le formulaire les envoie ensemble
+  (128 Mo au maximum par envoi).
+- Aucune photo n'est publique (P9).
+
 ### Renseignements du défunt (responsable)
 
 Prénom, nom, nom à la naissance et dates tant que l'avis n'est pas publié, puis demande de
@@ -161,7 +176,7 @@ Chaque étape : `-u` du module, tests, vérification, commit.
 | R1 | Le bloc des accès ne gère que les accès | La saisie détaillée des proches est retirée | ✅ |
 | R2 | Liste des proches pour l'avis, côté salon et portail | La famille voit la liste, le responsable la tient | ✅ |
 | R3 | Déclaration de décès, côté salon et portail | Le salon reçoit une déclaration complète | ✅ |
-| P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | |
+| P7 | Album : modèle, téléversement, légendes, suppression, limites | Les photos s'ajoutent depuis un téléphone | ✅ (à essayer sur un vrai téléphone) |
 | P8 | Ordre (glisser et flèches), retouche, « rétablir l'original » | Prototype de l'éditeur de `partner_image_editor` validé d'abord | |
 | P9 | Album sur l'avis et diaporama plein écran | Seules les photos choisies sont publiques | |
 | P10 | Fleurs reçues, démarches, courriel récapitulatif | Blocs testés | |
@@ -175,8 +190,8 @@ Chaque étape : `-u` du module, tests, vérification, commit.
   (`auth_signup.signup.validity.hours`) : prévoir « Renvoyer l'invitation ».
 - Un courriel égale un compte : deux proches qui partagent une adresse n'ont qu'un accès. Un
   employé relié comme proche ouvre l'espace avec son compte, sans lien d'activation.
-- Photos (proposition, à confirmer en P7) : 15 Mo chacune, 200 par défunt, retrait des
-  données GPS, gestion du format HEIC des iPhone.
+- Choix de la photo principale du défunt à partir de l'album : pas encore planifié dans une
+  étape.
 
 ## À trancher en cours de route
 

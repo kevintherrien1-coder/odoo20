@@ -103,6 +103,8 @@ Un formulaire par défunt, sur `/my/defunt/<id>/declaration` et sur la fiche du 
   salon seulement. Ni NAS ni numéro d'assurance maladie.
 - Préremplie à partir du contact du défunt, de la liste de l'avis et, sur le portail, du
   contact du responsable. Elle ne modifie pas la fiche du défunt.
+- Prénom et nom : ceux du contact, sinon son nom coupé au premier espace, à vérifier. Un
+  brouillon propose toujours ce que la fiche connaît dans les champs vides.
 - Brouillon : le responsable remplit et enregistre. Soumise : activité pour le salon,
   lecture seule pour la famille. Validée : par le salon, avec la disposition du corps ;
   verrouillée jusqu'au retour en brouillon.

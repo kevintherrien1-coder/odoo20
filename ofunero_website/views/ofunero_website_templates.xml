@@ -249,7 +249,28 @@
                         <h2 class="o_ofunero_section_title">Là où on s'en va</h2>
                         <p>Ofunero grandit avec les maisons qui l'utilisent. Ce qui suit n'est pas encore offert : ça fait partie de notre feuille de route.</p>
                         <div class="row g-4">
-                            <div class="col-lg-8">
+                            <div class="col-md-6">
+                                <div class="o_ofunero_card o_ofunero_card_soon">
+                                    <p class="o_ofunero_badge">À venir</p>
+                                    <h3 class="o_ofunero_card_title">Opérations funéraires liées au contrat</h3>
+                                    <p>Les biens et services ajoutés au contrat se traduisent directement en opérations pour votre équipe, sans ressaisie.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="o_ofunero_card o_ofunero_card_soon">
+                                    <p class="o_ofunero_badge">À venir</p>
+                                    <h3 class="o_ofunero_card_title">Registre des arrangements préalables</h3>
+                                    <p>Envoi automatique de vos contrats d'arrangements préalables au registre de l'Office de la protection du consommateur.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="o_ofunero_card o_ofunero_card_soon">
+                                    <p class="o_ofunero_badge">À venir</p>
+                                    <h3 class="o_ofunero_card_title">Fiducie automatisée</h3>
+                                    <p>Calcul automatique des montants à déposer en fiducie et à en retirer, et envoi des instructions.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
                                 <div class="o_ofunero_card o_ofunero_card_soon">
                                     <p class="o_ofunero_badge">À venir</p>
                                     <h3 class="o_ofunero_card_title">Comptabilité complète</h3>

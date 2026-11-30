@@ -144,6 +144,22 @@ $o-ofunero-color-alt: #EEF1EA;
     font-weight: 600;
 }
 
+.o_ofunero_card_soon {
+    border-style: dashed;
+    background: transparent;
+}
+
+.o_ofunero_badge {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: $o-ofunero-color-alt;
+    color: $o-ofunero-color-accent;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .o_ofunero_checklist {
     margin: 0 0 28px;
     padding: 0;

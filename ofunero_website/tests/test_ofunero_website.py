@@ -7,7 +7,7 @@ class TestOfuneroWebsite(HttpCase):
     def test_public_pages(self):
         pages = {
             '/': "L'Odoo des maisons funéraires",
-            '/services': 'Boutique de sympathie',
+            '/services': "Ce qui s'en vient",
             '/a-propos': 'Pourquoi Ofunero',
             '/demo': 'ofunero_demo_form',
             '/demo-merci': 'Votre demande est bien reçue',
@@ -29,15 +29,13 @@ class TestOfuneroWebsite(HttpCase):
         response = self.url_open('/website/form/crm.lead', data={
             'name': 'Demande de démo (site Ofunero)',
             'contact_name': 'Jeanne Tremblay',
-            'partner_name': 'Coopérative funéraire test',
+            'partner_name': 'Maison funéraire test',
             'email_from': 'jeanne@example.com',
             'phone': '819 555-0100',
             'description': "L'espace famille",
-            'Type de maison': 'Coopérative',
             'csrf_token': self.csrf_token(),
         })
         lead = self.env['crm.lead'].browse(response.json().get('id'))
         self.assertTrue(lead.exists())
-        self.assertEqual(lead.partner_name, 'Coopérative funéraire test')
+        self.assertEqual(lead.partner_name, 'Maison funéraire test')
         self.assertIn("L'espace famille", lead.description)
-        self.assertIn('Coopérative', lead.description)

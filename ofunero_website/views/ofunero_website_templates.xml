@@ -95,7 +95,7 @@
                             </div>
                             <div class="col-lg-4 pt24 pb24">
                                 <h5>Nous joindre</h5>
-                                <p>Vous dirigez une maison funéraire ou une coopérative? Parlons-en.</p>
+                                <p>Vous dirigez une maison funéraire? Parlons-en.</p>
                                 <a href="/demo" class="btn btn-primary">Demander une démo</a>
                             </div>
                         </div>
@@ -133,12 +133,11 @@
                             <div class="o_ofunero_service_number">1</div>
                             <div>
                                 <h2 class="o_ofunero_service_title">Plateforme de gestion funéraire</h2>
-                                <p>Une plateforme bâtie sur Odoo Community et adaptée au funéraire : dossiers des défunts, contacts des familles, lieux, salles et réservations des rassemblements, ventes et comptabilité.</p>
+                                <p>Une plateforme bâtie sur Odoo Community et adaptée au funéraire : dossiers des défunts, contacts des familles, lieux, salles et réservations des rassemblements, ventes et facturation.</p>
                                 <ul class="o_ofunero_checklist">
                                     <li>Aucune licence par utilisateur : toute votre équipe y a accès</li>
                                     <li>Calendrier des salles, chevauchements refusés</li>
-                                    <li>Mises à jour des modules à chaque nouvelle version d'Odoo</li>
-                                    <li>Hébergement géré pour vous</li>
+                                    <li>Fiche du défunt au cœur de tout : avis, rassemblements, famille, commandes</li>
                                 </ul>
                             </div>
                         </div>
@@ -152,7 +151,7 @@
                                     <li>Page publiée à partir de la fiche du défunt, sans double saisie</li>
                                     <li>Heures et lieux des rassemblements toujours à jour</li>
                                     <li>Messages modérés avant publication</li>
-                                    <li>Partage facile sur les réseaux sociaux</li>
+                                    <li>Bouton de partage pour les proches</li>
                                 </ul>
                             </div>
                         </div>
@@ -203,12 +202,11 @@
                             <div class="o_ofunero_service_number">6</div>
                             <div>
                                 <h2 class="o_ofunero_service_title">Implantation et formation</h2>
-                                <p>On s'occupe du passage : reprise de vos données, configuration selon vos façons de faire et formation de votre équipe.</p>
+                                <p>On vous accompagne pour le démarrage : configuration selon vos façons de faire et formation de votre équipe.</p>
                                 <ul class="o_ofunero_checklist">
-                                    <li>Migration depuis vos outils actuels, Excel ou papier</li>
                                     <li>Configuration de vos lieux, salles et produits</li>
-                                    <li>Formation sur place ou à distance</li>
-                                    <li>Soutien après le démarrage</li>
+                                    <li>Formation de votre équipe</li>
+                                    <li>Reprise de vos données existantes, évaluée avec vous selon vos outils actuels</li>
                                 </ul>
                             </div>
                         </div>
@@ -222,13 +220,13 @@
                             <div class="col-md-4">
                                 <div class="o_ofunero_card">
                                     <h3 class="o_ofunero_card_title">Abonnement mensuel</h3>
-                                    <p>La plateforme et l'hébergement, selon le forfait qui convient à la taille de votre maison.</p>
+                                    <p>L'accès à la plateforme, selon le forfait qui convient à la taille de votre maison.</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="o_ofunero_card">
                                     <h3 class="o_ofunero_card_title">Implantation</h3>
-                                    <p>Des frais uniques pour la migration, la configuration et la formation.</p>
+                                    <p>Des frais uniques pour la configuration et la formation.</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -239,6 +237,23 @@
                             </div>
                         </div>
                         <p class="o_ofunero_note">Les prix vous sont présentés lors de la démo, selon vos besoins.</p>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section" id="ce-qui-s-en-vient" data-name="Ofunero Roadmap">
+                    <div class="container">
+                        <p class="o_ofunero_eyebrow">Ce qui s'en vient</p>
+                        <h2 class="o_ofunero_section_title">Là où on s'en va</h2>
+                        <p>Ofunero grandit avec les maisons qui l'utilisent. Ce qui suit n'est pas encore offert : ça fait partie de notre feuille de route.</p>
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                <div class="o_ofunero_card o_ofunero_card_soon">
+                                    <p class="o_ofunero_badge">À venir</p>
+                                    <h3 class="o_ofunero_card_title">Comptabilité complète</h3>
+                                    <p>Toute la comptabilité de votre maison dans la même plateforme, des dossiers jusqu'aux états financiers.</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -263,8 +278,8 @@
                         <div class="row g-4">
                             <div class="col-md-4">
                                 <div class="o_ofunero_card">
-                                    <h3 class="o_ofunero_card_title">L'expérience du réseau coopératif</h3>
-                                    <p>Nous avons déjà bâti ce genre de systèmes pour le réseau coopératif funéraire, et nous travaillons directement avec les directions générales.</p>
+                                    <h3 class="o_ofunero_card_title">L'expérience du milieu funéraire</h3>
+                                    <p>Nous avons déjà bâti ce genre de systèmes pour le milieu funéraire québécois, et nous travaillons directement avec les directions générales.</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -287,9 +302,9 @@
                     <div class="container">
                         <h2 class="o_ofunero_section_title">Pour qui</h2>
                         <ul class="o_ofunero_checklist">
-                            <li>Les coopératives funéraires, membres ou non d'une fédération</li>
-                            <li>Les petites maisons funéraires privées du Québec</li>
-                            <li>Toute maison qui veut moderniser sa gestion sans payer des licences par poste</li>
+                            <li>Les maisons funéraires du Québec, quelle que soit leur taille</li>
+                            <li>Celles qui veulent moderniser leur gestion sans payer des licences par poste</li>
+                            <li>Celles qui veulent soigner leur présence en ligne sans y passer leurs soirées</li>
                         </ul>
                     </div>
                 </section>
@@ -340,16 +355,6 @@
                                     </label>
                                     <input id="ofunero_demo_phone" type="tel" class="form-control s_website_form_input" name="phone"/>
                                 </div>
-                                <div class="mb-3 col-12 s_website_form_field s_website_form_custom" data-type="selection" data-name="Field">
-                                    <label class="s_website_form_label" for="ofunero_demo_type">
-                                        <span class="s_website_form_label_content">Type de maison</span>
-                                    </label>
-                                    <select id="ofunero_demo_type" class="form-select s_website_form_input" name="Type de maison">
-                                        <option value="Coopérative">Coopérative</option>
-                                        <option value="Maison privée">Maison privée</option>
-                                        <option value="Autre">Autre</option>
-                                    </select>
-                                </div>
                                 <div class="mb-3 col-12 s_website_form_field" data-type="text" data-name="Field">
                                     <label class="s_website_form_label" for="ofunero_demo_message">
                                         <span class="s_website_form_label_content">Qu'aimeriez-vous voir?</span>
@@ -377,7 +382,7 @@
                 <section class="o_ofunero_hero" data-name="Ofunero Thanks">
                     <div class="container">
                         <h1 class="o_ofunero_hero_title">Merci!</h1>
-                        <p class="o_ofunero_lead">Votre demande est bien reçue. On vous rappelle d'ici deux jours ouvrables.</p>
+                        <p class="o_ofunero_lead">Votre demande est bien reçue. On vous contacte pour fixer un moment.</p>
                         <a href="/services" class="btn btn-outline-primary o_ofunero_btn_ghost">Revoir les services</a>
                     </div>
                 </section>

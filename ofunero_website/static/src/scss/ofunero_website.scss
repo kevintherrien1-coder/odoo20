@@ -1,0 +1,244 @@
+// Ofunero showcase site. Same palette and fonts as the funeral pages,
+// scoped to .o_ofunero_page so the rest of the site is left alone.
+
+@font-face {
+    font-family: 'Ofunero Inter';
+    src: url('/ofunero_website/static/fonts/inter/Inter-latin-wght.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Ofunero Fraunces';
+    src: url('/ofunero_website/static/fonts/fraunces/Fraunces-latin-wght.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+$o-ofunero-font-body: 'Ofunero Inter', sans-serif;
+$o-ofunero-font-title: 'Ofunero Fraunces', serif;
+$o-ofunero-color-bg: #F7F4EE;
+$o-ofunero-color-text: #1F2624;
+$o-ofunero-color-dark: #2F3E3A;
+$o-ofunero-color-dark-hover: #24302D;
+$o-ofunero-color-muted: #5B655F;
+$o-ofunero-color-accent: #7A5C2E;
+$o-ofunero-color-line: #E4E0D5;
+$o-ofunero-color-hero: #DCE5D8;
+$o-ofunero-color-alt: #EEF1EA;
+
+.o_ofunero_page {
+    background: $o-ofunero-color-bg;
+    color: $o-ofunero-color-text;
+    font-family: $o-ofunero-font-body;
+    font-size: 17px;
+    line-height: 1.6;
+
+    h1, h2, h3 {
+        font-family: $o-ofunero-font-title;
+        color: $o-ofunero-color-dark;
+        font-weight: 500;
+    }
+
+    .o_ofunero_btn {
+        background: $o-ofunero-color-dark;
+        border-color: $o-ofunero-color-dark;
+        color: #fff;
+
+        &:hover, &:focus {
+            background: $o-ofunero-color-dark-hover;
+            border-color: $o-ofunero-color-dark-hover;
+        }
+    }
+
+    .o_ofunero_btn_ghost {
+        border-color: $o-ofunero-color-dark;
+        color: $o-ofunero-color-dark;
+
+        &:hover, &:focus {
+            background: $o-ofunero-color-alt;
+            color: $o-ofunero-color-dark;
+        }
+    }
+}
+
+.o_ofunero_hero {
+    padding: 96px 0;
+    background: $o-ofunero-color-hero;
+    text-align: center;
+
+    .container {
+        max-width: 880px;
+    }
+}
+
+.o_ofunero_hero_small {
+    padding: 64px 0;
+}
+
+.o_ofunero_eyebrow {
+    margin-bottom: 12px;
+    color: $o-ofunero-color-accent;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.o_ofunero_hero_title {
+    margin-bottom: 20px;
+    font-size: clamp(32px, 4.5vw, 48px);
+    line-height: 1.15;
+}
+
+.o_ofunero_lead {
+    margin: 0 auto 28px;
+    max-width: 680px;
+    color: $o-ofunero-color-muted;
+    font-size: 20px;
+}
+
+.o_ofunero_actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.o_ofunero_section {
+    padding: 72px 0;
+}
+
+.o_ofunero_section_alt {
+    background: $o-ofunero-color-alt;
+}
+
+.o_ofunero_section_title {
+    margin-bottom: 32px;
+    font-size: 32px;
+}
+
+.o_ofunero_card {
+    height: 100%;
+    padding: 28px;
+    border: 1px solid $o-ofunero-color-line;
+    border-radius: 12px;
+    background: #fff;
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.o_ofunero_card_title {
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.o_ofunero_answer {
+    padding-top: 12px;
+    border-top: 1px solid $o-ofunero-color-line;
+    color: $o-ofunero-color-accent;
+    font-weight: 600;
+}
+
+.o_ofunero_checklist {
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        margin-bottom: 8px;
+        padding-left: 28px;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 0.55em;
+            left: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: $o-ofunero-color-accent;
+        }
+    }
+}
+
+.o_ofunero_service {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 24px;
+    padding: 40px 0;
+    border-bottom: 1px solid $o-ofunero-color-line;
+    scroll-margin-top: 96px;
+
+    &:first-child {
+        padding-top: 0;
+    }
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    .o_ofunero_checklist {
+        margin-bottom: 0;
+    }
+}
+
+.o_ofunero_service_number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: $o-ofunero-color-dark;
+    color: #fff;
+    font-family: $o-ofunero-font-title;
+    font-size: 24px;
+}
+
+.o_ofunero_service_title {
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.o_ofunero_note {
+    margin: 28px 0 0;
+    color: $o-ofunero-color-muted;
+    font-style: italic;
+}
+
+.o_ofunero_cta {
+    padding: 72px 0;
+    background: $o-ofunero-color-dark;
+    color: #fff;
+    text-align: center;
+
+    .o_ofunero_cta_title {
+        color: #fff;
+        font-size: 36px;
+    }
+
+    .o_ofunero_lead {
+        color: $o-ofunero-color-line;
+    }
+}
+
+.o_ofunero_form_container {
+    max-width: 820px;
+}
+
+@media (max-width: 575.98px) {
+    .o_ofunero_hero {
+        padding: 56px 0;
+    }
+
+    .o_ofunero_service {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}

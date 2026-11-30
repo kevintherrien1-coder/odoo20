@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Homepage: replaces the empty #wrap of website.homepage. -->
+    <template id="homepage" name="Ofunero: Homepage" inherit_id="website.homepage">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure o_ofunero_page">
+                <section class="o_ofunero_hero" data-name="Ofunero Hero">
+                    <div class="container">
+                        <p class="o_ofunero_eyebrow">L'Odoo des maisons funéraires</p>
+                        <h1 class="o_ofunero_hero_title">Le logiciel de gestion et le marketing numérique de votre maison funéraire, chez un seul partenaire qui connaît le métier.</h1>
+                        <p class="o_ofunero_lead">Avis de décès, messages de sympathie, espace famille, boutique de fleurs, réseaux sociaux : tout est relié, et vous n'avez qu'un interlocuteur.</p>
+                        <div class="o_ofunero_actions">
+                            <a href="/demo" class="btn btn-primary btn-lg o_ofunero_btn">Demander une démo</a>
+                            <a href="/services" class="btn btn-outline-primary btn-lg o_ofunero_btn_ghost">Voir les services</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section" data-name="Ofunero Problems">
+                    <div class="container">
+                        <h2 class="o_ofunero_section_title">Ce que vivent les maisons funéraires</h2>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Des logiciels éparpillés</h3>
+                                    <p>Un outil pour les dossiers, un autre pour le site, Excel et papier pour le reste.</p>
+                                    <p class="o_ofunero_answer">Une seule plateforme, reliée de bout en bout.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Des avis gérés à la main</h3>
+                                    <p>Avis de décès et messages de sympathie recopiés, envoyés, corrigés à la main.</p>
+                                    <p class="o_ofunero_answer">Avis publiés en ligne, messages modérés en un clic.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Un site et des réseaux négligés</h3>
+                                    <p>Faute de temps et d'expertise, la présence en ligne passe après tout le reste.</p>
+                                    <p class="o_ofunero_answer">Une équipe qui s'en occupe pour vous, chaque mois.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Peu d'options abordables</h3>
+                                    <p>Les solutions du marché sont pensées pour les grands groupes.</p>
+                                    <p class="o_ofunero_answer">Aucune licence par utilisateur, grâce à Odoo Community.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section o_ofunero_section_alt" data-name="Ofunero Services Overview">
+                    <div class="container">
+                        <h2 class="o_ofunero_section_title">Tout ce qu'il faut, au même endroit</h2>
+                        <ul class="o_ofunero_checklist">
+                            <li>Gestion des dossiers, des salles et des rassemblements</li>
+                            <li>Avis de décès et messages de sympathie en ligne</li>
+                            <li>Espace privé pour les familles</li>
+                            <li>Boutique de fleurs et de sympathie liée à l'avis</li>
+                            <li>Réseaux sociaux, publicité Google et réputation</li>
+                        </ul>
+                        <a href="/services" class="btn btn-primary o_ofunero_btn">Découvrir les services</a>
+                    </div>
+                </section>
+
+                <t t-call="ofunero_website.cta"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Footer: replaces the default sample text of website.footer_custom. -->
+    <template id="footer" name="Ofunero: Footer" inherit_id="website.footer_custom">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo o_ofunero_footer" t-ignore="true" t-if="not no_footer">
+                <section class="s_text_block pt40 pb16" data-snippet="s_text_block" data-name="Container">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-5 pt24 pb24">
+                                <h5>Ofunero</h5>
+                                <p>Le logiciel de gestion et le marketing numérique des maisons funéraires, chez un seul partenaire qui connaît le métier.</p>
+                            </div>
+                            <div class="col-lg-3 pt24 pb24">
+                                <h5>Services</h5>
+                                <ul class="list-unstyled">
+                                    <li><a href="/services#plateforme">Plateforme de gestion</a></li>
+                                    <li><a href="/services#avis-de-deces">Avis de décès en ligne</a></li>
+                                    <li><a href="/services#espace-famille">Espace famille</a></li>
+                                    <li><a href="/services#boutique">Boutique de sympathie</a></li>
+                                    <li><a href="/services#marketing">Marketing numérique</a></li>
+                                    <li><a href="/services#implantation">Implantation et formation</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-4 pt24 pb24">
+                                <h5>Nous joindre</h5>
+                                <p>Vous dirigez une maison funéraire ou une coopérative? Parlons-en.</p>
+                                <a href="/demo" class="btn btn-primary">Demander une démo</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Call to action shared by the pages. -->
+    <template id="cta" name="Ofunero: Call to action">
+        <section class="o_ofunero_cta" data-name="Ofunero Call to Action">
+            <div class="container">
+                <h2 class="o_ofunero_cta_title">Voyez Ofunero à l'œuvre</h2>
+                <p class="o_ofunero_lead">Une démo de 30 minutes, avec les vrais écrans, adaptée à votre maison.</p>
+                <a href="/demo" class="btn btn-light btn-lg o_ofunero_btn_light">Demander une démo</a>
+            </div>
+        </section>
+    </template>
+
+    <template id="services" name="Services">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ofunero_page">
+                <section class="o_ofunero_hero o_ofunero_hero_small" data-name="Ofunero Hero">
+                    <div class="container">
+                        <p class="o_ofunero_eyebrow">Services</p>
+                        <h1 class="o_ofunero_hero_title">Un seul partenaire, de la gestion au marketing</h1>
+                        <p class="o_ofunero_lead">Prenez la plateforme seule, ajoutez le marketing numérique, ou laissez-nous tout prendre en charge.</p>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section" data-name="Ofunero Services">
+                    <div class="container">
+                        <div class="o_ofunero_service" id="plateforme">
+                            <div class="o_ofunero_service_number">1</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Plateforme de gestion funéraire</h2>
+                                <p>Une plateforme bâtie sur Odoo Community et adaptée au funéraire : dossiers des défunts, contacts des familles, lieux, salles et réservations des rassemblements, ventes et comptabilité.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Aucune licence par utilisateur : toute votre équipe y a accès</li>
+                                    <li>Calendrier des salles, chevauchements refusés</li>
+                                    <li>Mises à jour des modules à chaque nouvelle version d'Odoo</li>
+                                    <li>Hébergement géré pour vous</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="o_ofunero_service" id="avis-de-deces">
+                            <div class="o_ofunero_service_number">2</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Avis de décès et messages de sympathie en ligne</h2>
+                                <p>Chaque défunt a sa page sur votre site : avis, photo, rassemblements et album. Les proches y laissent leurs messages de sympathie, publiés après votre approbation.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Page publiée à partir de la fiche du défunt, sans double saisie</li>
+                                    <li>Heures et lieux des rassemblements toujours à jour</li>
+                                    <li>Messages modérés avant publication</li>
+                                    <li>Partage facile sur les réseaux sociaux</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="o_ofunero_service" id="espace-famille">
+                            <div class="o_ofunero_service_number">3</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Espace famille</h2>
+                                <p>Un espace privé où la famille suit le dossier avec vous : invitations des proches, liste des personnes à nommer dans l'avis, démarches, rassemblements et messages reçus.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Album photo partagé, avec retouche et légendes</li>
+                                    <li>Diaporama projeté sur l'écran de la salle pendant le rassemblement</li>
+                                    <li>Résumé par courriel pour le responsable de la famille</li>
+                                    <li>Accès selon le rôle de chacun</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="o_ofunero_service" id="boutique">
+                            <div class="o_ofunero_service_number">4</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Boutique de sympathie</h2>
+                                <p>À partir de l'avis, les proches commandent des fleurs livrées directement au rassemblement. La commande part au fleuriste, qui la confirme en ligne.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Paiement en ligne sécurisé</li>
+                                    <li>Livraison prévue avant le rassemblement</li>
+                                    <li>La famille voit les fleurs reçues dans son espace</li>
+                                    <li>Un revenu de plus pour votre maison</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="o_ofunero_service" id="marketing">
+                            <div class="o_ofunero_service_number">5</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Marketing numérique</h2>
+                                <p>Un mandat mensuel pour que votre maison soit visible et bien perçue, avec le ton juste pour le funéraire.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Gestion de vos réseaux sociaux</li>
+                                    <li>Campagnes Google Ads</li>
+                                    <li>Suivi et réponse aux avis en ligne</li>
+                                    <li>Entretien du contenu de votre site</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="o_ofunero_service" id="implantation">
+                            <div class="o_ofunero_service_number">6</div>
+                            <div>
+                                <h2 class="o_ofunero_service_title">Implantation et formation</h2>
+                                <p>On s'occupe du passage : reprise de vos données, configuration selon vos façons de faire et formation de votre équipe.</p>
+                                <ul class="o_ofunero_checklist">
+                                    <li>Migration depuis vos outils actuels, Excel ou papier</li>
+                                    <li>Configuration de vos lieux, salles et produits</li>
+                                    <li>Formation sur place ou à distance</li>
+                                    <li>Soutien après le démarrage</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section o_ofunero_section_alt" data-name="Ofunero Plans">
+                    <div class="container">
+                        <h2 class="o_ofunero_section_title">Comment ça fonctionne</h2>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Abonnement mensuel</h3>
+                                    <p>La plateforme et l'hébergement, selon le forfait qui convient à la taille de votre maison.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Implantation</h3>
+                                    <p>Des frais uniques pour la migration, la configuration et la formation.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Mandat marketing</h3>
+                                    <p>En option, chaque mois. Le budget publicitaire reste le vôtre.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="o_ofunero_note">Les prix vous sont présentés lors de la démo, selon vos besoins.</p>
+                    </div>
+                </section>
+
+                <t t-call="ofunero_website.cta"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="about" name="Pourquoi Ofunero">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ofunero_page">
+                <section class="o_ofunero_hero o_ofunero_hero_small" data-name="Ofunero Hero">
+                    <div class="container">
+                        <p class="o_ofunero_eyebrow">Pourquoi Ofunero</p>
+                        <h1 class="o_ofunero_hero_title">Des gens qui connaissent votre métier</h1>
+                        <p class="o_ofunero_lead">Ofunero est né dans le réseau funéraire, pas dans une agence qui découvre le secteur.</p>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section" data-name="Ofunero Strengths">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">L'expérience du réseau coopératif</h3>
+                                    <p>Nous avons déjà bâti ce genre de systèmes pour le réseau coopératif funéraire, et nous travaillons directement avec les directions générales.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Un duo TI et médias sociaux</h3>
+                                    <p>Kevin s'occupe de la plateforme, Alexandra de vos réseaux sociaux et de votre réputation en ligne. Deux expertises, une seule équipe.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ofunero_card">
+                                    <h3 class="o_ofunero_card_title">Une base solide et ouverte</h3>
+                                    <p>Odoo Community est utilisé partout dans le monde. Pas de licence par utilisateur et vos données restent les vôtres.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ofunero_section o_ofunero_section_alt" data-name="Ofunero Audience">
+                    <div class="container">
+                        <h2 class="o_ofunero_section_title">Pour qui</h2>
+                        <ul class="o_ofunero_checklist">
+                            <li>Les coopératives funéraires, membres ou non d'une fédération</li>
+                            <li>Les petites maisons funéraires privées du Québec</li>
+                            <li>Toute maison qui veut moderniser sa gestion sans payer des licences par poste</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <t t-call="ofunero_website.cta"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="demo" name="Demander une démo">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ofunero_page">
+                <section class="o_ofunero_hero o_ofunero_hero_small" data-name="Ofunero Hero">
+                    <div class="container">
+                        <p class="o_ofunero_eyebrow">Démo</p>
+                        <h1 class="o_ofunero_hero_title">Demander une démo</h1>
+                        <p class="o_ofunero_lead">Dites-nous qui vous êtes : on vous rappelle pour fixer un moment qui vous convient.</p>
+                    </div>
+                </section>
+                <section class="s_website_form o_ofunero_section" data-vcss="001" data-snippet="s_website_form" data-name="Demo Form">
+                    <div class="container o_ofunero_form_container">
+                        <form id="ofunero_demo_form" action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="crm.lead" data-success-mode="redirect" data-success-page="/demo-merci">
+                            <div class="s_website_form_rows row s_col_no_bgcolor">
+                                <div class="mb-3 col-lg-6 s_website_form_field s_website_form_required s_website_form_model_required" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_contact">
+                                        <span class="s_website_form_label_content">Votre nom</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <input id="ofunero_demo_contact" type="text" class="form-control s_website_form_input" name="contact_name" required=""/>
+                                </div>
+                                <div class="mb-3 col-lg-6 s_website_form_field s_website_form_required" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_company">
+                                        <span class="s_website_form_label_content">Maison funéraire</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <input id="ofunero_demo_company" type="text" class="form-control s_website_form_input" name="partner_name" required=""/>
+                                </div>
+                                <div class="mb-3 col-lg-6 s_website_form_field s_website_form_required" data-type="email" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_email">
+                                        <span class="s_website_form_label_content">Courriel</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <input id="ofunero_demo_email" type="email" class="form-control s_website_form_input" name="email_from" required=""/>
+                                </div>
+                                <div class="mb-3 col-lg-6 s_website_form_field" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_phone">
+                                        <span class="s_website_form_label_content">Téléphone</span>
+                                    </label>
+                                    <input id="ofunero_demo_phone" type="tel" class="form-control s_website_form_input" name="phone"/>
+                                </div>
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_custom" data-type="selection" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_type">
+                                        <span class="s_website_form_label_content">Type de maison</span>
+                                    </label>
+                                    <select id="ofunero_demo_type" class="form-select s_website_form_input" name="Type de maison">
+                                        <option value="Coopérative">Coopérative</option>
+                                        <option value="Maison privée">Maison privée</option>
+                                        <option value="Autre">Autre</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 col-12 s_website_form_field" data-type="text" data-name="Field">
+                                    <label class="s_website_form_label" for="ofunero_demo_message">
+                                        <span class="s_website_form_label_content">Qu'aimeriez-vous voir?</span>
+                                    </label>
+                                    <textarea id="ofunero_demo_message" class="form-control s_website_form_input" name="description" rows="5"></textarea>
+                                </div>
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                                    <input id="ofunero_demo_subject" type="hidden" class="form-control s_website_form_input" name="name" value="Demande de démo (site Ofunero)"/>
+                                </div>
+                                <div class="mb-0 py-2 col-12 s_website_form_submit s_website_form_no_submit_label" data-name="Submit Button">
+                                    <span id="s_website_form_result"></span>
+                                    <a href="#" role="button" class="btn btn-primary btn-lg s_website_form_send o_ofunero_btn">Envoyer la demande</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="demo_thanks" name="Merci (démo)">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ofunero_page">
+                <section class="o_ofunero_hero" data-name="Ofunero Thanks">
+                    <div class="container">
+                        <h1 class="o_ofunero_hero_title">Merci!</h1>
+                        <p class="o_ofunero_lead">Votre demande est bien reçue. On vous rappelle d'ici deux jours ouvrables.</p>
+                        <a href="/services" class="btn btn-outline-primary o_ofunero_btn_ghost">Revoir les services</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

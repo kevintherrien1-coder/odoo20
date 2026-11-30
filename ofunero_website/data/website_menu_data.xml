@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="menu_services" model="website.menu">
+        <field name="name">Services</field>
+        <field name="url">/services</field>
+        <field name="page_id" ref="ofunero_website.services_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">20</field>
+    </record>
+    <record id="menu_about" model="website.menu">
+        <field name="name">Pourquoi Ofunero</field>
+        <field name="url">/a-propos</field>
+        <field name="page_id" ref="ofunero_website.about_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">30</field>
+    </record>
+    <record id="menu_demo" model="website.menu">
+        <field name="name">Demander une démo</field>
+        <field name="url">/demo</field>
+        <field name="page_id" ref="ofunero_website.demo_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">40</field>
+    </record>
+</odoo>

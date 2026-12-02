@@ -6,7 +6,7 @@
             <field name="view_id" ref="ofunero_website.services"/>
             <field name="is_published">True</field>
             <field name="track">True</field>
-            <field name="website_meta_description">Logiciel de gestion Odoo, avis de décès en ligne, espace famille, boutique de sympathie et marketing numérique pour les maisons funéraires.</field>
+            <field name="website_meta_description">Plateforme de gestion propulsée par Odoo, avis de décès en ligne, espace famille, boutique de sympathie et marketing numérique pour les maisons funéraires.</field>
         </record>
         <record id="about_page" model="website.page">
             <field name="url">/a-propos</field>

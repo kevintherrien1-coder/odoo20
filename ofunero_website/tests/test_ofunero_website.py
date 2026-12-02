@@ -6,7 +6,7 @@ class TestOfuneroWebsite(HttpCase):
 
     def test_public_pages(self):
         pages = {
-            '/': "L'Odoo des maisons funéraires",
+            '/': 'Plateforme funéraire propulsée par Odoo',
             '/services': "Ce qui s'en vient",
             '/a-propos': 'Pourquoi Ofunero',
             '/demo': 'ofunero_demo_form',

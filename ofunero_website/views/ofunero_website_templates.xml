@@ -6,7 +6,7 @@
             <div id="wrap" class="oe_structure o_ofunero_page">
                 <section class="o_ofunero_hero" data-name="Ofunero Hero">
                     <div class="container">
-                        <p class="o_ofunero_eyebrow">L'Odoo des maisons funéraires</p>
+                        <p class="o_ofunero_eyebrow">Plateforme funéraire propulsée par Odoo</p>
                         <h1 class="o_ofunero_hero_title">Le logiciel de gestion et le marketing numérique de votre maison funéraire, chez un seul partenaire qui connaît le métier.</h1>
                         <p class="o_ofunero_lead">Avis de décès, messages de sympathie, espace famille, boutique de fleurs, réseaux sociaux : tout est relié, et vous n'avez qu'un interlocuteur.</p>
                         <div class="o_ofunero_actions">
@@ -45,7 +45,7 @@
                                 <div class="o_ofunero_card">
                                     <h3 class="o_ofunero_card_title">Peu d'options abordables</h3>
                                     <p>Les solutions du marché sont pensées pour les grands groupes.</p>
-                                    <p class="o_ofunero_answer">Aucune licence par utilisateur, grâce à Odoo Community.</p>
+                                    <p class="o_ofunero_answer">Aucune licence par utilisateur.</p>
                                 </div>
                             </div>
                         </div>
@@ -81,6 +81,7 @@
                             <div class="col-lg-5 pt24 pb24">
                                 <h5>Ofunero</h5>
                                 <p>Le logiciel de gestion et le marketing numérique des maisons funéraires, chez un seul partenaire qui connaît le métier.</p>
+                                <p class="small">Propulsé par Odoo. Odoo est une marque d'Odoo S.A.; Ofunero n'est pas affilié à Odoo S.A.</p>
                             </div>
                             <div class="col-lg-3 pt24 pb24">
                                 <h5>Services</h5>
@@ -133,7 +134,7 @@
                             <div class="o_ofunero_service_number">1</div>
                             <div>
                                 <h2 class="o_ofunero_service_title">Plateforme de gestion funéraire</h2>
-                                <p>Une plateforme bâtie sur Odoo Community et adaptée au funéraire : dossiers des défunts, contacts des familles, lieux, salles et réservations des rassemblements, ventes et facturation.</p>
+                                <p>La plateforme Ofunero, propulsée par Odoo et pensée pour le funéraire : dossiers des défunts, contacts des familles, lieux, salles et réservations des rassemblements, ventes et facturation.</p>
                                 <ul class="o_ofunero_checklist">
                                     <li>Aucune licence par utilisateur : toute votre équipe y a accès</li>
                                     <li>Calendrier des salles, chevauchements refusés</li>
@@ -315,7 +316,7 @@
                             <div class="col-md-4">
                                 <div class="o_ofunero_card">
                                     <h3 class="o_ofunero_card_title">Une base solide et ouverte</h3>
-                                    <p>Odoo Community est utilisé partout dans le monde. Pas de licence par utilisateur et vos données restent les vôtres.</p>
+                                    <p>Ofunero est propulsé par Odoo, un logiciel de gestion libre utilisé partout dans le monde. Pas de licence par utilisateur, et vos données restent les vôtres.</p>
                                 </div>
                             </div>
                         </div>

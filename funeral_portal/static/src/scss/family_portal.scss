@@ -106,7 +106,8 @@ $o-funeral-portal-sand-light: #F1E6D0;
 .o_funeral_portal_title {
     margin: 0;
     font-family: $o-funeral-font-title;
-    font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.5rem); // 30 to 40 px
+    // unquote: CSS math, not Sass math (libsass cannot add rem and vw).
+    font-size: unquote("clamp(1.875rem, 1.4rem + 1.5vw, 2.5rem)"); // 30 to 40 px
     font-weight: 600;
     line-height: 1.15;
     text-wrap: balance;
@@ -418,7 +419,7 @@ $o-funeral-portal-sand-light: #F1E6D0;
 .o_funeral_portal_name {
     margin: 0;
     font-family: $o-funeral-font-title;
-    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem);
+    font-size: unquote("clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem)");
     font-weight: 600;
     line-height: 1.1;
 }
@@ -486,7 +487,7 @@ $o-funeral-portal-sand-light: #F1E6D0;
     }
 
     .o_funeral_portal_events {
-        grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+        grid-template-columns: unquote("repeat(auto-fit, minmax(min(420px, 100%), 1fr))");
     }
 }
 

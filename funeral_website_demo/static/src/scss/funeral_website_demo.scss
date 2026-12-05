@@ -22,10 +22,6 @@ $o-ts-radius: 14px;
     color: $o-ts-color-text;
     font-family: $o-ts-font-body;
 
-    a {
-        color: $o-ts-color-dark;
-    }
-
     // Header
     header#top .navbar {
         background: $o-ts-color-bg;
@@ -124,6 +120,12 @@ $o-ts-radius: 14px;
 .o_ts_page {
     font-size: 17px;
     line-height: 1.65;
+
+    // Only the demo pages: a site-wide link color would override the
+    // buttons of the other modules (e.g. the flowers button of the obituary).
+    a:not(.btn) {
+        color: $o-ts-color-dark;
+    }
 
     h1, h2, h3 {
         font-family: $o-ts-font-title;

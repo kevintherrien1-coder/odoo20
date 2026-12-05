@@ -23,10 +23,14 @@
         <field name="model">ofunero.album.photo</field>
         <field name="arch" type="xml">
             <form string="Photo">
+                <header>
+                    <button name="action_restore_original" type="object" string="Rétablir l'original"
+                            invisible="not is_edited"/>
+                </header>
                 <sheet>
-                    <field name="image_1920" widget="image" options="{'preview_image': 'image_512'}"/>
+                    <field name="image_1920" widget="image_editor" options="{'preview_image': 'image_512'}"/>
                     <group>
-                        <field name="deceased_id"/>
+                        <field name="case_id"/>
                         <field name="caption"/>
                         <field name="show_on_obituary"/>
                         <field name="uploaded_by_id"/>

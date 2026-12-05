@@ -25,15 +25,25 @@ class TestAlbumEdit(FamilyCommon, HttpCase):
     @classmethod
     def _create(cls, caption, user=None, deceased=None, size=(40, 20)):
         return cls.Photo.create({
-            'deceased_id': (deceased or cls.deceased).id,
+            'case_id': (deceased or cls.deceased).id,
             'uploaded_by_id': (user or cls.manager).partner_id.id,
             'caption': caption,
             'image_1920': BinaryBytes(picture(size=size)),
         })
 
+    def test_staff_edit_keeps_the_original(self):
+        original = self.first.original_image.content
+        context = self.deceased.action_open_album()['context']
+        self.first.with_context(context).write({'image_1920': BinaryBytes(picture(size=(30, 30)))})
+        self.assertTrue(self.first.is_edited)
+        self.assertEqual(self.first.original_image.content, original)
+        self.first.action_restore_original()
+        self.assertFalse(self.first.is_edited)
+        self.assertEqual(self.first.image_1920.content, original)
+
     def _order(self):
         self.Photo.invalidate_model(['sequence'])
-        photos = self.Photo.search([('deceased_id', '=', self.deceased.id)])
+        photos = self.Photo.search([('case_id', '=', self.deceased.id)])
         return photos.mapped('caption')
 
     def _post(self, user, path, files=None, **data):

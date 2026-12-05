@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_partner_form" model="ir.ui.view">
-        <field name="name">res.partner.view.form.inherit.funeral.album</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="funeral_family.view_partner_form"/>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.album</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_open_album" type="object" class="oe_stat_button"
-                        icon="photo_library" invisible="not is_deceased">
+                <button name="action_open_album" type="object" class="oe_stat_button" icon="photo_library">
                     <field name="album_photo_count" widget="statinfo" string="Photos"/>
                 </button>
                 <button name="action_open_slideshow" type="object" class="oe_stat_button"
-                        icon="slideshow" invisible="not is_deceased or not album_photo_count">
-                    <div class="o_form_field o_stat_info">Diaporama</div>
+                        icon="slideshow" invisible="not album_photo_count">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">Diaporama</span>
+                    </div>
                 </button>
             </div>
+            <field name="image_1920" position="attributes">
+                <attribute name="widget">image_editor</attribute>
+            </field>
         </field>
     </record>
 </odoo>

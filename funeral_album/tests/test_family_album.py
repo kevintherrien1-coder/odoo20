@@ -26,7 +26,7 @@ class TestFamilyAlbum(FamilyCommon, HttpCase):
 
     def _create(self, user=None, deceased=None, caption='Famille'):
         return self.Photo.create({
-            'deceased_id': (deceased or self.deceased).id,
+            'case_id': (deceased or self.deceased).id,
             'uploaded_by_id': (user or self.manager).partner_id.id,
             'caption': caption,
             'image_1920': BinaryBytes(picture()),

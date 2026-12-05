@@ -19,13 +19,12 @@ class OfuneroAlbumPhoto(models.Model):
     _name = 'ofunero.album.photo'
     _description = "Photo de l'album du défunt"
     _inherit = ['image.mixin']
-    _order = 'deceased_id, sequence, id'
+    _order = 'case_id, sequence, id'
 
-    deceased_id = fields.Many2one(
-        'res.partner',
-        string='Défunt',
+    case_id = fields.Many2one(
+        'ofunero.funeral.case',
+        string='Dossier funéraire',
         required=True,
-        domain=[('is_deceased', '=', True)],
         ondelete='cascade',
         index=True,
     )
@@ -58,15 +57,15 @@ class OfuneroAlbumPhoto(models.Model):
         for photo in self:
             photo.display_name = photo.caption or self.env._("Photo %s", photo.id or '')
 
-    @api.constrains('deceased_id')
+    @api.constrains('case_id')
     def _check_album_size(self):
         counts = self._read_group(
-            [('deceased_id', 'in', self.deceased_id.ids)], ['deceased_id'], ['__count'])
+            [('case_id', 'in', self.case_id.ids)], ['case_id'], ['__count'])
         for deceased, count in counts:
             if count > MAX_PHOTOS:
                 raise ValidationError(self.env._(
                     "L'album de %(name)s est complet : %(count)s photos au maximum.",
-                    name=deceased.name, count=MAX_PHOTOS,
+                    name=deceased.deceased_name, count=MAX_PHOTOS,
                 ))
 
     @api.constrains('caption')
@@ -82,21 +81,29 @@ class OfuneroAlbumPhoto(models.Model):
 
     def write(self, vals):
         # Writing a picture replaces the photo, original included. Editing it
-        # goes through _set_edited_image, which keeps the original.
+        # goes through _set_edited_image, which keeps the original; the photo
+        # editor of the back end asks for it with the context key below.
+        if vals.get('image_1920') and self.env.context.get('funeral_album_keep_original'):
+            vals = dict(vals)
+            value = self._fields['image_1920'].convert_to_cache(vals.pop('image_1920'), self)
+            for photo in self:
+                photo._set_edited_image(value.content)
+            if not vals:
+                return True
         return super().write(self._with_clean_image(vals))
 
     @api.model
     def _set_last_positions(self, vals_list):
         """Place the new photos without a position at the end of their album."""
         new = [vals for vals in vals_list if not vals.get('sequence')]
-        deceased_ids = [vals.get('deceased_id') or self.env.context.get('default_deceased_id') for vals in new]
+        case_ids = [vals.get('case_id') or self.env.context.get('default_case_id') for vals in new]
         last = {
             deceased.id: sequence
             for deceased, sequence in self._read_group(
-                [('deceased_id', 'in', list(filter(None, deceased_ids)))], ['deceased_id'], ['sequence:max'])
+                [('case_id', 'in', list(filter(None, case_ids)))], ['case_id'], ['sequence:max'])
         }
-        for vals, deceased_id in zip(new, deceased_ids):
-            last[deceased_id] = vals['sequence'] = (last.get(deceased_id) or 0) + 10
+        for vals, case_id in zip(new, case_ids):
+            last[case_id] = vals['sequence'] = (last.get(case_id) or 0) + 10
 
     @api.model
     def _with_clean_image(self, vals):
@@ -148,6 +155,11 @@ class OfuneroAlbumPhoto(models.Model):
         self.ensure_one()
         super().write({'image_1920': self._clean_image(content), 'is_edited': True})
 
+    def action_restore_original(self):
+        for photo in self.filtered('is_edited'):
+            photo._restore_original()
+        return True
+
     def _restore_original(self):
         self.ensure_one()
         # Already clean: written as it is, the original itself does not change.
@@ -156,7 +168,7 @@ class OfuneroAlbumPhoto(models.Model):
     def _move(self, offset):
         """Move one place towards the start (-1) or the end (1) of the album."""
         self.ensure_one()
-        photos = list(self.deceased_id.album_photo_ids.sorted(lambda p: (p.sequence, p.id)))
+        photos = list(self.case_id.album_photo_ids.sorted(lambda p: (p.sequence, p.id)))
         position = photos.index(self)
         target = position + offset
         if not 0 <= target < len(photos):

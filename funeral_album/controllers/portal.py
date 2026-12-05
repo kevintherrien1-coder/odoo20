@@ -12,7 +12,7 @@ from odoo.addons.funeral_album.models.ofunero_album_photo import (
 from odoo.addons.funeral_portal.controllers.portal import NOTICE_KEY, FamilyPortal
 
 # Photos shown on the family space, before opening the album.
-PREVIEW_LIMIT = 6
+PREVIEW_LIMIT = 4
 # Image field served for each size of the address.
 IMAGE_SIZES = {'miniature': 'image_512', 'grande': 'image_1920'}
 FILE_NAME_MAX_LENGTH = 80
@@ -22,7 +22,7 @@ class FamilyAlbumPortal(FamilyPortal):
 
     def _prepare_family_values(self, member):
         values = super()._prepare_family_values(member)
-        photos = member.deceased_id.album_photo_ids
+        photos = member.case_id.album_photo_ids
         album_url = '%s/album' % values['family_url']
         values['album_summary'] = {
             'url': album_url,
@@ -51,7 +51,7 @@ class FamilyAlbumPortal(FamilyPortal):
 
     def _get_album_photo(self, member, photo_id):
         photo = member.env['ofunero.album.photo'].search([
-            ('id', '=', photo_id), ('deceased_id', '=', member.deceased_id.id),
+            ('id', '=', photo_id), ('case_id', '=', member.case_id.id),
         ])
         if not photo:
             raise NotFound()
@@ -59,7 +59,7 @@ class FamilyAlbumPortal(FamilyPortal):
 
     def _redirect_to_album(self, member, level, message):
         request.session[NOTICE_KEY] = {'block': 'album', 'level': level, 'message': message}
-        return request.redirect('/my/defunt/%d/album' % member.deceased_id.id)
+        return request.redirect('/my/defunt/%d/album' % member.case_id.id)
 
     def _apply_photo_change(self, member, change):
         try:
@@ -69,10 +69,10 @@ class FamilyAlbumPortal(FamilyPortal):
             return self._redirect_to_album(member, 'danger', error.args[0])
         return self._redirect_to_album(member, 'success', message)
 
-    @http.route('/my/defunt/<int:deceased_id>/album', type='http', auth='user', website=True, sitemap=False)
-    def family_album(self, deceased_id, **kwargs):
-        member = self._get_family_member(deceased_id)
-        deceased = member.deceased_id
+    @http.route('/my/defunt/<int:case_id>/album', type='http', auth='user', website=True, sitemap=False)
+    def family_album(self, case_id, **kwargs):
+        member = self._get_family_member(case_id)
+        deceased = member.case_id
         family_url = '/my/defunt/%d' % deceased.id
         album_url = '%s/album' % family_url
         values = self._prepare_family_layout_values()
@@ -80,7 +80,7 @@ class FamilyAlbumPortal(FamilyPortal):
             'page_name': 'funeral_album',
             'family_url': family_url,
             'album_url': album_url,
-            'deceased': {'name': deceased.name},
+            'deceased': {'name': deceased.deceased_name},
             'photos': [
                 self._prepare_photo_values(member, photo, album_url) for photo in deceased.album_photo_ids
             ],
@@ -97,10 +97,10 @@ class FamilyAlbumPortal(FamilyPortal):
         })
         return request.render('funeral_album.portal_family_album', values)
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos', type='http', auth='user', website=True,
+    @http.route('/my/defunt/<int:case_id>/album/photos', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
-    def family_album_upload(self, deceased_id, ajax=None, **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_upload(self, case_id, ajax=None, **kwargs):
+        member = self._get_family_member(case_id)
         if not member._can_add_photos():
             raise NotFound()
         added = 0
@@ -126,19 +126,19 @@ class FamilyAlbumPortal(FamilyPortal):
             return self._redirect_to_album(member, 'warning', ' '.join([message, *errors]))
         return self._redirect_to_album(member, 'success', message)
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/<string:size>', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/<string:size>', type='http',
                 auth='user', website=True, sitemap=False)
-    def family_album_image(self, deceased_id, photo_id, size, **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_image(self, case_id, photo_id, size, **kwargs):
+        member = self._get_family_member(case_id)
         photo = self._get_album_photo(member, photo_id)
         if size not in IMAGE_SIZES:
             raise NotFound()
         return request.env['ir.binary']._get_image_stream_from(photo, IMAGE_SIZES[size]).get_response()
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>', type='http', auth='user',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>', type='http', auth='user',
                 website=True, methods=['POST'], sitemap=False)
-    def family_album_caption(self, deceased_id, photo_id, caption='', **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_caption(self, case_id, photo_id, caption='', **kwargs):
+        member = self._get_family_member(case_id)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -149,10 +149,10 @@ class FamilyAlbumPortal(FamilyPortal):
 
         return self._apply_photo_change(member, change)
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/retrait', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retrait', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
-    def family_album_remove(self, deceased_id, photo_id, **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_remove(self, case_id, photo_id, **kwargs):
+        member = self._get_family_member(case_id)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_change_photo(photo):
             raise NotFound()
@@ -165,10 +165,10 @@ class FamilyAlbumPortal(FamilyPortal):
 
     # Editing. Called by the page script, which reads a JSON answer.
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/retouche', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retouche', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
-    def family_album_edit(self, deceased_id, photo_id, **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_edit(self, case_id, photo_id, **kwargs):
+        member = self._get_family_member(case_id)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -181,10 +181,10 @@ class FamilyAlbumPortal(FamilyPortal):
             return request.make_json_response({'ok': False, 'error': error.args[0]})
         return request.make_json_response({'ok': True})
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/retablir', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retablir', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
-    def family_album_restore(self, deceased_id, photo_id, **kwargs):
-        member = self._get_family_member(deceased_id)
+    def family_album_restore(self, case_id, photo_id, **kwargs):
+        member = self._get_family_member(case_id)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -197,10 +197,10 @@ class FamilyAlbumPortal(FamilyPortal):
 
     # Order
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/ordre', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/ordre', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
-    def family_album_move(self, deceased_id, photo_id, direction='', **kwargs):
-        member = self._get_family_member(deceased_id, manager=True)
+    def family_album_move(self, case_id, photo_id, direction='', **kwargs):
+        member = self._get_family_member(case_id, manager=True)
         photo = self._get_album_photo(member, photo_id)
 
         def change():
@@ -209,10 +209,10 @@ class FamilyAlbumPortal(FamilyPortal):
 
         return self._apply_photo_change(member, change)
 
-    @http.route('/my/defunt/<int:deceased_id>/album/ordre', type='http', auth='user', website=True,
+    @http.route('/my/defunt/<int:case_id>/album/ordre', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
-    def family_album_reorder(self, deceased_id, ids='', **kwargs):
-        member = self._get_family_member(deceased_id, manager=True)
+    def family_album_reorder(self, case_id, ids='', **kwargs):
+        member = self._get_family_member(case_id, manager=True)
         values = ids.split(',')
         if len(values) > MAX_PHOTOS or not all(value.isdecimal() for value in values):
             return request.make_json_response({'ok': False, 'error': request.env._("Ordre invalide.")})
@@ -225,10 +225,10 @@ class FamilyAlbumPortal(FamilyPortal):
 
     # Publication on the obituary
 
-    @http.route('/my/defunt/<int:deceased_id>/album/photos/<int:photo_id>/avis', type='http',
+    @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/avis', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
-    def family_album_publish(self, deceased_id, photo_id, public='', **kwargs):
-        member = self._get_family_member(deceased_id, manager=True)
+    def family_album_publish(self, case_id, photo_id, public='', **kwargs):
+        member = self._get_family_member(case_id, manager=True)
         photo = self._get_album_photo(member, photo_id)
 
         def change():
@@ -250,30 +250,30 @@ class FamilyAlbumPortal(FamilyPortal):
             'funeral_private_page': True,
         })
 
-    @http.route('/my/defunt/<int:deceased_id>/album/diaporama', type='http', auth='user',
+    @http.route('/my/defunt/<int:case_id>/album/diaporama', type='http', auth='user',
                 website=True, sitemap=False)
-    def family_slideshow(self, deceased_id, **kwargs):
-        member = self._get_family_member(deceased_id)
-        album_url = '/my/defunt/%d/album' % member.deceased_id.id
+    def family_slideshow(self, case_id, **kwargs):
+        member = self._get_family_member(case_id)
+        album_url = '/my/defunt/%d/album' % member.case_id.id
         photos = [
             self._prepare_photo_values(member, photo, album_url)
-            for photo in member.deceased_id.album_photo_ids
+            for photo in member.case_id.album_photo_ids
         ]
-        return self._render_slideshow(member.deceased_id.name, [
+        return self._render_slideshow(member.case_id.deceased_name, [
             {'url': photo['large_url'], 'caption': photo['caption']} for photo in photos
         ], album_url)
 
-    @http.route('/ofunero/album/<int:deceased_id>/diaporama', type='http', auth='user',
+    @http.route('/ofunero/album/<int:case_id>/diaporama', type='http', auth='user',
                 website=True, sitemap=False)
-    def staff_slideshow(self, deceased_id, **kwargs):
+    def staff_slideshow(self, case_id, **kwargs):
         """The slideshow for the screen of a room, opened by an employee."""
         if not request.env.user._is_internal():
             raise NotFound()
-        deceased = request.env['res.partner'].search([('id', '=', deceased_id), ('is_deceased', '=', True)])
+        deceased = request.env['ofunero.funeral.case'].search([('id', '=', case_id)])
         if not deceased:
             raise NotFound()
-        return self._render_slideshow(deceased.name, [{
+        return self._render_slideshow(deceased.deceased_name, [{
             'url': '/web/image/ofunero.album.photo/%d/image_1920?unique=%d' % (
                 photo.id, int(photo.write_date.timestamp())),
             'caption': photo.caption or '',
-        } for photo in deceased.album_photo_ids], '/odoo/res.partner/%d' % deceased.id)
+        } for photo in deceased.album_photo_ids], '/odoo/ofunero.funeral.case/%d' % deceased.id)

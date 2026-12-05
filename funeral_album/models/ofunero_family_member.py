@@ -15,7 +15,7 @@ class OfuneroFamilyMember(models.Model):
     def _get_digest_news(self, since):
         news = super()._get_digest_news(since)
         photos = self.env['ofunero.album.photo'].search_count([
-            ('deceased_id', '=', self.deceased_id.id),
+            ('case_id', '=', self.case_id.id),
             ('create_date', '>', since),
             # Not their own additions.
             ('uploaded_by_id', '!=', self.partner_id.id),
@@ -31,7 +31,7 @@ class OfuneroFamilyMember(models.Model):
     def _can_change_photo(self, photo):
         """The manager changes the whole album; a contributor their own photos."""
         self.ensure_one()
-        if photo.deceased_id != self.deceased_id:
+        if photo.case_id != self.case_id:
             return False
         if self.portal_role == 'manager':
             return True
@@ -44,7 +44,7 @@ class OfuneroFamilyMember(models.Model):
 
     def _set_photo_public(self, photo, public):
         self._check_manager()
-        if photo.deceased_id != self.deceased_id:
+        if photo.case_id != self.case_id:
             raise UserError(self.env._("Photo introuvable dans cet album."))
         if photo.show_on_obituary == public:
             return
@@ -63,7 +63,7 @@ class OfuneroFamilyMember(models.Model):
         # sudo: portal users have no access to photos; the deceased is the
         # member's and the content is checked and cleaned by the model.
         return self.env['ofunero.album.photo'].sudo().create({
-            'deceased_id': self.deceased_id.id,
+            'case_id': self.case_id.id,
             'uploaded_by_id': self.partner_id.id,
             'image_1920': BinaryBytes(content),
         })
@@ -98,7 +98,7 @@ class OfuneroFamilyMember(models.Model):
     def _move_album_photo(self, photo, direction):
         self._check_manager()
         offsets = {'before': -1, 'after': 1}
-        if direction not in offsets or photo.deceased_id != self.deceased_id:
+        if direction not in offsets or photo.case_id != self.case_id:
             raise UserError(self.env._("Déplacement impossible."))
         return photo._move(offsets[direction])
 
@@ -106,4 +106,4 @@ class OfuneroFamilyMember(models.Model):
         self._check_manager()
         # sudo: self is sudo-ed; only the photos of the manager's deceased are
         # accepted by _reorder.
-        self.env['ofunero.album.photo'].sudo()._reorder(self.deceased_id, photo_ids)
+        self.env['ofunero.album.photo'].sudo()._reorder(self.case_id, photo_ids)

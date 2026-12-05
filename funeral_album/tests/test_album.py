@@ -10,6 +10,7 @@ from odoo.addons.base.tests.common import BaseCommon
 from .common import GPS_TAG, MAKE_TAG, opened, picture
 
 MODEL = 'odoo.addons.funeral_album.models.ofunero_album_photo'
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case
 
 
 @tagged('post_install', '-at_install')
@@ -19,12 +20,12 @@ class TestAlbumPhoto(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
+        cls.deceased = create_funeral_case(cls.env['res.partner'].env, 'Jeanne Tremblay', **{})
         cls.Photo = cls.env['ofunero.album.photo']
 
     def _add(self, content, **values):
         return self.Photo.create({
-            'deceased_id': self.deceased.id, 'image_1920': BinaryBytes(content), **values,
+            'case_id': self.deceased.id, 'image_1920': BinaryBytes(content), **values,
         })
 
     def test_metadata_is_removed_and_the_photo_is_upright(self):
@@ -52,7 +53,7 @@ class TestAlbumPhoto(BaseCommon):
 
     def test_upload_from_the_backend_is_cleaned(self):
         photo = self.Photo.create({
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'image_1920': base64.b64encode(picture(exif=True)).decode(),
         })
         self.assertFalse(dict(opened(photo.original_image).getexif()))

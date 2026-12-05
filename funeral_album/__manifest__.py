@@ -22,7 +22,7 @@ l'écran d'une salle.
     'data': [
         'security/ir.access.csv',
         'views/ofunero_album_photo_views.xml',
-        'views/res_partner_views.xml',
+        'views/ofunero_funeral_case_views.xml',
         'views/portal_templates.xml',
         'views/slideshow_templates.xml',
         'views/obituary_templates.xml',

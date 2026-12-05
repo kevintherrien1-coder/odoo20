@@ -1,24 +1,25 @@
 from odoo import api, fields, models
 
 
-class ResPartner(models.Model):
-    _inherit = 'res.partner'
+class OfuneroFuneralCase(models.Model):
+    _inherit = 'ofunero.funeral.case'
 
-    album_photo_ids = fields.One2many('ofunero.album.photo', 'deceased_id', string='Album photo')
+    album_photo_ids = fields.One2many('ofunero.album.photo', 'case_id', string='Album photo')
     album_photo_count = fields.Integer(string='Nombre de photos', compute='_compute_album_photo_count')
 
     @api.depends('album_photo_ids')
     def _compute_album_photo_count(self):
         counts = dict(self.env['ofunero.album.photo']._read_group(
-            [('deceased_id', 'in', self.ids)], ['deceased_id'], ['__count']))
-        for partner in self:
-            partner.album_photo_count = counts.get(partner, 0)
+            [('case_id', 'in', self.ids)], ['case_id'], ['__count']))
+        for case in self:
+            case.album_photo_count = counts.get(case, 0)
 
     def action_open_album(self):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('funeral_album.ofunero_album_photo_action')
-        action['domain'] = [('deceased_id', '=', self.id)]
-        action['context'] = {'default_deceased_id': self.id}
+        action['domain'] = [('case_id', '=', self.id)]
+        # The photo editor keeps the original of an edited photo.
+        action['context'] = {'default_case_id': self.id, 'funeral_album_keep_original': True}
         return action
 
     def action_open_slideshow(self):

@@ -24,7 +24,7 @@ class TestAlbumDigest(FamilyCommon, BaseCommon):
     def test_new_photos_of_others_are_announced(self):
         since = fields.Datetime.now() - timedelta(hours=1)
         self.env['ofunero.album.photo'].create({
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'uploaded_by_id': self.anne.partner_id.id,
             'image_1920': BinaryBytes(picture()),
         })

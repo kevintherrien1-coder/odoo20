@@ -25,7 +25,7 @@ class TestAlbumPublic(FamilyCommon, HttpCase):
     @classmethod
     def _create(cls, caption, user=None, deceased=None, **values):
         return cls.Photo.create({
-            'deceased_id': (deceased or cls.deceased).id,
+            'case_id': (deceased or cls.deceased).id,
             'uploaded_by_id': (user or cls.manager).partner_id.id,
             'caption': caption,
             'image_1920': BinaryBytes(picture()),

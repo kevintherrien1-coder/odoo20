@@ -9,7 +9,7 @@
                   decoration-info="state == 'draft'"
                   decoration-muted="state == 'rejected'">
                 <field name="date"/>
-                <field name="deceased_id"/>
+                <field name="case_id"/>
                 <field name="author_name"/>
                 <field name="author_email" optional="hide"/>
                 <field name="author_id" optional="hide"/>
@@ -39,7 +39,7 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="deceased_id"/>
+                            <field name="case_id"/>
                             <field name="author_name"/>
                             <field name="author_email" widget="email"/>
                             <field name="author_id"/>
@@ -65,7 +65,7 @@
         <field name="model">ofunero.condolence</field>
         <field name="arch" type="xml">
             <search string="Messages de sympathie">
-                <field name="deceased_id"/>
+                <field name="case_id"/>
                 <field name="author_name"/>
                 <field name="author_email"/>
                 <filter name="state_draft" string="À modérer"
@@ -76,8 +76,8 @@
                         domain="[('state', '=', 'rejected')]"/>
                 <group>
                     <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
-                    <filter name="group_deceased" string="Défunt"
-                            context="{'group_by': 'deceased_id'}"/>
+                    <filter name="group_case" string="Dossier funéraire"
+                            context="{'group_by': 'case_id'}"/>
                     <filter name="group_visibility" string="Visibilité"
                             context="{'group_by': 'visibility'}"/>
                 </group>

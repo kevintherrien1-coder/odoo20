@@ -19,7 +19,7 @@ Un contact (res.partner) publie un message en hommage à un défunt
     'data': [
         'security/ir.access.csv',
         'views/ofunero_condolence_views.xml',
-        'views/res_partner_views.xml',
+        'views/ofunero_funeral_case_views.xml',
         'views/obituary_templates.xml',
     ],
     'assets': {

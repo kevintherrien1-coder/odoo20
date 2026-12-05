@@ -15,14 +15,14 @@ class OfuneroCondolence(models.Model):
         compute='_compute_name',
         store=True,
     )
-    deceased_id = fields.Many2one(
-        'res.partner',
-        string='Défunt',
+    case_id = fields.Many2one(
+        'ofunero.funeral.case',
+        string='Dossier funéraire',
         required=True,
-        domain=[('is_deceased', '=', True)],
         ondelete='cascade',
         index=True,
     )
+    case_deceased_name = fields.Char(related='case_id.deceased_name', string='Défunt(e)')
     author_name = fields.Char(
         string="Nom de l'auteur",
         required=True,
@@ -88,10 +88,10 @@ class OfuneroCondolence(models.Model):
         readonly=True,
     )
 
-    @api.depends('deceased_id.name', 'author_name')
+    @api.depends('case_id.deceased_name', 'author_name')
     def _compute_name(self):
         for msg in self:
-            deceased = msg.deceased_id.name or 'un défunt'
+            deceased = msg.case_id.deceased_name or 'un défunt'
             author = msg.author_name or 'un proche'
             msg.name = 'Message de %s — %s' % (author, deceased)
 

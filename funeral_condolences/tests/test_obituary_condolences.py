@@ -11,9 +11,10 @@ class TestObituaryCondolences(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({
-            'name': 'Jeanne Tremblay',
-            'is_deceased': True,
+        cls.deceased = cls.env['ofunero.funeral.case'].create({
+            'first_name': 'Jeanne',
+            'last_name': 'Tremblay',
+            'death_date': '2026-11-20',
             'obituary_published': True,
         })
         # An existing contact a visitor could try to impersonate.
@@ -39,7 +40,7 @@ class TestObituaryCondolences(HttpCase):
         return self.url_open(self.deceased.get_obituary_url() + '/message', data=data)
 
     def _messages(self):
-        return self.Message.search([('deceased_id', '=', self.deceased.id)])
+        return self.Message.search([('case_id', '=', self.deceased.id)])
 
     def test_submit_creates_draft_without_partner(self):
         partner_count = self.env['res.partner'].search_count([])
@@ -145,24 +146,24 @@ class TestObituaryCondolences(HttpCase):
 
     def test_page_shows_only_published_public_messages(self):
         self.Message.create([{
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'author_name': 'Auteur Public',
             'message': 'Message public publié',
             'state': 'published',
         }, {
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'author_name': 'Auteur Anonyme',
             'message': 'Message anonyme publié',
             'visibility': 'anonymous',
             'state': 'published',
         }, {
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'author_name': 'Auteur Famille',
             'message': 'Message famille publié',
             'visibility': 'family',
             'state': 'published',
         }, {
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             'author_name': 'Auteur Brouillon',
             'message': 'Message en brouillon',
         }])

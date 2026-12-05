@@ -19,10 +19,10 @@ EMAIL_MAX_LENGTH = 254
 
 class CondolenceObituaryController(DeceasedObituaryController):
 
-    def _prepare_obituary_values(self, partner, **kwargs):
-        values = super()._prepare_obituary_values(partner, **kwargs)
+    def _prepare_obituary_values(self, case, **kwargs):
+        values = super()._prepare_obituary_values(case, **kwargs)
         values.update({
-            'condolences': self._get_obituary_condolences(partner),
+            'condolences': self._get_obituary_condolences(case),
             'condolence_form_action': '%s/message' % values['obituary_url'],
             'condolence_honeypot_field': HONEYPOT_FIELD,
             'condolence_name_max_length': AUTHOR_NAME_MAX_LENGTH,
@@ -39,12 +39,12 @@ class CondolenceObituaryController(DeceasedObituaryController):
         field = request.env['ofunero.condolence']._fields['relation']
         return field._description_selection(request.env)
 
-    def _get_obituary_condolences(self, partner):
+    def _get_obituary_condolences(self, case):
         # sudo: ofunero.condolence is not readable by the public user; only
         # the published, non-private messages of a published obituary are
         # read, and only the values below are exported to the page.
         messages = request.env['ofunero.condolence'].sudo().search([
-            ('deceased_id', '=', partner.id),
+            ('case_id', '=', case.id),
             ('state', '=', 'published'),
             ('visibility', 'in', ('public', 'anonymous')),
         ], order='date desc, id desc')
@@ -92,10 +92,11 @@ class CondolenceObituaryController(DeceasedObituaryController):
     @http.route('/avis-de-deces/<string:slug>/message', type='http', auth='public',
                 website=True, methods=['POST'])
     def condolence_submit(self, slug, **post):
-        partner = self._get_obituary_partner(slug)
-        if not partner:
+        case = self._get_obituary_case(slug)
+        # Messages only for a public obituary, never on an employee's preview.
+        if not case or not case.is_deceased or not case.obituary_published:
             return request.not_found()
-        url = partner.get_obituary_url()
+        url = case.get_obituary_url()
         if post.get(HONEYPOT_FIELD):
             # Pretend success so that the bot learns nothing.
             return request.redirect('%s?condolence=sent#o_funeral_condolence_form' % url)
@@ -112,6 +113,6 @@ class CondolenceObituaryController(DeceasedObituaryController):
         # (published only after moderation) and the obituary is published.
         request.env['ofunero.condolence'].sudo().create({
             **values,
-            'deceased_id': partner.id,
+            'case_id': case.id,
         })
         return request.redirect('%s?condolence=sent#o_funeral_condolence_form' % url)

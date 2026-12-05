@@ -1,12 +1,12 @@
 from odoo import api, fields, models
 
 
-class ResPartner(models.Model):
-    _inherit = 'res.partner'
+class OfuneroFuneralCase(models.Model):
+    _inherit = 'ofunero.funeral.case'
 
     condolence_ids = fields.One2many(
         'ofunero.condolence',
-        'deceased_id',
+        'case_id',
         string='Messages de sympathie',
     )
     condolence_count = fields.Integer(
@@ -16,10 +16,10 @@ class ResPartner(models.Model):
 
     @api.depends('condolence_ids')
     def _compute_condolence_count(self):
-        count_per_partner = dict(self.env['ofunero.condolence']._read_group(
-            domain=[('deceased_id', 'in', self.ids)],
-            groupby=['deceased_id'],
+        count_per_case = dict(self.env['ofunero.condolence']._read_group(
+            domain=[('case_id', 'in', self.ids)],
+            groupby=['case_id'],
             aggregates=['__count'],
         ))
-        for partner in self:
-            partner.condolence_count = count_per_partner.get(partner, 0)
+        for case in self:
+            case.condolence_count = count_per_case.get(case, 0)

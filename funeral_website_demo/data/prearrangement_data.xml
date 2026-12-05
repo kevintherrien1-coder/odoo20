@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Québec sales taxes (no l10n_ca in the demo database). -->
+    <record id="tax_group_gst" model="account.tax.group">
+        <field name="name">TPS</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="tax_group_qst" model="account.tax.group">
+        <field name="name">TVQ</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="tax_gst_sale" model="account.tax">
+        <field name="name">TPS 5 %</field>
+        <field name="description">TPS</field>
+        <field name="invoice_label">TPS</field>
+        <field name="amount">5</field>
+        <field name="amount_type">percent</field>
+        <field name="type_tax_use">sale</field>
+        <field name="sequence">10</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="tax_group_id" ref="tax_group_gst"/>
+    </record>
+    <record id="tax_qst_sale" model="account.tax">
+        <field name="name">TVQ 9,975 %</field>
+        <field name="description">TVQ</field>
+        <field name="invoice_label">TVQ</field>
+        <field name="amount">9.975</field>
+        <field name="amount_type">percent</field>
+        <field name="type_tax_use">sale</field>
+        <field name="sequence">20</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="tax_group_id" ref="tax_group_qst"/>
+    </record>
+
+    <!-- Funeral items (fictional prices, 2026, before taxes). -->
+    <record id="product_transfer" model="product.product">
+        <field name="name">Transfert du défunt</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">495</field>
+        <field name="description_sale">Du lieu du décès à notre résidence funéraire, jour et nuit, dans un rayon de 50 km.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_custody" model="product.product">
+        <field name="name">Garde et réfrigération</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">295</field>
+        <field name="description_sale">Jusqu'à 7 jours.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_paperwork" model="product.product">
+        <field name="name">Démarches administratives</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">395</field>
+        <field name="description_sale">Déclaration de décès, Directeur de l'état civil, Retraite Québec et autres formulaires.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_coordination" model="product.product">
+        <field name="name">Coordination et frais administratifs</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">650</field>
+        <field name="description_sale">Directeur de funérailles attitré, planification et suivi du dossier.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_embalming" model="product.product">
+        <field name="name">Thanatopraxie</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">795</field>
+        <field name="description_sale">Soins de conservation du corps.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_presentation" model="product.product">
+        <field name="name">Soins de présentation</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">295</field>
+        <field name="description_sale">Habillage, coiffure et maquillage.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_visitation" model="product.product">
+        <field name="name">Exposition au salon (1 journée)</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">1250</field>
+        <field name="description_sale">Deux périodes d'exposition dans l'un de nos salons, personnel sur place.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_visitation_extra" model="product.product">
+        <field name="name">Journée d'exposition supplémentaire</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">950</field>
+        <field name="description_sale">Deux périodes de plus, la veille des funérailles.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_ceremony_room" model="product.product">
+        <field name="name">Cérémonie en salle avec célébrant</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">695</field>
+        <field name="description_sale">Cérémonie laïque ou religieuse dans notre chapelle, sonorisation incluse.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_ceremony_church" model="product.product">
+        <field name="name">Accompagnement à l'église</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">595</field>
+        <field name="description_sale">Coordination avec la paroisse et porteurs le jour des funérailles.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_cremation" model="product.product">
+        <field name="name">Crémation</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">595</field>
+        <field name="description_sale">Crémation dans notre crématorium, remise des cendres à la famille.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_hearse" model="product.product">
+        <field name="name">Corbillard</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">495</field>
+        <field name="description_sale">Cortège vers l'église et le cimetière.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_family_car" model="product.product">
+        <field name="name">Voiture de famille</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">395</field>
+        <field name="description_sale">Limousine pour la proche famille, jusqu'à 7 places.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_online_notice" model="product.product">
+        <field name="name">Avis de décès en ligne et espace famille</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">150</field>
+        <field name="description_sale">Page d'avis sur notre site, messages de sympathie, photos et diaporama.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_tribute_video" model="product.product">
+        <field name="name">Vidéo hommage</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">250</field>
+        <field name="description_sale">Montage de 30 à 50 photos en musique, diffusé au salon.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_webcast" model="product.product">
+        <field name="name">Webdiffusion de la cérémonie</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">295</field>
+        <field name="description_sale">Diffusion en direct et enregistrement disponible 30 jours.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_reception" model="product.product">
+        <field name="name">Réception après la cérémonie (50 personnes)</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">service</field>
+        <field name="list_price">950</field>
+        <field name="description_sale">Salle, café, sandwichs et desserts.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_urn_basic" model="product.product">
+        <field name="name">Urne de base</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">145</field>
+        <field name="description_sale">Urne en carton recyclé, couleur au choix.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_urn_maple" model="product.product">
+        <field name="name">Urne en érable</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">495</field>
+        <field name="description_sale">Bois d'érable du Québec, fini satiné, gravure du nom incluse.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_casket_rental" model="product.product">
+        <field name="name">Cercueil de location pour l'exposition</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">795</field>
+        <field name="description_sale">Cercueil en bois avec intérieur amovible pour la crémation.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_casket_cherry" model="product.product">
+        <field name="name">Cercueil en merisier</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">3495</field>
+        <field name="description_sale">Bois massif de merisier, intérieur en crêpe ivoire.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_register" model="product.product">
+        <field name="name">Registre de signatures</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">75</field>
+        <field name="description_sale">Registre relié, remis à la famille.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_bookmarks" model="product.product">
+        <field name="name">Signets commémoratifs (100)</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">150</field>
+        <field name="description_sale">Avec photo et texte au choix.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_keepsake" model="product.product">
+        <field name="name">Bijou cinéraire</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">225</field>
+        <field name="description_sale">Pendentif en acier pouvant contenir une petite quantité de cendres.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_casket_flowers" model="product.product">
+        <field name="name">Arrangement floral pour le cercueil</field>
+        <field name="type">consu</field>
+        <field name="funeral_item_type">good</field>
+        <field name="list_price">395</field>
+        <field name="description_sale">Fleurs fraîches de saison.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
+    </record>
+    <record id="product_death_certificate" model="product.product">
+        <field name="name">Copie de l'acte de décès</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">disbursement</field>
+        <field name="list_price">35</field>
+        <field name="description_sale">Frais du Directeur de l'état civil, payés pour votre compte.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="product_newspaper_notice" model="product.product">
+        <field name="name">Avis de décès dans le journal régional</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">disbursement</field>
+        <field name="list_price">425</field>
+        <field name="description_sale">Parution d'un avis avec photo, tarif du journal.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="product_cemetery_fees" model="product.product">
+        <field name="name">Frais de cimetière : ouverture et fermeture de la fosse</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">disbursement</field>
+        <field name="list_price">1150</field>
+        <field name="description_sale">Tarif du cimetière, payé pour votre compte.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="product_parish_fees" model="product.product">
+        <field name="name">Offrande à la paroisse</field>
+        <field name="type">service</field>
+        <field name="funeral_item_type">disbursement</field>
+        <field name="list_price">300</field>
+        <field name="description_sale">Honoraires de la paroisse pour la célébration.</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="invoice_policy">order</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <!-- Packages offered in pre-arrangement. -->
+    <record id="package_direct_cremation" model="sale.order.template">
+        <field name="name">Crémation directe</field>
+        <field name="sequence">10</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="is_prearrangement_offer" eval="True"/>
+        <field name="public_description">L'essentiel, sans exposition : transfert, démarches, crémation et urne. La famille peut organiser un hommage plus tard.</field>
+        <field name="require_signature" eval="True"/>
+        <field name="number_of_days">30</field>
+        <field name="note">&lt;p&gt;Exemple fictif : Les Trois-Saules est une maison funéraire de démonstration. Prix fixés au contrat, sans indexation.&lt;/p&gt;</field>
+    </record>
+    <record id="package_direct_cremation_line_10" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">10</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Services</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_direct_cremation_line_20" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">20</field>
+        <field name="product_id" ref="product_transfer"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_30" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">30</field>
+        <field name="product_id" ref="product_custody"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_40" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">40</field>
+        <field name="product_id" ref="product_paperwork"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_50" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">50</field>
+        <field name="product_id" ref="product_coordination"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_60" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">60</field>
+        <field name="product_id" ref="product_cremation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_70" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">70</field>
+        <field name="product_id" ref="product_online_notice"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_80" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">80</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Biens</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_direct_cremation_line_90" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">90</field>
+        <field name="product_id" ref="product_urn_basic"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_100" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">100</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Débours payés à des tiers</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_direct_cremation_line_110" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">110</field>
+        <field name="product_id" ref="product_death_certificate"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_120" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">120</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Options</field>
+        <field name="is_optional" eval="True"/>
+    </record>
+    <record id="package_direct_cremation_line_130" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">130</field>
+        <field name="product_id" ref="product_urn_maple"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_140" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">140</field>
+        <field name="product_id" ref="product_keepsake"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_direct_cremation_line_150" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_direct_cremation"/>
+        <field name="sequence">150</field>
+        <field name="product_id" ref="product_tribute_video"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation" model="sale.order.template">
+        <field name="name">Crémation avec exposition</field>
+        <field name="sequence">20</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="is_prearrangement_offer" eval="True"/>
+        <field name="public_description">Une journée d'exposition au salon, une cérémonie dans notre chapelle, puis la crémation.</field>
+        <field name="require_signature" eval="True"/>
+        <field name="number_of_days">30</field>
+        <field name="note">&lt;p&gt;Exemple fictif : Les Trois-Saules est une maison funéraire de démonstration. Prix fixés au contrat, sans indexation.&lt;/p&gt;</field>
+    </record>
+    <record id="package_cremation_visitation_line_10" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">10</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Services</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_cremation_visitation_line_20" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">20</field>
+        <field name="product_id" ref="product_transfer"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_30" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">30</field>
+        <field name="product_id" ref="product_paperwork"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_40" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">40</field>
+        <field name="product_id" ref="product_coordination"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_50" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">50</field>
+        <field name="product_id" ref="product_embalming"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_60" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">60</field>
+        <field name="product_id" ref="product_presentation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_70" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">70</field>
+        <field name="product_id" ref="product_visitation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_80" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">80</field>
+        <field name="product_id" ref="product_ceremony_room"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_90" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">90</field>
+        <field name="product_id" ref="product_cremation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_100" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">100</field>
+        <field name="product_id" ref="product_online_notice"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_110" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">110</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Biens</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_cremation_visitation_line_120" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">120</field>
+        <field name="product_id" ref="product_casket_rental"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_130" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">130</field>
+        <field name="product_id" ref="product_urn_maple"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_140" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">140</field>
+        <field name="product_id" ref="product_register"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_150" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">150</field>
+        <field name="product_id" ref="product_bookmarks"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_160" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">160</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Débours payés à des tiers</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_cremation_visitation_line_170" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">170</field>
+        <field name="product_id" ref="product_death_certificate"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_180" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">180</field>
+        <field name="product_id" ref="product_newspaper_notice"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_190" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">190</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Options</field>
+        <field name="is_optional" eval="True"/>
+    </record>
+    <record id="package_cremation_visitation_line_200" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">200</field>
+        <field name="product_id" ref="product_tribute_video"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_210" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">210</field>
+        <field name="product_id" ref="product_webcast"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_220" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">220</field>
+        <field name="product_id" ref="product_reception"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_230" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">230</field>
+        <field name="product_id" ref="product_casket_flowers"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_cremation_visitation_line_240" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_cremation_visitation"/>
+        <field name="sequence">240</field>
+        <field name="product_id" ref="product_keepsake"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial" model="sale.order.template">
+        <field name="name">Inhumation traditionnelle</field>
+        <field name="sequence">30</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="is_prearrangement_offer" eval="True"/>
+        <field name="public_description">Deux jours d'exposition, funérailles à l'église et inhumation au cimetière, avec cortège.</field>
+        <field name="require_signature" eval="True"/>
+        <field name="number_of_days">30</field>
+        <field name="note">&lt;p&gt;Exemple fictif : Les Trois-Saules est une maison funéraire de démonstration. Prix fixés au contrat, sans indexation.&lt;/p&gt;</field>
+    </record>
+    <record id="package_traditional_burial_line_10" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">10</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Services</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_traditional_burial_line_20" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">20</field>
+        <field name="product_id" ref="product_transfer"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_30" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">30</field>
+        <field name="product_id" ref="product_paperwork"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_40" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">40</field>
+        <field name="product_id" ref="product_coordination"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_50" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">50</field>
+        <field name="product_id" ref="product_embalming"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_60" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">60</field>
+        <field name="product_id" ref="product_presentation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_70" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">70</field>
+        <field name="product_id" ref="product_visitation"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_80" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">80</field>
+        <field name="product_id" ref="product_visitation_extra"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_90" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">90</field>
+        <field name="product_id" ref="product_ceremony_church"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_100" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">100</field>
+        <field name="product_id" ref="product_hearse"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_110" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">110</field>
+        <field name="product_id" ref="product_family_car"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_120" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">120</field>
+        <field name="product_id" ref="product_online_notice"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_130" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">130</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Biens</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_traditional_burial_line_140" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">140</field>
+        <field name="product_id" ref="product_casket_cherry"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_150" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">150</field>
+        <field name="product_id" ref="product_register"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_160" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">160</field>
+        <field name="product_id" ref="product_bookmarks"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_170" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">170</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Débours payés à des tiers</field>
+        <field name="is_optional" eval="False"/>
+    </record>
+    <record id="package_traditional_burial_line_180" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">180</field>
+        <field name="product_id" ref="product_death_certificate"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_190" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">190</field>
+        <field name="product_id" ref="product_newspaper_notice"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_200" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">200</field>
+        <field name="product_id" ref="product_cemetery_fees"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_210" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">210</field>
+        <field name="product_id" ref="product_parish_fees"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_220" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">220</field>
+        <field name="display_type">line_section</field>
+        <field name="name">Options</field>
+        <field name="is_optional" eval="True"/>
+    </record>
+    <record id="package_traditional_burial_line_230" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">230</field>
+        <field name="product_id" ref="product_tribute_video"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_240" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">240</field>
+        <field name="product_id" ref="product_webcast"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_250" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">250</field>
+        <field name="product_id" ref="product_reception"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+    <record id="package_traditional_burial_line_260" model="sale.order.template.line">
+        <field name="sale_order_template_id" ref="package_traditional_burial"/>
+        <field name="sequence">260</field>
+        <field name="product_id" ref="product_casket_flowers"/>
+        <field name="product_uom_qty">1</field>
+    </record>
+</odoo>

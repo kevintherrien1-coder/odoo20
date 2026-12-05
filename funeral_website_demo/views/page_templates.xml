@@ -30,7 +30,7 @@
                                 <p class="o_ts_lead">Funérailles, crémation et préarrangements : une équipe locale qui prend le temps de vous écouter et s'occupe de tout, à votre rythme.</p>
                                 <div class="o_ts_actions">
                                     <a href="/avis-de-deces" class="btn btn-lg o_ts_btn">Consulter les avis de décès</a>
-                                    <a href="/services#prearrangements" class="btn btn-lg o_ts_btn_ghost">Planifier à l'avance</a>
+                                    <a href="/prearrangement" class="btn btn-lg o_ts_btn_ghost">Planifier à l'avance</a>
                                 </div>
                             </div>
                             <div class="col-lg-5 d-none d-lg-block">
@@ -232,7 +232,8 @@
                                     <li>Sommes déposées en fidéicommis, comme l'exige la loi au Québec</li>
                                     <li>Contrat modifiable et transférable si vous déménagez</li>
                                 </ul>
-                                <a href="/nous-joindre" class="btn o_ts_btn mt-3">Prendre rendez-vous</a>
+                                <a href="/prearrangement" class="btn o_ts_btn mt-3">Voir les forfaits et faire une demande en ligne</a>
+                                <a href="/nous-joindre" class="btn o_ts_btn_ghost mt-3">Prendre rendez-vous</a>
                             </div>
                         </div>
                     </div>

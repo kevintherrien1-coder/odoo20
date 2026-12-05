@@ -31,6 +31,7 @@ class TestFuneralWebsiteDemo(HttpCase):
         pages = {
             '/': 'Honorer une vie',
             '/services': 'Préarrangements',
+            '/prearrangement': 'Crémation directe',
             '/a-propos': 'Notre histoire',
             '/nous-joindre': 'ts_contact_form',
             '/nous-joindre/merci': 'Merci de nous avoir écrit',

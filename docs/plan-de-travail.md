@@ -86,14 +86,24 @@ On commite après chaque étape. Tests :
   développement : société passée en CAD et au Canada (Québec) après suppression des 4 paiements de
   test des fleurs (accord de Kevin). Pas fait : registre de l'OPC, versements, dépôt réel en
   fiducie (comptabilité), mentions vérifiées par un juriste.
+- **Espace famille simplifié pour les aînés** (5 décembre, `funeral_portal` 20.0.1.6.0,
+  `funeral_album` 20.0.1.4.0, `funeral_portal_shop` 20.0.1.1.0 ; maquette validée par Kevin :
+  https://claude.ai/artifact/2bTZAvWPEbhcmPDL58ZUKq) : accueil = la seule chose urgente et 4 gros
+  boutons ; un écran par tâche (`/messages` un à la fois, `/quand`, `/photos`, `/inviter` en
+  3 questions, `/avis` relire puis confirmer, `/declaration` en 6 pages, `/demarches` une à la
+  fois, `/autres`, `/aide`, `/merci`). La famille ne modifie plus la liste des proches de l'avis
+  ni la fiche : elle écrit la correction (`/verifier`) et le salon la fait. Retouche et ordre des
+  photos restent dans l'album (`/album`). Rôles affichés : « Tout faire (responsable) »,
+  « Aider : voir et ajouter des photos », « Regarder seulement ». Police Inter (locale) plutôt
+  qu'Atkinson Hyperlegible, faute de version locale.
 
 ### Reste à faire
 
 1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P10, R1
    à R3 et l'écran de salle faits (`funeral_family`, `funeral_portal`, `funeral_album`,
    `funeral_portal_shop`, `funeral_screen`) ; revue de sécurité et essais de P11 faits le
-   29 novembre. Reste : essais sur de vrais appareils et comparaison de la déclaration de décès
-   au formulaire DEC-100.
+   29 novembre. Reste : essais de l'espace simplifié avec 3 à 5 personnes de 65 ans et plus sur
+   leur propre appareil, et comparaison de la déclaration de décès au formulaire DEC-100.
 2. **Vérification dans le navigateur** de la page complète (boutons d'inspiration,
    select, reCAPTCHA avec une vraie clé).
 3. **Mise en ligne** : suivre `docs/mise-en-ligne.md` (rien n'est fait sur un serveur de

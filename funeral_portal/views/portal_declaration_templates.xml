@@ -1,175 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="portal_breadcrumbs_declaration" inherit_id="portal.portal_breadcrumbs"
-              name="Portal Breadcrumbs: death declaration">
-        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li t-if="page_name == 'funeral_declaration'" class="breadcrumb-item">
-                <a t-att-href="family_url" t-out="deceased['name']"/>
-            </li>
-            <li t-if="page_name == 'funeral_declaration'" class="breadcrumb-item active">Déclaration de décès</li>
-        </xpath>
-    </template>
-
-    <template id="portal_family_space_declaration" inherit_id="funeral_portal.portal_family_space"
+    <template id="portal_family_more_declaration" inherit_id="funeral_portal.portal_family_more"
               name="Espace famille : déclaration de décès">
-        <xpath expr="//ul[@id='o_funeral_portal_todo_list']" position="inside">
-            <t t-if="deceased['is_deceased']" t-call="funeral_portal.portal_family_declaration_summary"/>
+        <xpath expr="//div[@id='o_funeral_portal_more']" position="inside">
+            <t t-if="is_manager and deceased['is_deceased']" t-call="funeral_portal.portal_family_action"
+               action_id.f="o_funeral_portal_more_declaration" url="declaration_summary['url']" icon.f="doc"
+               label.f="La déclaration de décès"
+               hint="{ 'submitted': 'Envoyée, le salon la vérifie', 'validated': 'Validée par le salon', 'draft': 'Commencée, à terminer', }.get(declaration_summary['state'], 'Une question à la fois')"/>
         </xpath>
     </template>
 
-    <template id="portal_family_declaration_summary" name="Espace famille : état de la déclaration">
-        <li id="o_funeral_portal_declaration"
-            class="o_funeral_portal_item d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-            <span>
-                Déclaration de décès :
-                <t t-if="declaration_summary['state'] == 'submitted'">soumise, en attente du salon</t>
-                <t t-elif="declaration_summary['state'] == 'validated'">validée par le salon</t>
-                <t t-elif="declaration_summary['state'] == 'draft'">brouillon à compléter</t>
-                <t t-else="">à remplir</t>
-            </span>
-            <a t-att-href="declaration_summary['url']"
-               t-attf-class="btn btn-sm #{'btn-secondary' if declaration_summary['state'] in ('submitted', 'validated') else 'btn-primary'}">
-                <t t-if="declaration_summary['state'] in ('submitted', 'validated')">Consulter</t>
-                <t t-elif="declaration_summary['state'] == 'draft'">Continuer</t>
-                <t t-else="">Remplir</t>
-            </a>
-        </li>
-    </template>
-
-    <!-- One input of the declaration: "field" is its name, "label" its label,
-         "kind" the input type. -->
-    <template id="portal_declaration_input" name="Déclaration : champ">
-        <div t-attf-class="col-12 #{width or 'col-md-6'}">
-            <label class="form-label" t-attf-for="o_funeral_declaration_#{field}" t-out="label"/>
-            <input t-attf-id="o_funeral_declaration_#{field}" t-att-name="field" t-att-type="kind or 'text'"
-                   class="form-control" t-att-value="declaration_form[field]"
-                   t-att-maxlength="max_lengths.get(field)"
-                   t-att-min="oldest_date if kind == 'date' else None"
-                   t-att-max="today if kind == 'date' else None"/>
+    <!-- One answer of the declaration: "field" holds its name, label and kind. -->
+    <template id="portal_declaration_field" name="Déclaration : champ">
+        <t t-set="name" t-value="field['name']"/>
+        <t t-set="input_id" t-value="'o_funeral_declaration_%s' % name"/>
+        <div t-if="field['kind'] == 'checkbox'" class="o_funeral_portal_check">
+            <input t-att-id="input_id" t-att-name="name" type="checkbox" value="1"
+                   t-att-checked="'checked' if declaration_form[name] else None"/>
+            <label t-att-for="input_id" t-out="field['label']"/>
         </div>
-    </template>
-
-    <template id="portal_declaration_select" name="Déclaration : liste de choix">
-        <div class="col-12 col-md-6">
-            <label class="form-label" t-attf-for="o_funeral_declaration_#{field}" t-out="label"/>
-            <select t-attf-id="o_funeral_declaration_#{field}" t-att-name="field" class="form-select">
-                <option value="">Choisir...</option>
-                <option t-foreach="choices" t-as="choice" t-att-value="choice[0]"
-                        t-att-selected="'selected' if choice[0] == declaration_form[field] else None"
+        <div t-else="">
+            <label class="o_funeral_portal_label" t-att-for="input_id" t-out="field['label']"/>
+            <select t-if="field['kind'] == 'select'" t-att-id="input_id" t-att-name="name"
+                    class="o_funeral_portal_input">
+                <option value="">Choisir…</option>
+                <option t-foreach="choices[name]" t-as="choice" t-att-value="choice[0]"
+                        t-att-selected="'selected' if choice[0] == declaration_form[name] else None"
                         t-out="choice[1]"/>
             </select>
+            <textarea t-elif="field['kind'] == 'textarea'" t-att-id="input_id" t-att-name="name" rows="3"
+                      class="o_funeral_portal_input" t-att-maxlength="max_lengths.get(name)"
+                      t-out="declaration_form[name]"/>
+            <input t-else="" t-att-id="input_id" t-att-name="name" t-att-type="field['kind']"
+                   class="o_funeral_portal_input" t-att-value="declaration_form[name]"
+                   t-att-maxlength="max_lengths.get(name)"
+                   t-att-min="oldest_date if field['kind'] == 'date' else None"
+                   t-att-max="today if field['kind'] == 'date' else None"/>
         </div>
     </template>
 
     <template id="portal_family_declaration" name="Espace famille : déclaration de décès">
-        <t t-call="portal.portal_layout">
-            <div class="o_funeral_portal">
-                <h1 class="h3">Déclaration de décès</h1>
-                <p class="text-muted">
-                    Ces renseignements servent au salon pour déclarer le décès au Directeur de l'état civil.
-                    Remplissez-les d'après les certificats de naissance et de mariage, si vous les avez. Seuls le
-                    responsable de la famille et le salon les voient.
+        <t t-call="funeral_portal.portal_family_screen">
+            <!-- What it is for, before the first question. -->
+            <t t-if="step == 0">
+                <h1 class="o_funeral_portal_title">La déclaration de décès</h1>
+                <p class="o_funeral_portal_text">
+                    Le salon en a besoin pour déclarer le décès au Directeur de l'état civil. Seuls vous et le salon
+                    voyez ces renseignements.
                 </p>
-                <t t-call="funeral_portal.portal_family_notice" block.f="declaration"/>
-                <div t-if="declaration_state == 'submitted'" class="alert alert-info">
-                    La déclaration est soumise. Pour la corriger, communiquez avec le salon.
+                <p class="o_funeral_portal_text">
+                    On vous pose les questions par petits groupes, une page à la fois. Vos réponses sont gardées à
+                    chaque page : vous pouvez arrêter et revenir plus tard.
+                </p>
+                <p class="o_funeral_portal_text">
+                    Vous ne savez pas une réponse ? Laissez-la vide. Le salon vous aidera.
+                </p>
+                <a t-attf-href="#{declaration_url}?etape=1" class="o_funeral_portal_primary">
+                    <t t-if="declaration_state">Continuer</t>
+                    <t t-else="">Commencer</t>
+                </a>
+                <a t-if="declaration_state" t-attf-href="#{declaration_url}?etape=#{review_step}"
+                   class="o_funeral_portal_secondary">Voir mes réponses</a>
+            </t>
+            <form t-elif="question" id="o_funeral_declaration_form" method="post" t-att-action="declaration_url"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="etape" t-att-value="step"/>
+                <p class="o_funeral_portal_step">Question <t t-out="step"/> sur <t t-out="step_count"/></p>
+                <h1 class="o_funeral_portal_title" t-out="question['question']"/>
+                <p t-if="question['help']" class="o_funeral_portal_text" t-out="question['help']"/>
+                <t t-foreach="question['fields']" t-as="field">
+                    <t t-call="funeral_portal.portal_declaration_field"/>
+                </t>
+                <!-- First button: the one the Enter key presses. -->
+                <button type="submit" name="action" value="next" class="o_funeral_portal_primary">Continuer</button>
+                <button t-if="step == 5" type="submit" name="action" value="fill" class="o_funeral_portal_secondary">
+                    Reprendre les noms de la liste de l'avis
+                </button>
+                <button t-if="step &gt; 1" type="submit" name="action" value="back" class="o_funeral_portal_secondary">
+                    Revenir à la question précédente
+                </button>
+                <button type="submit" name="action" value="stop" class="o_funeral_portal_link">
+                    Arrêter et continuer plus tard
+                </button>
+            </form>
+            <t t-else="">
+                <h1 class="o_funeral_portal_title">
+                    <t t-if="is_readonly">Vos réponses</t>
+                    <t t-else="">Tout est prêt ?</t>
+                </h1>
+                <div t-if="declaration_state == 'submitted'" class="alert alert-info o_funeral_portal_notice">
+                    La déclaration est envoyée. Pour la corriger, appelez le salon.
                 </div>
-                <div t-elif="declaration_state == 'validated'" class="alert alert-info">
+                <div t-elif="declaration_state == 'validated'" class="alert alert-info o_funeral_portal_notice">
                     Le salon a validé la déclaration.
                 </div>
-                <form id="o_funeral_declaration_form" method="post" t-attf-action="#{family_url}/declaration">
+                <p t-else="" class="o_funeral_portal_text">Relisez vos réponses, puis envoyez-les au salon.</p>
+                <section t-foreach="steps" t-as="question" class="o_funeral_portal_card">
+                    <h2 class="o_funeral_portal_subtitle mb-0" t-out="question['question']"/>
+                    <dl class="o_funeral_portal_facts mb-0">
+                        <t t-foreach="question['fields']" t-as="field">
+                            <div t-if="field['display']">
+                                <dt t-out="field['label']"/>
+                                <dd class="o_funeral_portal_message" t-out="field['display']"/>
+                            </div>
+                        </t>
+                    </dl>
+                    <a t-if="not is_readonly" t-attf-href="#{declaration_url}?etape=#{question['number']}"
+                       class="o_funeral_portal_link">Modifier</a>
+                </section>
+                <form t-if="not is_readonly" method="post" t-att-action="declaration_url">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <fieldset t-att-disabled="'disabled' if is_readonly else None">
-                        <section class="card mb-3">
-                            <div class="card-body row g-2">
-                                <h2 class="h5">La personne défunte</h2>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="first_name" label.f="Prénom"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="last_name" label.f="Nom de famille"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="birth_name" label.f="Nom à la naissance, s'il diffère"/>
-                                <t t-call="funeral_portal.portal_declaration_select" field.f="sex" label.f="Sexe à l'acte de naissance" choices="sex_choices"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="birth_date" label.f="Date de naissance" kind.f="date"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="birth_place" label.f="Lieu de naissance"/>
-                                <div class="col-12">
-                                    <label class="form-label" for="o_funeral_declaration_last_address">Dernier domicile (adresse complète)</label>
-                                    <textarea id="o_funeral_declaration_last_address" name="last_address" rows="3"
-                                              class="form-control" t-att-maxlength="max_lengths['last_address']"
-                                              t-out="declaration_form['last_address']"/>
-                                </div>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="death_date" label.f="Date du décès" kind.f="date"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="death_time" label.f="Heure du décès" kind.f="time"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="death_place" label.f="Lieu du décès" width.f="col-md-12"/>
-                            </div>
-                        </section>
-                        <section class="card mb-3">
-                            <div class="card-body row g-2">
-                                <h2 class="h5">Mariage ou union civile</h2>
-                                <p class="small text-muted mb-0">
-                                    Indiquez la situation du dernier mariage ou de la dernière union civile. L'union de
-                                    fait n'en est pas un : choisissez la situation du dernier mariage, ou
-                                    « Célibataire ».
-                                </p>
-                                <t t-call="funeral_portal.portal_declaration_select" field.f="marital_status" label.f="État matrimonial" choices="marital_choices"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="union_date" label.f="Date du mariage ou de l'union" kind.f="date"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="union_place" label.f="Lieu du mariage ou de l'union"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="dissolution_date" label.f="Date de la dissolution (divorce)" kind.f="date"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="judgment_number" label.f="Numéro du jugement (divorce au Québec)"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="dissolution_place" label.f="Province ou pays, si hors Québec"/>
-                            </div>
-                        </section>
-                        <section class="card mb-3">
-                            <div class="card-body row g-2">
-                                <h2 class="h5">Conjoint ou ex-conjoint</h2>
-                                <p class="small text-muted mb-0">Mariage ou union civile seulement.</p>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="spouse_first_name" label.f="Prénom"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="spouse_birth_name" label.f="Nom de famille à la naissance"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="spouse_birth_date" label.f="Date de naissance" kind.f="date"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="spouse_birth_place" label.f="Lieu de naissance"/>
-                                <div class="col-12">
-                                    <div class="form-check">
-                                        <input id="o_funeral_declaration_spouse_unknown" name="spouse_unknown"
-                                               type="checkbox" value="1" class="form-check-input"
-                                               t-att-checked="'checked' if declaration_form['spouse_unknown'] else None"/>
-                                        <label class="form-check-label" for="o_funeral_declaration_spouse_unknown">
-                                            Je ne connais pas les renseignements sur l'ex-conjoint
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                        <section class="card mb-3">
-                            <div class="card-body row g-2">
-                                <h2 class="h5">Parents</h2>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="father_first_name" label.f="Prénom du père (ou premier parent)"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="father_last_name" label.f="Nom de famille"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="mother_first_name" label.f="Prénom de la mère (ou second parent)"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="mother_birth_name" label.f="Nom de famille à la naissance"/>
-                            </div>
-                        </section>
-                        <section class="card mb-3">
-                            <div class="card-body row g-2">
-                                <h2 class="h5">Déclarant</h2>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="declarant_name" label.f="Nom complet"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="declarant_relation" label.f="Lien avec la personne défunte"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="declarant_phone" label.f="Téléphone" kind.f="tel"/>
-                                <t t-call="funeral_portal.portal_declaration_input" field.f="declarant_email" label.f="Courriel" kind.f="email"/>
-                            </div>
-                        </section>
-                        <div t-if="not is_readonly" class="d-flex flex-wrap gap-2">
-                            <!-- First button: the one the Enter key presses. -->
-                            <button type="submit" name="action" value="save" class="btn btn-secondary">
-                                Enregistrer le brouillon
-                            </button>
-                            <button type="submit" name="action" value="submit" class="btn btn-primary">
-                                Soumettre au salon
-                            </button>
-                            <button type="submit" name="action" value="fill" class="btn btn-link">
-                                Reprendre les noms de la liste de l'avis
-                            </button>
-                        </div>
-                    </fieldset>
+                    <input type="hidden" name="etape" t-att-value="review_step"/>
+                    <button type="submit" name="action" value="submit" class="o_funeral_portal_primary">
+                        Envoyer au salon
+                    </button>
                 </form>
-                <p class="mt-3"><a t-att-href="family_url">Retour à l'espace famille</a></p>
-            </div>
+                <a t-att-href="family_url" class="o_funeral_portal_secondary">Revenir à l'accueil</a>
+            </t>
         </t>
     </template>
 </odoo>

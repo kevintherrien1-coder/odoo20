@@ -68,23 +68,40 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         self._login(self.reader)
         response = self.url_open(self.url)
         self.assertEqual(response.status_code, 200)
-        page = response.text
-        self.assertIn('Jeanne Tremblay', page)
+        home = response.text
+        self.assertIn('Jeanne Tremblay', home)
+        self.assertIn('2 message(s) de sympathie', home)
+        self.assertIn(self.url + '/quand', home)
+        page = self.url_open(self.url + '/quand').text
         self.assertIn('Salon des Pins', page)
         self.assertIn('/rassemblement/%d.ics' % self.upcoming.id, page)
         self.assertNotIn('/rassemblement/%d.ics' % self.past.id, page)
         self.assertNotIn('/rassemblement/%d.ics' % self.hidden.id, page)
         self.assertNotIn('Note interne', page)
+        page = self.url_open(self.url + '/messages?tous=1').text
         self.assertIn('Message public', page)
         self.assertIn('Message pour la famille', page)
         self.assertNotIn('Message en attente', page)
         self.assertNotIn('voisine@example.com', page)
 
+    def test_messages_one_at_a_time(self):
+        self._login(self.reader)
+        first = self.url_open(self.url + '/messages').text
+        self.assertIn('Message 1 sur 2', first)
+        self.assertIn('/messages?n=2', first)
+        last = self.url_open(self.url + '/messages?n=2').text
+        self.assertIn('Message 2 sur 2', last)
+        self.assertIn('Vous avez lu tous les messages', last)
+        # Out of range: the nearest message.
+        self.assertIn('Message 2 sur 2', self.url_open(self.url + '/messages?n=9').text)
+
     def test_reader_cannot_manage_access(self):
         self._login(self.reader)
         page = self.url_open(self.url).text
-        self.assertNotIn('o_funeral_portal_invite', page)
+        self.assertNotIn('/inviter', page)
         self.assertNotIn('manon@example.com', page)
+        self.assertEqual(self.url_open(self.url + '/inviter').status_code, 404)
+        self.assertEqual(self.url_open(self.url + '/personnes').status_code, 404)
         self.assertEqual(self._invite().status_code, 404)
         response = self._post('/proches/%d/role' % self.reader_member.id, portal_role='contributor')
         self.assertEqual(response.status_code, 404)
@@ -93,7 +110,8 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
     def test_other_family_space_is_not_found(self):
         self._login(self.manager)
         url = '/my/defunt/%d' % self.other_deceased.id
-        for path in ('', '/photo', '/rassemblement/%d.ics' % self.upcoming.id):
+        for path in ('', '/photo', '/rassemblement/%d.ics' % self.upcoming.id, '/messages', '/quand',
+                     '/aide', '/autres', '/verifier', '/avis', '/inviter', '/personnes'):
             self.assertEqual(self.url_open(url + path).status_code, 404, path)
 
     def test_employee_previews_the_family_space_read_only(self):
@@ -103,15 +121,15 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         page = self.url_open(self.url)
         self.assertEqual(page.status_code, 200)
         self.assertIn('Aperçu employé', page.text)
-        self.assertIn('Message public', page.text)
+        self.assertIn('Message public', self.url_open(self.url + '/messages?tous=1').text)
         # Nothing the family manager does is open to the preview.
         self.assertNotIn('/proches/', page.text)
         self.assertNotIn('Courriel récapitulatif', page.text)
         self.assertEqual(self.url_open(self.url + '/declaration').status_code, 404)
-        response = self.url_open(self.url + '/renseignements', data={
-            'csrf_token': self.csrf_token(), 'death_place': 'Ailleurs'})
+        response = self.url_open(self.url + '/correction', data={
+            'csrf_token': self.csrf_token(), 'correction': 'Ailleurs'})
         self.assertEqual(response.status_code, 404)
-        self.assertFalse(self.deceased.death_place)
+        self.assertNotIn('Ailleurs', ' '.join(self.deceased.message_ids.mapped('body')))
         self.assertFalse(self.Member.search([('partner_id', '=', employee.partner_id.id)]))
 
     def test_removed_access_is_effective_at_once(self):
@@ -165,6 +183,45 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         self.assertEqual(member.portal_role, 'contributor')
         self.assertTrue(self._mails_to(partner))
         self.assertIn('Sophie Roy', response.text)
+
+    def test_manager_invites_in_three_questions(self):
+        self._login(self.manager)
+        answers = {'first_name': 'Sophie', 'last_name': 'Roy', 'relation': 'child'}
+        page = self._post('/inviter', step='1', **answers).text
+        self.assertIn('Question 2 sur 3', page)
+        self.assertIn('value="Sophie"', page)
+        page = self._post('/inviter', step='2', email='pas-un-courriel', **answers).text
+        self.assertIn('Question 2 sur 3', page)
+        self.assertIn('alert-danger', page)
+        page = self._post('/inviter', step='2', email='sophie@example.com', **answers).text
+        self.assertIn('Question 3 sur 3', page)
+        self.assertIn('Regarder seulement', page)
+        # Naming a manager stays with the funeral home.
+        self.assertNotIn('value="manager"', page)
+        self.assertFalse(self._new_relative())
+        response = self._post('/inviter', step='3', email='sophie@example.com', portal_role='contributor',
+                              **answers)
+        self.assertTrue(response.url.endswith('/merci'))
+        self.assertIn('Sophie Roy', response.text)
+        member = self.deceased.family_member_ids.filtered(lambda m: m.partner_id == self._new_relative())
+        self.assertEqual(member.portal_role, 'contributor')
+
+    def test_invitation_questions_go_back_and_refuse_a_manager(self):
+        self._login(self.manager)
+        answers = {'first_name': 'Sophie', 'last_name': 'Roy', 'relation': 'child', 'email': 'sophie@example.com'}
+        page = self._post('/inviter', step='2', back='1', **answers).text
+        self.assertIn('Question 1 sur 3', page)
+        self.assertIn('value="sophie@example.com"', page)
+        page = self._post('/inviter', step='3', portal_role='manager', **answers).text
+        self.assertIn('alert-danger', page)
+        self.assertFalse(self._new_relative())
+
+    def test_manager_sees_the_people_invited(self):
+        self._login(self.manager)
+        page = self.url_open(self.url + '/personnes').text
+        self.assertIn('Remi', page)
+        self.assertIn('/proches/%d/role' % self.reader_member.id, page)
+        self.assertIn('Regarder seulement', page)
 
     def test_manager_cannot_read_the_invitation(self):
         self._login(self.manager)

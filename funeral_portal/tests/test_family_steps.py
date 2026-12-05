@@ -30,15 +30,17 @@ class TestFamilySteps(FamilyCommon, HttpCase):
 
     def test_manager_reads_and_ticks_the_list(self):
         self._login(self.manager)
-        page = self.url_open(self.url + '/demarches').text
+        page = self.url_open(self.url + '/demarches?liste=1').text
         self.assertIn('Prévenir &lt;le club&gt;', page)
         self.assertIn('href="https://exemple.test/club"', page)
-        self.assertIn(self.url + '/demarches', self.url_open(self.url).text)
-        self._tick(self.manager)
+        self.assertIn(self.url + '/demarches', self.url_open(self.url + '/autres').text)
+        response = self._tick(self.manager)
+        # Back to the next step left to do.
+        self.assertTrue(response.url.endswith('/demarches'))
         self._tick(self.manager)
         self.assertEqual(self._done().step_id, self.step)
         self.assertEqual(self._done().done_by_id, self.manager.partner_id)
-        self.assertIn('1 sur', ' '.join(self.url_open(self.url).text.split()).replace('<t>', ''))
+        self.assertIn('1 faites sur', ' '.join(self.url_open(self.url + '/autres').text.split()))
         self._tick(self.manager, done='0')
         self.assertFalse(self._done())
 
@@ -46,8 +48,24 @@ class TestFamilySteps(FamilyCommon, HttpCase):
         self._login(self.reader)
         self.assertEqual(self.url_open(self.url + '/demarches').status_code, 404)
         self.assertEqual(self._tick(self.reader).status_code, 404)
-        self.assertNotIn('/demarches', self.url_open(self.url).text)
+        self.assertNotIn('/demarches', self.url_open(self.url + '/autres').text)
         self.assertFalse(self._done())
+
+    def test_steps_come_one_at_a_time(self):
+        second = self.env['ofunero.family.step'].create({'name': 'Aviser la banque', 'sequence': 999})
+        self._login(self.manager)
+        steps = self.env['ofunero.family.step'].search([])
+        first = steps[0]
+        page = self.url_open(self.url + '/demarches').text
+        self.assertIn('Prochaine démarche', page)
+        self.assertIn('/demarches?n=%d' % steps[1].id, page)
+        self.assertIn('/demarches?liste=1', page)
+        self._tick(self.manager, step=first)
+        page = self.url_open(self.url + '/demarches').text
+        self.assertIn('/demarches/%d' % steps[1].id, page)
+        list_page = self.url_open(self.url + '/demarches?liste=1').text
+        self.assertIn('Aviser la banque', list_page)
+        self.assertIn('/demarches/%d' % second.id, list_page)
 
     def test_other_family_is_not_found(self):
         other = '/my/defunt/%d' % self.other_deceased.id

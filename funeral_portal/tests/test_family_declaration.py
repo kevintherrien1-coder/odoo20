@@ -51,6 +51,8 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
         self._login()
         response = self.url_open(self.url)
         self.assertEqual(response.status_code, 200)
+        self.assertIn('Commencer', response.text)
+        response = self.url_open(self.url + '?etape=6')
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         # Proposed from the manager's own contact.
         self.assertIn('value="manon@example.com"', response.text)
@@ -60,10 +62,10 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
     def test_names_of_the_deceased_are_not_asked_again(self):
         self._login()
         for expected in ('value="Jeanne"', 'value="Tremblay"'):
-            self.assertIn(expected, self.url_open(self.url).text)
+            self.assertIn(expected, self.url_open(self.url + '?etape=1').text)
         # A draft saved without them still proposes them.
         self._post(birth_place='Alma')
-        page = self.url_open(self.url).text
+        page = self.url_open(self.url + '?etape=1').text
         self.assertIn('value="Jeanne"', page)
         self.assertIn('value="Tremblay"', page)
         self.assertFalse(self._declaration().first_name)
@@ -89,7 +91,7 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
 
     def test_incomplete_declaration_stays_a_draft(self):
         response = self._post(action='submit', first_name='Jeanne')
-        self.assertIn('Avant de soumettre', response.text)
+        self.assertIn('il manque :', response.text)
         self.assertEqual(self._declaration().state, 'draft')
         self.assertEqual(self._declaration().first_name, 'Jeanne')
         self.assertFalse(self.deceased.activity_ids)
@@ -100,10 +102,29 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
             {'declarant_email': 'pas-un-courriel'}, {'birth_place': 'x' * 200},
             {'birth_date': '2000-01-01', 'death_date': '1990-01-01'},
         ):
-            response = self._post(**{'spouse_first_name': 'Gardé', **values})
+            response = self._post(action='next', etape='4', **{'spouse_first_name': 'Gardé', **values})
             self.assertIn('alert-danger', response.text, values)
             self.assertIn('value="Gardé"', response.text, values)
             self.assertFalse(self._declaration(), values)
+
+    def test_one_question_at_a_time(self):
+        response = self._post(action='next', etape='1', first_name='Jeanne', birth_place='Alma')
+        self.assertTrue(response.url.endswith('?etape=2'))
+        self.assertIn('Question 2 sur 6', response.text)
+        response = self._post(action='back', etape='2', death_place='Alma')
+        self.assertTrue(response.url.endswith('?etape=1'))
+        declaration = self._declaration()
+        self.assertEqual(declaration.birth_place, 'Alma')
+        self.assertEqual(declaration.death_place, 'Alma')
+        # A screen saves only its own answers.
+        self._post(action='next', etape='3', marital_status='widowed')
+        self.assertEqual(self._declaration().birth_place, 'Alma')
+        response = self._post(action='stop', etape='3')
+        self.assertTrue(response.url.endswith('/merci'))
+        self.assertIn('Vos réponses sont gardées', response.text)
+        review = self.url_open(self.url + '?etape=7').text
+        self.assertIn('Envoyer au salon', review)
+        self.assertIn('Veuf', review)
 
     def test_funeral_home_fields_are_ignored(self):
         self._post(state='validated', disposition_mode='burial', disposition_place='Ailleurs',

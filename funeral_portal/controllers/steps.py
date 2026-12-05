@@ -40,28 +40,41 @@ class FamilyStepsPortal(FamilyPortal):
 
     @http.route('/my/defunt/<int:case_id>/demarches', type='http', auth='user', website=True,
                 sitemap=False)
-    def family_steps(self, case_id, **kwargs):
+    def family_steps(self, case_id, n='', liste='', **kwargs):
+        """The next step to do, alone on its screen; the whole list on request."""
         member = self._get_family_member(case_id, manager=True)
-        deceased = member.case_id
-        values = self._prepare_family_layout_values()
+        values = self._prepare_family_screen_values(member, back_path='/autres')
+        steps = self._get_family_steps(member)
+        open_steps = [step for step in steps if not step['is_done']]
+        current = next((step for step in steps if n.isdecimal() and step['id'] == int(n)), None)
+        current = current or (open_steps[0] if open_steps else None)
+        later = None
+        if current and not current['is_done']:
+            # The next step left to do, after this one, round the list.
+            position = open_steps.index(current)
+            others = open_steps[position + 1:] + open_steps[:position]
+            later = others[0] if others else None
         values.update({
-            'page_name': 'funeral_steps',
-            'family_url': '/my/defunt/%d' % deceased.id,
-            'deceased': {'name': deceased.deceased_name},
-            'steps': self._get_family_steps(member),
-            'notice': request.session.pop(NOTICE_KEY, None),
+            'steps': steps,
+            'show_list': bool(liste),
+            'current_step': current,
+            'later_step': later,
+            'done_count': len(steps) - len(open_steps),
+            'progress': round(100 * (len(steps) - len(open_steps)) / len(steps)) if steps else 0,
         })
-        return request.render('funeral_portal.portal_family_steps', values)
+        return self._render_screen('funeral_portal.portal_family_steps', values)
 
     @http.route('/my/defunt/<int:case_id>/demarches/<int:step_id>', type='http', auth='user',
                 website=True, methods=['POST'], sitemap=False)
-    def family_set_step(self, case_id, step_id, done='', **kwargs):
+    def family_set_step(self, case_id, step_id, done='', liste='', **kwargs):
         member = self._get_family_member(case_id, manager=True)
         step = member.env['ofunero.family.step'].search([('id', '=', step_id)])
         if not step:
             raise NotFound()
         member._set_step_done(step, done == '1')
-        return request.redirect('/my/defunt/%d/demarches#o_funeral_step_%d' % (case_id, step.id))
+        if liste:
+            return request.redirect('/my/defunt/%d/demarches?liste=1#o_funeral_step_%d' % (case_id, step.id))
+        return request.redirect('/my/defunt/%d/demarches' % case_id)
 
     @http.route('/my/defunt/<int:case_id>/courriels', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
@@ -74,4 +87,4 @@ class FamilyStepsPortal(FamilyPortal):
             'level': 'success',
             'message': request.env._("Votre choix est enregistré."),
         }
-        return request.redirect('/my/defunt/%d#o_funeral_portal_digest' % case_id)
+        return request.redirect('/my/defunt/%d/autres#o_funeral_portal_digest' % case_id)

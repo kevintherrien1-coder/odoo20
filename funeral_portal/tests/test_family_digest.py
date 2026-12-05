@@ -82,7 +82,7 @@ class TestFamilyDigest(FamilyCommon, HttpCase):
 
     def test_relative_chooses_to_receive_it(self):
         self.authenticate(self.reader.login, self.reader.login + '-password')
-        self.assertIn('Ne plus le recevoir', self.url_open(self.url).text)
+        self.assertIn('Ne plus le recevoir', self.url_open(self.url + '/autres').text)
         self.url_open(self.url + '/courriels', data={'csrf_token': self.csrf_token(), 'digest': '0'})
         self.assertFalse(self.member.digest_enabled)
         self.url_open(self.url + '/courriels', data={'csrf_token': self.csrf_token(), 'digest': '1'})

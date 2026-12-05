@@ -25,11 +25,18 @@ class TestFamilyObituaryApproval(FamilyCommon, HttpCase):
         self.assertEqual(self.deceased.obituary_approval_state, 'requested')
         self.assertTrue(self._mails_to(self.manager.partner_id))
         self.authenticate(self.manager.login, self.manager.login + '-password')
-        page = self.url_open(self.url).text
+        home = self.url_open(self.url).text
+        self.assertIn('Une chose vous attend', home)
+        self.assertIn('href="%s/avis"' % self.url, home)
+        page = self.url_open(self.url + '/avis').text
         self.assertIn('Texte de l avis.', page)
-        self.assertIn('Approuver et publier', page)
+        self.assertIn('Oui, tout est correct', page)
+        self.assertIn('/avis/approbation', self.url_open(self.url + '/avis?etape=confirmer').text)
         self.assertFalse(self.deceased.obituary_published)
-        self._post(self.manager, '/avis/approbation')
+        response = self._post(self.manager, '/avis/approbation')
+        self.assertTrue(response.url.endswith('/merci'))
+        self.assertIn('avis est publié', response.text)
+        self.assertNotIn('href="%s/avis"' % self.url, self.url_open(self.url).text)
         self.assertEqual(self.deceased.obituary_approval_state, 'approved')
         self.assertEqual(self.deceased.obituary_approved_by_id, self.manager.partner_id)
         # The approval publishes it.

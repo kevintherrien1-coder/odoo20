@@ -1,94 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="portal_breadcrumbs_steps" inherit_id="portal.portal_breadcrumbs"
-              name="Portal Breadcrumbs: procedures">
-        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li t-if="page_name == 'funeral_steps'" class="breadcrumb-item">
-                <a t-att-href="family_url" t-out="deceased['name']"/>
-            </li>
-            <li t-if="page_name == 'funeral_steps'" class="breadcrumb-item active">Démarches</li>
-        </xpath>
-    </template>
-
-    <template id="portal_family_space_steps" inherit_id="funeral_portal.portal_family_space"
+    <template id="portal_family_more_steps" inherit_id="funeral_portal.portal_family_more"
               name="Espace famille : démarches et courriels">
-        <xpath expr="//ul[@id='o_funeral_portal_todo_list']" position="inside">
-            <t t-if="deceased['is_deceased']" t-call="funeral_portal.portal_family_steps_summary"/>
+        <xpath expr="//div[@id='o_funeral_portal_more']" position="inside">
+            <t t-if="is_manager and deceased['is_deceased']" t-call="funeral_portal.portal_family_action"
+               action_id.f="o_funeral_portal_more_steps" url="steps_summary['url']" icon.f="check"
+               label.f="Les démarches à faire"
+               hint="'%s faites sur %s' % (steps_summary['done_count'], steps_summary['count'])"/>
         </xpath>
-        <xpath expr="//aside[@id='o_funeral_portal_side']" position="inside">
+        <xpath expr="//div[@id='o_funeral_portal_more']" position="after">
             <t t-if="not is_staff_preview" t-call="funeral_portal.portal_family_digest"/>
         </xpath>
     </template>
 
-    <template id="portal_family_steps_summary" name="Espace famille : avancement des démarches">
-        <li id="o_funeral_portal_steps"
-            class="o_funeral_portal_item d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-            <span>
-                Démarches après le décès :
-                <t t-out="steps_summary['done_count']"/> sur <t t-out="steps_summary['count']"/> faites
-            </span>
-            <a t-att-href="steps_summary['url']" class="btn btn-sm btn-secondary">Voir la liste</a>
-        </li>
-    </template>
-
     <template id="portal_family_digest" name="Espace famille : courriel récapitulatif">
-        <section id="o_funeral_portal_digest" class="card">
-            <div class="card-body">
-                <h2 class="h5 card-title">Courriel récapitulatif</h2>
-                <t t-call="funeral_portal.portal_family_notice" block.f="digest"/>
-                <p class="small">
-                    <t t-if="digest_enabled">Vous recevez un courriel quand il y a du nouveau.</t>
-                    <t t-else="">Vous ne recevez pas ce courriel.</t>
-                </p>
-                <form method="post" t-attf-action="#{family_url}/courriels">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <button t-if="digest_enabled" type="submit" name="digest" value="0"
-                            class="btn btn-sm btn-secondary">Ne plus le recevoir</button>
-                    <button t-else="" type="submit" name="digest" value="1"
-                            class="btn btn-sm btn-primary">Le recevoir</button>
-                </form>
-            </div>
+        <section id="o_funeral_portal_digest" class="o_funeral_portal_card">
+            <h2 class="o_funeral_portal_subtitle mb-0">
+                <t t-call="funeral_portal.portal_family_icon" icon.f="mail"/> Courriel récapitulatif
+            </h2>
+            <p class="mb-0">
+                <t t-if="digest_enabled">Vous recevez un courriel quand il y a du nouveau.</t>
+                <t t-else="">Vous ne recevez pas ce courriel.</t>
+            </p>
+            <form method="post" t-attf-action="#{family_url}/courriels">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button t-if="digest_enabled" type="submit" name="digest" value="0"
+                        class="o_funeral_portal_secondary">Ne plus le recevoir</button>
+                <button t-else="" type="submit" name="digest" value="1"
+                        class="o_funeral_portal_primary">Le recevoir</button>
+            </form>
         </section>
     </template>
 
     <template id="portal_family_steps" name="Espace famille : démarches">
-        <t t-call="portal.portal_layout">
-            <div class="o_funeral_portal">
-                <h1 class="h3">Démarches après un décès</h1>
-                <p class="text-muted">
-                    Un aide-mémoire pour ne rien oublier. Selon la situation, certaines démarches ne vous
-                    concernent pas. Les pages officielles font foi.
-                </p>
-                <p t-if="not steps" class="text-muted">Aucune démarche dans la liste.</p>
-                <ul class="list-unstyled">
-                    <li t-foreach="steps" t-as="step" t-attf-id="o_funeral_step_#{step['id']}"
-                        class="card mb-2">
-                        <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-md-start">
-                            <div class="flex-grow-1">
-                                <h2 class="h6 mb-1">
-                                    <t t-out="step['name']"/>
-                                    <span t-if="step['is_done']" class="badge text-bg-success ms-1">Fait</span>
-                                </h2>
-                                <p t-if="step['description']" class="o_funeral_portal_message mb-1"
-                                   t-out="step['description']"/>
-                                <a t-if="step['url']" t-att-href="step['url']" target="_blank"
-                                   rel="noopener noreferrer">Page officielle</a>
-                                <small t-if="step['is_done']" class="d-block text-muted">
-                                    Cochée le <t t-out="step['done_date']"/><t t-if="step['done_by']"> par <t t-out="step['done_by']"/></t>
-                                </small>
-                            </div>
-                            <form method="post" t-attf-action="#{family_url}/demarches/#{step['id']}">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button t-if="step['is_done']" type="submit" name="done" value="0"
-                                        class="btn btn-sm btn-secondary">Décocher</button>
-                                <button t-else="" type="submit" name="done" value="1"
-                                        class="btn btn-sm btn-primary">Marquer comme fait</button>
-                            </form>
-                        </div>
-                    </li>
-                </ul>
-                <p><a t-att-href="family_url">Retour à l'espace famille</a></p>
+        <t t-call="funeral_portal.portal_family_screen">
+            <div>
+                <p class="o_funeral_portal_step mb-2"><t t-out="done_count"/> faites sur <t t-out="len(steps)"/></p>
+                <div class="o_funeral_portal_progress" role="progressbar" aria-label="Démarches faites"
+                     aria-valuemin="0" aria-valuemax="100" t-att-aria-valuenow="progress">
+                    <div t-attf-style="width: #{progress}%"/>
+                </div>
             </div>
+            <t t-if="show_list">
+                <h1 class="o_funeral_portal_title">Toutes les démarches</h1>
+                <p class="o_funeral_portal_text">
+                    Un aide-mémoire pour ne rien oublier. Selon la situation, certaines ne vous concernent pas.
+                </p>
+                <article t-foreach="steps" t-as="step" t-attf-id="o_funeral_step_#{step['id']}"
+                         class="o_funeral_portal_card">
+                    <h2 class="o_funeral_portal_subtitle mb-0">
+                        <t t-out="step['name']"/>
+                        <span t-if="step['is_done']" class="badge text-bg-success ms-1">Fait</span>
+                    </h2>
+                    <p t-if="step['description']" class="o_funeral_portal_message mb-0" t-out="step['description']"/>
+                    <a t-if="step['url']" t-att-href="step['url']" target="_blank" rel="noopener noreferrer"
+                       class="o_funeral_portal_link">Lire la page du gouvernement</a>
+                    <form method="post" t-attf-action="#{family_url}/demarches/#{step['id']}">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="liste" value="1"/>
+                        <button t-if="step['is_done']" type="submit" name="done" value="0"
+                                class="o_funeral_portal_secondary">Ce n'est pas fait</button>
+                        <button t-else="" type="submit" name="done" value="1"
+                                class="o_funeral_portal_primary">C'est fait</button>
+                    </form>
+                </article>
+            </t>
+            <t t-elif="not current_step">
+                <h1 class="o_funeral_portal_title">
+                    <t t-if="steps">Toutes les démarches sont faites.</t>
+                    <t t-else="">Aucune démarche dans la liste.</t>
+                </h1>
+                <p t-if="steps" class="o_funeral_portal_text">Prenez soin de vous.</p>
+            </t>
+            <t t-else="">
+                <p class="o_funeral_portal_accent mb-0">
+                    <t t-if="current_step['is_done']">Démarche faite</t>
+                    <t t-else="">Prochaine démarche</t>
+                </p>
+                <h1 class="o_funeral_portal_title" t-out="current_step['name']"/>
+                <p t-if="current_step['description']" class="o_funeral_portal_message o_funeral_portal_text"
+                   t-out="current_step['description']"/>
+                <form method="post" t-attf-action="#{family_url}/demarches/#{current_step['id']}">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button t-if="current_step['is_done']" type="submit" name="done" value="0"
+                            class="o_funeral_portal_secondary">Ce n'est pas fait</button>
+                    <button t-else="" type="submit" name="done" value="1" class="o_funeral_portal_primary">
+                        <t t-call="funeral_portal.portal_family_icon" icon.f="check"/>C'est fait
+                    </button>
+                </form>
+                <a t-if="later_step" t-attf-href="#{family_url}/demarches?n=#{later_step['id']}"
+                   class="o_funeral_portal_secondary">Je le ferai plus tard</a>
+                <a t-if="current_step['url']" t-att-href="current_step['url']" target="_blank"
+                   rel="noopener noreferrer" class="o_funeral_portal_link">Lire la page du gouvernement</a>
+            </t>
+            <a t-if="steps and not show_list" t-attf-href="#{family_url}/demarches?liste=1"
+               class="o_funeral_portal_link">Voir toute la liste</a>
         </t>
     </template>
 </odoo>

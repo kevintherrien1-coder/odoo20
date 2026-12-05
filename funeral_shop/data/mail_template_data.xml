@@ -17,7 +17,7 @@
         </li>
     </ul>
     <p>
-        <strong>En mémoire de :</strong> <t t-out="object.funeral_deceased_id.name"/><br/>
+        <strong>En mémoire de :</strong> <t t-out="object.case_id.deceased_name"/><br/>
         <strong>Lieu :</strong> <t t-out="object.funeral_location_id.name"/>
         <t t-if="object.funeral_room_id">, <t t-out="object.funeral_room_id.name"/></t><br/>
         <t t-if="object.funeral_address"><strong>Adresse :</strong> <t t-out="object.funeral_address"/><br/></t>

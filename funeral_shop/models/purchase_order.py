@@ -24,8 +24,8 @@ class PurchaseOrder(models.Model):
         'sale.order', string='Commande de fleurs', copy=False, index='btree_not_null')
     funeral_booking_id = fields.Many2one(
         related='funeral_sale_order_id.funeral_booking_id', string='Rassemblement')
-    funeral_deceased_id = fields.Many2one(
-        related='funeral_booking_id.deceased_id', string='Défunt')
+    # A flower order belongs to the case of its gathering.
+    case_id = fields.Many2one(compute='_compute_case_id', store=True, readonly=False)
     funeral_location_id = fields.Many2one(
         related='funeral_booking_id.location_id', string='Lieu')
     funeral_room_id = fields.Many2one(related='funeral_booking_id.room_id', string='Salle')
@@ -36,6 +36,11 @@ class PurchaseOrder(models.Model):
     funeral_delivery_when = fields.Char(string='Livraison demandée', compute='_compute_funeral_details')
     funeral_address = fields.Char(string='Adresse de livraison', compute='_compute_funeral_details')
     funeral_confirm_url = fields.Char(string='Lien de confirmation', compute='_compute_funeral_confirm_url')
+
+    @api.depends('funeral_sale_order_id.funeral_booking_id.case_id')
+    def _compute_case_id(self):
+        for order in self:
+            order.case_id = order.funeral_sale_order_id.funeral_booking_id.case_id or order.case_id
 
     @api.depends('funeral_booking_id.date_start', 'date_planned', 'funeral_location_id')
     def _compute_funeral_details(self):

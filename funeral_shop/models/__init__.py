@@ -1,3 +1,4 @@
+from . import ofunero_funeral_case
 from . import ofunero_room_booking
 from . import payment_provider
 from . import product_supplierinfo

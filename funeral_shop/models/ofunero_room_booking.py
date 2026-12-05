@@ -7,7 +7,7 @@ from odoo.fields import Domain
 # Flowers are requested this long before the gathering starts.
 DELIVERY_MARGIN = timedelta(hours=2)
 # A change to one of these affects the flowers already ordered.
-ORDER_FIELDS = ('date_start', 'room_id', 'location_id', 'deceased_id', 'state')
+ORDER_FIELDS = ('date_start', 'room_id', 'location_id', 'case_id', 'state')
 
 
 class OfuneroRoomBooking(models.Model):

@@ -7,6 +7,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.addons.funeral_deceased.controllers.obituary import WEEKDAYS_FR
 from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
 from odoo.addons.website_sale.tests.common import MockRequest
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case
 
 
 @tagged('post_install', '-at_install')
@@ -17,8 +18,8 @@ class TestFlowerOrders(HttpCase):
         super().setUpClass()
         Partner = cls.env['res.partner']
         cls.website = cls.env.ref('base.default_website')
-        cls.deceased = Partner.create({
-            'name': 'Jeanne Tremblay', 'is_deceased': True, 'obituary_published': True,
+        cls.deceased = create_funeral_case(Partner.env, 'Jeanne Tremblay', **{
+            'obituary_published': True,
         })
         cls.location = Partner.create({
             'name': 'Salon funéraire ABC', 'is_funeral_location': True, 'street': '12 rue Principale',
@@ -41,7 +42,7 @@ class TestFlowerOrders(HttpCase):
         } for supplier, fee in ((cls.florist, 15), (cls.other_florist, 20))])
         cls.booking = cls.env['ofunero.room.booking'].create({
             'name': 'Cérémonie',
-            'deceased_id': cls.deceased.id,
+            'case_id': cls.deceased.id,
             'event_type': 'funeral',
             'location_id': cls.location.id,
             'date_start': fields.Datetime.now() + timedelta(days=3),
@@ -146,7 +147,7 @@ class TestFlowerOrders(HttpCase):
         self.assertEqual(cart.partner_shipping_id, self.location)
         self.assertEqual(purchase.date_planned, delivery_date)
         self.assertEqual(purchase.order_line.product_id, self.flower)
-        self.assertEqual(purchase.funeral_deceased_id, self.deceased)
+        self.assertEqual(purchase.case_id, self.deceased)
         self.assertRegex(purchase.funeral_delivery_when, r'^\w+ \d+ \w+ \d{4} à \d+ h')
         self.assertIn(purchase.funeral_delivery_when.split()[0].lower(), WEEKDAYS_FR)
         mail = self.env['mail.mail'].search([('model', '=', 'purchase.order'), ('res_id', '=', purchase.id)])
@@ -182,6 +183,23 @@ class TestFlowerOrders(HttpCase):
         _first, first_purchase = self._confirmed_order()
         _second, second_purchase = self._confirmed_order()
         self.assertNotEqual(first_purchase, second_purchase)
+
+    def test_obituary_counts_the_paid_bouquets(self):
+        def counter():
+            page = self.url_open(self.deceased.get_obituary_url()).text
+            return 'o_funeral_counts' in page, page
+        shown, _page = counter()
+        self.assertFalse(shown)
+        unpaid = self._cart()
+        self._add(unpaid, self.flower)
+        self._confirmed_order()
+        shown, page = counter()
+        self.assertTrue(shown)
+        self.assertIn('1 bouquet', page)
+        self.assertNotIn('1 bouquets', page)
+        self._confirmed_order()
+        self.assertEqual(self.deceased._get_flower_order_count(), 2)
+        self.assertIn('2 bouquets', counter()[1])
 
     def test_supplier_without_email_asks_an_employee(self):
         self.florist.email = False

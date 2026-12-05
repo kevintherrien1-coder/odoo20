@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import Command, fields
 from odoo.tests import HttpCase, tagged
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case
 
 
 @tagged('post_install', '-at_install')
@@ -11,9 +12,7 @@ class TestObituaryFlowers(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         Partner = cls.env['res.partner']
-        cls.deceased = Partner.create({
-            'name': 'Jeanne Tremblay',
-            'is_deceased': True,
+        cls.deceased = create_funeral_case(Partner.env, 'Jeanne Tremblay', **{
             'obituary_published': True,
         })
         cls.location = Partner.create({'name': 'Salon funéraire ABC', 'is_funeral_location': True})
@@ -34,7 +33,7 @@ class TestObituaryFlowers(HttpCase):
         })
         cls.booking = cls.env['ofunero.room.booking'].create({
             'name': 'Cérémonie',
-            'deceased_id': cls.deceased.id,
+            'case_id': cls.deceased.id,
             'event_type': 'funeral',
             'location_id': cls.location.id,
             'date_start': fields.Datetime.now() + timedelta(days=3),
@@ -74,8 +73,8 @@ class TestObituaryFlowers(HttpCase):
         self._assert_offered(False)
 
     def test_booking_of_another_obituary(self):
-        other = self.env['res.partner'].create({
-            'name': 'Paul Gagnon', 'is_deceased': True, 'obituary_published': True,
+        other = create_funeral_case(self.env['res.partner'].env, 'Paul Gagnon', **{
+            'obituary_published': True,
         })
         url = '%s/fleurs/%d' % (other.get_obituary_url(), self.booking.id)
         self.assertNotEqual(self.url_open(url, allow_redirects=False).status_code, 200)

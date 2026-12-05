@@ -8,7 +8,16 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(C:/Dev/Odoo20/.venv/Scripts/python.exe C:/Dev/Odoo20/odoo-bin:*)"
+      "Bash(C:/Dev/Odoo20/.venv/Scripts/python.exe C:/Dev/Odoo20/odoo-bin:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File dev/odoo.ps1:*)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File dev/odoo.ps1:*)",
+      "Read(C:/Dev/Odoo20/addons/**)",
+      "Read(C:/Dev/Odoo20/odoo/**)"
+    ],
+    "deny": [
+      "Read(C:/Dev/Odoo20/odoo.conf)",
+      "Edit(C:/Dev/Odoo20/**)",
+      "Write(C:/Dev/Odoo20/**)"
     ]
   }
 }

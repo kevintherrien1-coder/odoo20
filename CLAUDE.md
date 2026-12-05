@@ -11,31 +11,34 @@ anglais (conventions Odoo) ; texte affiché aux utilisateurs en français.
   Python `C:/Dev/Odoo20/.venv/Scripts/python.exe`, config `C:/Dev/Odoo20/odoo.conf`
   (base `odoo`, port 8069). **La config contient des mots de passe : ne jamais l'afficher,
   la copier ni la commiter.**
-- Serveurs : configs `odoo20` (8069) et `ofunero-site` (8071) du `.claude/launch.json`,
-  lancées avec `--dev=` (le `dev_mode = all` de la config rend les pages très lentes).
-  Les gabarits ne sont donc pas relus à chaud : tout changement (XML, Python, champ,
-  manifeste, sécurité) exige un `-u` puis un redémarrage.
+- Serveurs lancés avec `--dev=` (le `dev_mode = all` de la config rend les pages très
+  lentes) : rien n'est relu à chaud, tout changement (XML, Python, champ, manifeste,
+  sécurité) exige un `-u`, qui redémarre le serveur.
 
-### Commandes (Odoo arrêté, ou tests sur un autre port)
+### Boucle rapide : `dev/odoo.ps1` (un seul démarrage, ~20 s)
 
 ```
-# Mettre à jour un module
-C:/Dev/Odoo20/.venv/Scripts/python.exe C:/Dev/Odoo20/odoo-bin -c C:/Dev/Odoo20/odoo.conf --dev=xml -u funeral_deceased --stop-after-init
-
-# Tests d'un module
-C:/Dev/Odoo20/.venv/Scripts/python.exe C:/Dev/Odoo20/odoo-bin -c C:/Dev/Odoo20/odoo.conf --dev=xml --http-port=8070 -u funeral_deceased --test-enable --test-tags /funeral_deceased --stop-after-init
+powershell -File dev/odoo.ps1 up funeral_room              # arrête 8069 et redémarre avec -u (plusieurs : a,b)
+powershell -File dev/odoo.ps1 test funeral_room            # tests sur 8070, 8069 continue de tourner
+powershell -File dev/odoo.ps1 restart                      # sans -u
+powershell -File dev/odoo.ps1 up ofunero_website -Database ofunero -Port 8071
 ```
 
-- `--dev=xml` évite l'autoreload pendant un `-u` (segfault ou verrou de base). Ne modifie
-  aucun fichier pendant l'exécution.
-- `--http-port=8070` : sinon un navigateur ouvert sur 8069 fait bloquer les tests.
-- Git Bash : préfixe `MSYS_NO_PATHCONV=1` (sinon `/funeral_deceased` devient un chemin).
+- Utilise toujours ce script ; jamais `-u --stop-after-init` suivi d'un redémarrage (deux
+  démarrages). Il affiche les ERROR du journal (`dev/odoo-<port>.log`).
+- Regroupe tes modifications et fais **un seul** `up` par lot, sur le module modifié
+  seulement : un `-u funeral_deceased` remet à jour tous les modules qui en dépendent.
+- Ne modifie aucun fichier pendant un `up` ou un `test`.
+- Les `PermissionError ... filestore ... .__gc` pendant les tests sont du bruit (fichiers
+  tenus par le serveur 8069), pas un échec.
 
 ## Odoo 20 : vérifier dans le code, ne pas deviner
 
 Tes connaissances viennent surtout d'Odoo 16–18. Avant d'utiliser une API, un widget, un
 attribut de vue ou un pattern JS, **trouve un exemple dans `C:/Dev/Odoo20/addons` ou
-`C:/Dev/Odoo20/odoo`** et fais pareil. Déjà confirmé :
+`C:/Dev/Odoo20/odoo`** et fais pareil. Le source fait 4 Go : cherche seulement quand c'est
+incertain, dans le module ciblé (`addons/website`, `addons/portal`...), jamais tout
+`C:/Dev/Odoo20` ; ce qui est déjà confirmé ci-dessous ne se revérifie pas :
 
 - Sécurité : `security/ir.access.csv` (modèle `ir.access`), colonnes
   `id,name,model_id,group_id/id,operation,domain` ; `model_id` = nom du modèle
@@ -62,9 +65,9 @@ avant d'y toucher.
 
 | Module | Rôle | Dépend de |
 |---|---|---|
-| `funeral_deceased` | Défunt sur `res.partner`, page `/avis-de-deces/<slug>-<id>` | `website` |
-| `funeral_family` | Noms, membres du portail, proches de l'avis, déclaration de décès (sensible) | `funeral_deceased` |
-| `funeral_portal` | Espace famille `/my/defunt/<id>`, invitations, courriel récapitulatif | `funeral_family`, `funeral_room`, `funeral_condolences`, `portal`, `auth_signup` |
+| `funeral_deceased` | Dossier funéraire `ofunero.funeral.case` (identité sur `res.partner`), contrat et achats, page `/avis-de-deces/<slug>-<id>` | `website`, `sale`, `purchase` |
+| `funeral_family` | Proches du dossier (avis et portail), démarches, déclaration de décès (sensible) | `funeral_deceased` |
+| `funeral_portal` | Espace famille `/my/defunt/<id du dossier>`, invitations, courriel récapitulatif | `funeral_family`, `funeral_room`, `funeral_condolences`, `portal`, `auth_signup` |
 | `funeral_room` | Lieux, salles, réservations, dessertes | `funeral_deceased` |
 | `funeral_condolences` | Messages de condoléances modérés | `funeral_deceased` |
 | `funeral_album` | Album photo, diaporama | `funeral_portal`, `partner_image_editor` |
@@ -73,6 +76,7 @@ avant d'y toucher.
 | `funeral_portal_shop` | Pont fleurs ↔ espace famille (auto-install) | `funeral_portal`, `funeral_shop` |
 | `partner_image_editor` | Éditeur de photo de contact, tout dans le navigateur | `web`, `html_editor` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |
+| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis) | `funeral_deceased` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | `product`, `stock`, `website`, `payment` |
 
 Modèles préfixés `ofunero.` (choix de Kevin) malgré les modules `funeral_*` ; ne renomme
@@ -107,7 +111,9 @@ rien sans demande. Un module de base ne lit jamais les modèles d'un module qui 
 ## Façon de travailler
 
 1. Début de session : lis la section « État » de `docs/plan-de-travail.md` ; tiens-la à jour.
-2. Explore et propose un plan ; Kevin le valide avant le code.
+2. Nouveau module, nouveau modèle ou changement de données (champs, migration, données
+   existantes) : explore et propose un plan court ; Kevin le valide avant le code. Petite
+   modif (texte, vue, style, bug évident) : fais-la directement et dis ce que tu as fait.
 3. Une étape à la fois : `-u`, vérification (navigateur ou tests), puis commit.
 4. Tests (`tests/test_*.py`, importés dans `tests/__init__.py`) pour toute logique métier
    et tout contrôleur public.

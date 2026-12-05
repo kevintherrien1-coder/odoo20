@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "odoo20",
+      "runtimeExecutable": "C:/Dev/Odoo20/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Dev/Odoo20/odoo-bin", "-c", "C:/Dev/Odoo20/odoo.conf", "--dev="],
+      "port": 8069
+    },
+    {
+      "name": "ofunero-site",
+      "runtimeExecutable": "C:/Dev/Odoo20/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Dev/Odoo20/odoo-bin", "-c", "C:/Dev/Odoo20/odoo.conf", "--dev=", "-d", "ofunero", "--db-filter=^ofunero$", "--http-port=8071"],
+      "port": 8071
+    }
+  ]
+}

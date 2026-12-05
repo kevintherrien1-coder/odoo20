@@ -3,12 +3,13 @@ description: Lance les tests d'un module Odoo et résume les échecs
 argument-hint: <nom_du_module>
 ---
 
-Lance les tests du module `$ARGUMENTS` :
+Lance les tests du module `$ARGUMENTS` (port 8070, le serveur 8069 continue de tourner) :
 
 ```
-C:/Dev/Odoo20/.venv/Scripts/python.exe C:/Dev/Odoo20/odoo-bin -c C:/Dev/Odoo20/odoo.conf -u $ARGUMENTS --test-enable --test-tags /$ARGUMENTS --stop-after-init
+powershell -NoProfile -ExecutionPolicy Bypass -File dev/odoo.ps1 test $ARGUMENTS
 ```
 
-Donne le nombre de tests passés et échoués. Pour chaque échec : le test, la cause probable
+Donne le nombre de tests passés et échoués (ligne `odoo.tests.result`). Ignore les
+`PermissionError ... .__gc` du filestore. Pour chaque échec : le test, la cause probable
 et la correction proposée. Si le module n'a aucun test, dis-le et propose les premiers tests
 à écrire.

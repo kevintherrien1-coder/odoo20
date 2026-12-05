@@ -35,7 +35,7 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
         return self.url_open(self.url, data={'csrf_token': self.csrf_token(), 'action': action, **values})
 
     def _declaration(self):
-        return self.Declaration.search([('deceased_id', '=', self.deceased.id)])
+        return self.Declaration.search([('case_id', '=', self.deceased.id)])
 
     def test_family_pages_load_no_third_party_code(self):
         enable_website_trackers(self.env)
@@ -107,15 +107,15 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
 
     def test_funeral_home_fields_are_ignored(self):
         self._post(state='validated', disposition_mode='burial', disposition_place='Ailleurs',
-                   deceased_id=str(self.other_deceased.id), first_name='Jeanne')
+                   case_id=str(self.other_deceased.id), first_name='Jeanne')
         declaration = self._declaration()
         self.assertEqual(declaration.state, 'draft')
         self.assertFalse(declaration.disposition_mode)
         self.assertFalse(declaration.disposition_place)
 
     def test_names_come_from_the_obituary_list(self):
-        self.env['ofunero.obituary.relative'].create({
-            'deceased_id': self.deceased.id, 'first_name': 'Arthur', 'last_name': 'Tremblay',
+        self.env['ofunero.family.member'].create({
+            'case_id': self.deceased.id, 'first_name': 'Arthur', 'last_name': 'Tremblay',
             'relation': 'father',
         })
         self._post(action='fill', father_first_name='', mother_first_name='Rose')

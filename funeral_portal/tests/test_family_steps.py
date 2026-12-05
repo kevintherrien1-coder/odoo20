@@ -26,7 +26,7 @@ class TestFamilySteps(FamilyCommon, HttpCase):
                              data={'csrf_token': self.csrf_token(), 'done': done})
 
     def _done(self):
-        return self.env['ofunero.family.step.done'].search([('deceased_id', '=', self.deceased.id)])
+        return self.env['ofunero.family.step.done'].search([('case_id', '=', self.deceased.id)])
 
     def test_manager_reads_and_ticks_the_list(self):
         self._login(self.manager)

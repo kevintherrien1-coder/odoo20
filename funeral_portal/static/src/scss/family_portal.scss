@@ -20,6 +20,38 @@
     border-top: 1px solid $o-funeral-color-line;
 }
 
+// A section folded behind its title, with a chevron.
+.o_funeral_portal_fold > summary {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::after {
+        content: "";
+        margin-left: auto;
+        width: .6rem;
+        height: .6rem;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        transition: transform .2s;
+    }
+}
+
+.o_funeral_portal_fold:not([open]) > summary::after {
+    transform: rotate(-45deg);
+}
+
 .o_funeral_portal_message {
     white-space: pre-line;
+}
+
+// Nothing to do: the card is left out.
+.o_funeral_portal_todo:not(:has(li)) {
+    display: none;
 }

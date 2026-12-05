@@ -12,22 +12,23 @@
 
     <template id="portal_family_space_steps" inherit_id="funeral_portal.portal_family_space"
               name="Espace famille : démarches et courriels">
+        <xpath expr="//ul[@id='o_funeral_portal_todo_list']" position="inside">
+            <t t-if="deceased['is_deceased']" t-call="funeral_portal.portal_family_steps_summary"/>
+        </xpath>
         <xpath expr="//aside[@id='o_funeral_portal_side']" position="inside">
-            <t t-if="is_manager" t-call="funeral_portal.portal_family_steps_summary"/>
-            <t t-call="funeral_portal.portal_family_digest"/>
+            <t t-if="not is_staff_preview" t-call="funeral_portal.portal_family_digest"/>
         </xpath>
     </template>
 
     <template id="portal_family_steps_summary" name="Espace famille : avancement des démarches">
-        <section id="o_funeral_portal_steps" class="card">
-            <div class="card-body">
-                <h2 class="h5 card-title">Démarches</h2>
-                <p class="mb-2">
-                    <t t-out="steps_summary['done_count']"/> sur <t t-out="steps_summary['count']"/> cochées.
-                </p>
-                <a t-att-href="steps_summary['url']" class="btn btn-secondary">Voir la liste</a>
-            </div>
-        </section>
+        <li id="o_funeral_portal_steps"
+            class="o_funeral_portal_item d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+            <span>
+                Démarches après le décès :
+                <t t-out="steps_summary['done_count']"/> sur <t t-out="steps_summary['count']"/> faites
+            </span>
+            <a t-att-href="steps_summary['url']" class="btn btn-sm btn-secondary">Voir la liste</a>
+        </li>
     </template>
 
     <template id="portal_family_digest" name="Espace famille : courriel récapitulatif">

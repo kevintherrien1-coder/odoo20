@@ -5,3 +5,4 @@ from . import test_family_invitation
 from . import test_family_obituary
 from . import test_family_portal
 from . import test_family_steps
+from . import test_family_approval

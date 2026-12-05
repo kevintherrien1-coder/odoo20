@@ -1,15 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_partner_form" model="ir.ui.view">
-        <field name="name">res.partner.view.form.inherit.funeral.portal</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="funeral_family.view_partner_form"/>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.portal</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_family.ofunero_funeral_case_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='funeral_family']//field[@name='family_member_ids']" position="before">
+            <div name="button_box" position="inside">
+                <button name="action_open_family_portal" type="object" class="oe_stat_button" icon="group"
+                        invisible="not id">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">Espace famille</span>
+                    </div>
+                </button>
+            </div>
+            <page name="obituary" position="inside">
+                <group string="Approbation de la famille">
+                    <group>
+                        <field name="obituary_approval_state" readonly="1"/>
+                        <field name="obituary_approved_by_id" invisible="not obituary_approved_by_id"/>
+                        <field name="obituary_approval_date" invisible="not obituary_approval_date"/>
+                        <field name="obituary_approval_note" invisible="not obituary_approval_note"/>
+                    </group>
+                    <group>
+                        <button name="action_request_obituary_approval" type="object" class="btn-secondary"
+                                string="Demander l'approbation de la famille"
+                                invisible="not has_obituary or obituary_approval_state == 'requested'"/>
+                    </group>
+                </group>
+            </page>
+            <xpath expr="//page[@name='obituary']/div[hasclass('alert-success')]" position="before">
+                <div class="alert alert-warning mb-2" role="status"
+                     invisible="not obituary_published or obituary_approval_state not in ('requested', 'changes')">
+                    Attention : la famille n'a pas encore approuvé cet avis.
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='family']//field[@name='family_member_ids']" position="before">
                 <button name="action_open_family_invite" type="object" string="Inviter la famille"
-                        class="btn-primary mb-2" groups="base.group_partner_manager"/>
+                        class="btn-primary mb-2" groups="base.group_partner_manager" invisible="not id"/>
             </xpath>
             <xpath expr="//field[@name='family_member_ids']//field[@name='portal_role']" position="after">
+                <field name="portal_account_state" widget="badge" optional="show"
+                       decoration-success="portal_account_state == 'active'"
+                       decoration-warning="portal_account_state == 'invited'"
+                       invisible="portal_role == 'none' and not invitation_date"/>
+                <field name="portal_login_date" optional="show"/>
+                <button name="action_send_invitation" type="object" string="Inviter" icon="fa-envelope"
+                        invisible="portal_role == 'none' or invitation_date" groups="base.group_partner_manager"/>
+                <button name="action_send_invitation" type="object" string="Renvoyer" icon="fa-repeat"
+                        invisible="portal_role == 'none' or not invitation_date or portal_account_state == 'active'"
+                        groups="base.group_partner_manager"/>
                 <field name="digest_enabled" optional="hide"/>
             </xpath>
         </field>

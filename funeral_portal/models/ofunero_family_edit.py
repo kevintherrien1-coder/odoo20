@@ -103,7 +103,7 @@ class OfuneroFamilyMember(models.Model):
     def _manager_update_deceased(self, post):
         """Save the details of the deceased; return whether anything changed."""
         self._check_manager()
-        deceased = self.deceased_id
+        deceased = self.case_id
         allowed = PLACE_FIELDS
         if not deceased.obituary_published:
             allowed += LOCKED_DECEASED_FIELDS
@@ -126,7 +126,7 @@ class OfuneroFamilyMember(models.Model):
         if not 0 < len(text) <= CORRECTION_MAX_LENGTH:
             raise UserError(self.env._("Décrivez la correction en %s caractères au maximum.", CORRECTION_MAX_LENGTH))
         summary = self.env._("Portail famille : correction demandée")
-        pending = self.deceased_id.activity_ids.filtered(lambda activity: activity.summary == summary)
+        pending = self.case_id.activity_ids.filtered(lambda activity: activity.summary == summary)
         if len(pending) >= MAX_OPEN_CORRECTIONS:
             raise UserError(self.env._("Plusieurs demandes sont déjà en attente. Communiquez avec le salon."))
         self._ask_funeral_home(summary, self.env._(

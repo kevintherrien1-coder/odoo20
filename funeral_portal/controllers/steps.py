@@ -26,7 +26,7 @@ class FamilyStepsPortal(FamilyPortal):
         steps = request.env['ofunero.family.step'].sudo().search([])
         done = {
             record.step_id: record for record in request.env['ofunero.family.step.done'].sudo().search(
-                [('deceased_id', '=', member.deceased_id.id)])
+                [('case_id', '=', member.case_id.id)])
         }
         return [{
             'id': step.id,
@@ -38,40 +38,40 @@ class FamilyStepsPortal(FamilyPortal):
             'done_by': done[step].done_by_id.name or '' if step in done else '',
         } for step in steps]
 
-    @http.route('/my/defunt/<int:deceased_id>/demarches', type='http', auth='user', website=True,
+    @http.route('/my/defunt/<int:case_id>/demarches', type='http', auth='user', website=True,
                 sitemap=False)
-    def family_steps(self, deceased_id, **kwargs):
-        member = self._get_family_member(deceased_id, manager=True)
-        deceased = member.deceased_id
+    def family_steps(self, case_id, **kwargs):
+        member = self._get_family_member(case_id, manager=True)
+        deceased = member.case_id
         values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_steps',
             'family_url': '/my/defunt/%d' % deceased.id,
-            'deceased': {'name': deceased.name},
+            'deceased': {'name': deceased.deceased_name},
             'steps': self._get_family_steps(member),
             'notice': request.session.pop(NOTICE_KEY, None),
         })
         return request.render('funeral_portal.portal_family_steps', values)
 
-    @http.route('/my/defunt/<int:deceased_id>/demarches/<int:step_id>', type='http', auth='user',
+    @http.route('/my/defunt/<int:case_id>/demarches/<int:step_id>', type='http', auth='user',
                 website=True, methods=['POST'], sitemap=False)
-    def family_set_step(self, deceased_id, step_id, done='', **kwargs):
-        member = self._get_family_member(deceased_id, manager=True)
+    def family_set_step(self, case_id, step_id, done='', **kwargs):
+        member = self._get_family_member(case_id, manager=True)
         step = member.env['ofunero.family.step'].search([('id', '=', step_id)])
         if not step:
             raise NotFound()
         member._set_step_done(step, done == '1')
-        return request.redirect('/my/defunt/%d/demarches#o_funeral_step_%d' % (deceased_id, step.id))
+        return request.redirect('/my/defunt/%d/demarches#o_funeral_step_%d' % (case_id, step.id))
 
-    @http.route('/my/defunt/<int:deceased_id>/courriels', type='http', auth='user', website=True,
+    @http.route('/my/defunt/<int:case_id>/courriels', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
-    def family_set_digest(self, deceased_id, digest='', **kwargs):
+    def family_set_digest(self, case_id, digest='', **kwargs):
         # Each relative chooses for themselves.
-        member = self._get_family_member(deceased_id)
+        member = self._get_family_member(case_id)
         member.digest_enabled = digest == '1'
         request.session[NOTICE_KEY] = {
             'block': 'digest',
             'level': 'success',
             'message': request.env._("Votre choix est enregistré."),
         }
-        return request.redirect('/my/defunt/%d#o_funeral_portal_digest' % deceased_id)
+        return request.redirect('/my/defunt/%d#o_funeral_portal_digest' % case_id)

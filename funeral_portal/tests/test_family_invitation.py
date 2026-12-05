@@ -17,7 +17,7 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
 
     def _invite(self, members, **values):
         wizard = self.env['ofunero.family.invite'].create({
-            'deceased_id': self.deceased.id,
+            'case_id': self.deceased.id,
             **values,
         })
         wizard.member_ids = members
@@ -26,7 +26,7 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
     def test_wizard_proposes_relatives_never_invited(self):
         reader = self._add_relative()
         self._add_relative(role='none', email='nobody@example.com')
-        wizard = self.env['ofunero.family.invite'].create({'deceased_id': self.deceased.id})
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
         self.assertEqual(wizard.member_ids, reader)
         self.assertIn('Jeanne Tremblay', wizard.welcome_message)
 
@@ -68,8 +68,16 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         with self.assertRaises(UserError):
             self._invite(member)
 
-    def test_email_of_another_account_is_refused(self):
+    def test_email_of_another_account_is_linked(self):
+        # The employee invites someone who already has an account: it is reused.
+        account = new_test_user(self.env, login='marc@example.com', groups='base.group_portal')
+        member = self._add_relative()
+        self._invite(member)
+        self.assertEqual(member.partner_id, account.partner_id)
+
+    def test_email_of_two_accounts_is_refused(self):
         new_test_user(self.env, login='marc@example.com', groups='base.group_portal')
+        new_test_user(self.env, login='marc.bis', email='marc@example.com', groups='base.group_portal')
         member = self._add_relative()
         with self.assertRaises(UserError):
             self._invite(member)
@@ -82,9 +90,16 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         member.portal_role = 'none'
         self.assertFalse(self.Member._get_portal_member(user, self.deceased.id))
 
+    def test_space_opens_before_the_death(self):
+        # End of life: the person is alive, the family prepares with the funeral home.
+        self.deceased.death_date = False
+        user, member = self._create_portal_relative('anne', 'reader')
+        self.assertEqual(self.Member._get_portal_member(user, self.deceased.id), member)
+        self.assertIn('préparer avec nous', self.Member._get_default_welcome_message(self.deceased))
+
     def test_inviting_needs_contact_management_rights(self):
         member = self._add_relative()
-        wizard = self.env['ofunero.family.invite'].create({'deceased_id': self.deceased.id})
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
         employee = new_test_user(self.env, login='employee', groups='base.group_user')
         with self.assertRaises(AccessError):
             wizard.with_user(employee).action_send()

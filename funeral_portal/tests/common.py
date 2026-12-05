@@ -1,4 +1,5 @@
 from odoo.tests import new_test_user
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case
 
 
 class FamilyCommon:
@@ -8,8 +9,8 @@ class FamilyCommon:
     def _create_family_records(cls):
         Partner = cls.env['res.partner']
         cls.Member = cls.env['ofunero.family.member']
-        cls.deceased = Partner.create({'name': 'Jeanne Tremblay', 'is_deceased': True})
-        cls.other_deceased = Partner.create({'name': 'Paul Gagnon', 'is_deceased': True})
+        cls.deceased = create_funeral_case(Partner.env, 'Jeanne Tremblay', **{})
+        cls.other_deceased = create_funeral_case(Partner.env, 'Paul Gagnon', **{})
 
     @classmethod
     def _create_portal_relative(cls, login, role, deceased=None, name=None):
@@ -18,7 +19,7 @@ class FamilyCommon:
             name=name or login.capitalize(), email='%s@example.com' % login,
         )
         member = cls.Member.create({
-            'deceased_id': (deceased or cls.deceased).id,
+            'case_id': (deceased or cls.deceased).id,
             'partner_id': user.partner_id.id,
             'relation': 'child',
             'portal_role': role,
@@ -31,7 +32,7 @@ class FamilyCommon:
             'name': 'Marc Roy', 'email': 'marc@example.com', **partner_values,
         })
         return cls.Member.create({
-            'deceased_id': (deceased or cls.deceased).id,
+            'case_id': (deceased or cls.deceased).id,
             'partner_id': partner.id,
             'relation': 'sibling',
             'portal_role': role,

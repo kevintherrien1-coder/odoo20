@@ -6,14 +6,14 @@
         <field name="arch" type="xml">
             <form string="Inviter la famille">
                 <group>
-                    <field name="deceased_id"/>
+                    <field name="case_id"/>
                 </group>
                 <p class="text-muted">
                     Seuls les proches ayant un rôle dans le portail peuvent être invités.
                 </p>
                 <field name="member_ids" options="{'no_create': True}">
                     <list>
-                        <field name="partner_id"/>
+                        <field name="display_name" string="Proche"/>
                         <field name="relation"/>
                         <field name="email"/>
                         <field name="portal_role"/>

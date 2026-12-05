@@ -25,14 +25,14 @@ class OfuneroFamilyMember(models.Model):
         self.ensure_one()
         news = []
         messages = self.env['ofunero.condolence'].search_count([
-            ('deceased_id', '=', self.deceased_id.id),
+            ('case_id', '=', self.case_id.id),
             ('state', '=', 'published'),
             ('family_published_date', '>', since),
         ])
         if messages:
             news.append(self.env._("Nouveaux messages de sympathie : %s", messages))
         gatherings = self.env['ofunero.room.booking'].search_count([
-            ('deceased_id', '=', self.deceased_id.id),
+            ('case_id', '=', self.case_id.id),
             ('show_on_obituary', '=', True),
             ('state', '=', 'confirmed'),
             ('date_start', '>=', fields.Datetime.now()),
@@ -54,7 +54,6 @@ class OfuneroFamilyMember(models.Model):
             ('partner_id.death_date', '=', False),
             ('partner_id.email', '!=', False),
             ('partner_id.user_ids.active', '=', True),
-            ('deceased_id.is_deceased', '=', True),
         ]))
         template = self.env.ref('funeral_portal.mail_template_family_digest')
         now = fields.Datetime.now()
@@ -65,6 +64,6 @@ class OfuneroFamilyMember(models.Model):
                 continue
             template.with_user(SUPERUSER_ID).with_context(
                 digest_news=news,
-                family_url='%s/my/defunt/%d' % (member.partner_id.get_base_url(), member.deceased_id.id),
+                family_url='%s/my/defunt/%d' % (member.partner_id.get_base_url(), member.case_id.id),
             ).send_mail(member.id)
             member.digest_date = now

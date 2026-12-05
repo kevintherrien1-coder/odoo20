@@ -3,7 +3,7 @@
     <record id="mail_template_family_invitation" model="mail.template">
         <field name="name">Portail famille : invitation</field>
         <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
-        <field name="subject">Espace famille en mémoire de {{ object.deceased_id.name }}</field>
+        <field name="subject">Espace famille {{ 'en mémoire de' if object.case_id.is_deceased else 'pour' }} {{ object.case_id.deceased_name }}</field>
         <field name="email_from">{{ object.env.company.email_formatted }}</field>
         <field name="partner_to">{{ object.partner_id.id }}</field>
         <field name="use_default_to" eval="False"/>

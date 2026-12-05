@@ -19,7 +19,7 @@ class TestFamilyDigest(FamilyCommon, HttpCase):
 
     def _message(self, state='published', deceased=None):
         return self.env['ofunero.condolence'].create({
-            'deceased_id': (deceased or self.deceased).id, 'author_name': 'Voisine',
+            'case_id': (deceased or self.deceased).id, 'author_name': 'Voisine',
             'author_email': 'voisine@example.com', 'message': 'Texte secret du message',
             'state': state,
         })

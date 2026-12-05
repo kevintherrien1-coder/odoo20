@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .common import FamilyCommon
@@ -23,7 +23,7 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         })
         now = fields.Datetime.now()
         Booking = cls.env['ofunero.room.booking']
-        values = {'location_id': location.id, 'deceased_id': cls.deceased.id, 'event_type': 'funeral'}
+        values = {'location_id': location.id, 'case_id': cls.deceased.id, 'event_type': 'funeral'}
         cls.upcoming = Booking.create({
             **values, 'name': 'Objet interne', 'notes': 'Note interne',
             'date_start': now + timedelta(days=3), 'date_end': now + timedelta(days=3, hours=2),
@@ -42,7 +42,7 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
             ('Message en attente', 'draft', 'public'),
         ):
             cls.env['ofunero.condolence'].create({
-                'deceased_id': cls.deceased.id, 'author_name': 'Voisine',
+                'case_id': cls.deceased.id, 'author_name': 'Voisine',
                 'author_email': 'voisine@example.com', 'message': text,
                 'state': state, 'visibility': visibility,
             })
@@ -96,6 +96,24 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         for path in ('', '/photo', '/rassemblement/%d.ics' % self.upcoming.id):
             self.assertEqual(self.url_open(url + path).status_code, 404, path)
 
+    def test_employee_previews_the_family_space_read_only(self):
+        employee = new_test_user(self.env, login='salon_preview', password='salon_preview-password',
+                                 groups='base.group_user')
+        self.authenticate(employee.login, 'salon_preview-password')
+        page = self.url_open(self.url)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('Aperçu employé', page.text)
+        self.assertIn('Message public', page.text)
+        # Nothing the family manager does is open to the preview.
+        self.assertNotIn('/proches/', page.text)
+        self.assertNotIn('Courriel récapitulatif', page.text)
+        self.assertEqual(self.url_open(self.url + '/declaration').status_code, 404)
+        response = self.url_open(self.url + '/renseignements', data={
+            'csrf_token': self.csrf_token(), 'death_place': 'Ailleurs'})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.deceased.death_place)
+        self.assertFalse(self.Member.search([('partner_id', '=', employee.partner_id.id)]))
+
     def test_removed_access_is_effective_at_once(self):
         self._login(self.reader)
         self.assertEqual(self.url_open(self.url).status_code, 200)
@@ -110,7 +128,7 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         self._login(self.reader)
         self.assertTrue(self.url_open('/my/defunts').url.endswith(self.url))
         self.Member.create({
-            'deceased_id': self.other_deceased.id, 'partner_id': self.reader.partner_id.id,
+            'case_id': self.other_deceased.id, 'partner_id': self.reader.partner_id.id,
             'relation': 'other', 'portal_role': 'reader',
         })
         page = self.url_open('/my/defunts').text

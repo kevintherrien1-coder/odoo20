@@ -37,7 +37,7 @@ class FamilyDeclarationPortal(FamilyPortal):
                 current = {name: declaration[name] for name in FAMILY_FIELDS}
                 if declaration.state == 'draft':
                     # What the file of the deceased knows is not asked again.
-                    for name, value in declaration._get_deceased_values(member.deceased_id).items():
+                    for name, value in declaration._get_deceased_values(member.case_id).items():
                         current[name] = current[name] or value
             else:
                 current = member._get_declaration_defaults()
@@ -49,12 +49,12 @@ class FamilyDeclarationPortal(FamilyPortal):
                 form[name] = value or ''
         else:
             form = {name: post.get(name, '') for name in FAMILY_FIELDS}
-        deceased = member.deceased_id
+        deceased = member.case_id
         values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_declaration',
             'family_url': '/my/defunt/%d' % deceased.id,
-            'deceased': {'name': deceased.name},
+            'deceased': {'name': deceased.deceased_name},
             'declaration_form': form,
             'declaration_state': declaration.state if declaration else '',
             'is_readonly': bool(declaration) and declaration.state != 'draft',
@@ -77,10 +77,10 @@ class FamilyDeclarationPortal(FamilyPortal):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
-    @http.route('/my/defunt/<int:deceased_id>/declaration', type='http', auth='user', website=True,
+    @http.route('/my/defunt/<int:case_id>/declaration', type='http', auth='user', website=True,
                 methods=['GET', 'POST'], sitemap=False)
-    def family_declaration(self, deceased_id, **post):
-        member = self._get_family_member(deceased_id, manager=True)
+    def family_declaration(self, case_id, **post):
+        member = self._get_family_member(case_id, manager=True)
         if request.httprequest.method != 'POST':
             notice = request.session.pop(NOTICE_KEY, None)
             return self._render_declaration(self._prepare_declaration_values(member, notice=notice))
@@ -100,4 +100,4 @@ class FamilyDeclarationPortal(FamilyPortal):
         else:
             level, message = 'success', request.env._("Le brouillon est enregistré.")
         request.session[NOTICE_KEY] = {'block': 'declaration', 'level': level, 'message': message}
-        return request.redirect('/my/defunt/%d/declaration' % deceased_id)
+        return request.redirect('/my/defunt/%d/declaration' % case_id)

@@ -46,7 +46,7 @@ class OfuneroFamilyMember(models.Model):
         # sudo: portal users have no access to declarations; the manager only
         # reaches the one of their own deceased.
         return self.env['ofunero.death.declaration'].sudo().search(
-            [('deceased_id', '=', self.deceased_id.id)], limit=1)
+            [('case_id', '=', self.case_id.id)], limit=1)
 
     def _get_declaration_defaults(self):
         """Return what is proposed before the declaration is first saved."""
@@ -54,7 +54,7 @@ class OfuneroFamilyMember(models.Model):
         partner = self.partner_id
         relations = dict(self._fields['relation']._description_selection(self.env))
         return {
-            **self.env['ofunero.death.declaration']._get_default_values(self.deceased_id),
+            **self.env['ofunero.death.declaration']._get_default_values(self.case_id),
             'declarant_name': partner.name,
             'declarant_relation': relations[self.relation],
             'declarant_phone': partner.phone or False,
@@ -111,7 +111,7 @@ class OfuneroFamilyMember(models.Model):
             raise UserError(self.env._("Action inconnue."))
         values = self._parse_declaration(post)
         if not declaration:
-            declaration = declaration.create({**values, 'deceased_id': self.deceased_id.id})
+            declaration = declaration.create({**values, 'case_id': self.case_id.id})
             changed = True
         elif changes := self._get_changes(declaration, values):
             declaration.write(changes)

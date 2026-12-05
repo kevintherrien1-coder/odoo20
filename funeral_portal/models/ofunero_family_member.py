@@ -3,7 +3,7 @@ from datetime import timedelta
 from markupsafe import escape
 
 from odoo import SUPERUSER_ID, Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.tools import email_normalize
 
@@ -21,6 +21,49 @@ NAME_FORBIDDEN_PARTS = ('/', ':', '@', '<', '>', 'www.')
 class OfuneroFamilyMember(models.Model):
     _inherit = 'ofunero.family.member'
 
+    portal_account_state = fields.Selection(
+        selection=[
+            ('none', 'Pas invité'),
+            ('invited', 'Invité, jamais connecté'),
+            ('active', 'Accès utilisé'),
+        ],
+        string='Compte',
+        compute='_compute_portal_account',
+    )
+    portal_login_date = fields.Datetime(string='Dernière connexion', compute='_compute_portal_account')
+
+    @api.depends('partner_id', 'invitation_date')
+    def _compute_portal_account(self):
+        for member in self:
+            # sudo: only the date of the last sign-in of the relative's account is read.
+            user = member.partner_id.sudo().with_context(active_test=False).user_ids[:1]
+            member.portal_login_date = user.login_date
+            if user.login_date:
+                member.portal_account_state = 'active'
+            elif member.invitation_date:
+                member.portal_account_state = 'invited'
+            else:
+                member.portal_account_state = 'none'
+
+    def action_send_invitation(self):
+        """Invite this relative, or send their invitation again, from the case."""
+        self.ensure_one()
+        # Same right as the invitation wizard: inviting creates accounts.
+        if not self.env.user.has_group('base.group_partner_manager'):
+            raise AccessError(self.env._("Seuls les gestionnaires de contacts peuvent inviter au portail."))
+        if self._was_invited_recently():
+            raise UserError(self.env._("Une invitation vient d'être envoyée. Réessayez dans quelques minutes."))
+        self._send_portal_invitation()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success',
+                'message': self.env._("Invitation envoyée à %s.", self.display_name),
+                'next': {'type': 'ir.actions.act_window_close'},
+            },
+        }
+
     # Access
 
     @api.model
@@ -31,30 +74,58 @@ class OfuneroFamilyMember(models.Model):
             ('portal_role', '!=', 'none'),
             ('partner_id.is_deceased', '=', False),
             ('partner_id.death_date', '=', False),
-            ('deceased_id.is_deceased', '=', True),
         ])
 
     @api.model
-    def _get_portal_member(self, user, deceased_id):
-        """Return the membership opening the family space of ``deceased_id`` to
+    def _get_portal_member(self, user, case_id):
+        """Return the membership opening the family space of ``case_id`` to
         ``user``, or an empty recordset. The result is sudo-ed.
         """
         # sudo: portal users have no access right on the funeral models; this
         # search, limited to their own contact, is the access check itself.
         return self.sudo().search(
-            self._get_portal_domain(user.partner_id) & Domain('deceased_id', '=', deceased_id),
+            self._get_portal_domain(user.partner_id) & Domain('case_id', '=', case_id),
             limit=1,
         )
+
+    @api.model
+    def _get_staff_preview_member(self, user, case_id):
+        """Return an unsaved reader membership letting an employee see the
+        family space of ``case_id`` as the family does, or an empty recordset.
+
+        Read only: it never reaches a POST route, and its reader role opens no
+        management page.
+        """
+        if not user._is_internal():
+            return self.browse()
+        # sudo: an employee reads the funeral case anyway; the record is never saved.
+        case = self.env['ofunero.funeral.case'].sudo().browse(case_id).exists()
+        if not case:
+            return self.browse()
+        return self.sudo().new({
+            'case_id': case.id,
+            'partner_id': user.partner_id.id,
+            'relation': 'other',
+            'portal_role': 'reader',
+            'in_obituary': False,
+        })
 
     # Invitation
 
     @api.model
     def _get_default_welcome_message(self, deceased):
+        if not deceased.is_deceased:
+            # End of life: the person is alive.
+            return self.env._(
+                "Nous sommes là pour vous accompagner.\n\n"
+                "Cet espace privé vous permet de préparer avec nous les arrangements pour %s.",
+                deceased.deceased_name,
+            )
         return self.env._(
             "Nous vous offrons nos plus sincères condoléances.\n\n"
             "Cet espace privé réunit les renseignements sur les rassemblements et les "
             "messages de sympathie reçus en mémoire de %s.",
-            deceased.name,
+            deceased.deceased_name,
         )
 
     def _is_email_taken(self, email):
@@ -67,23 +138,74 @@ class OfuneroFamilyMember(models.Model):
         return bool(self.env['res.users'].sudo().with_context(active_test=False).search_count(
             Domain('login', '=', email) | Domain('email_normalized', '=', email), limit=1))
 
+    def _get_existing_account(self, email):
+        """Return the one account an employee's invitation may reuse for ``email``.
+
+        Only an employee links a relative to an account that already exists:
+        a family manager could otherwise reach the account of anyone whose
+        email they know.
+        """
+        if not self.env.user._is_internal():
+            return self.env['res.users']
+        # sudo: an employee inviting a relative finds the account using their email.
+        users = self.env['res.users'].sudo().with_context(active_test=False).search(
+            Domain('login', '=', email) | Domain('email_normalized', '=', email), limit=2)
+        return users if len(users) == 1 else self.env['res.users']
+
     def _get_invitation_error(self):
         """Return why this relative cannot be invited, or False."""
         self.ensure_one()
-        partner = self.sudo().partner_id
+        member = self.sudo()
+        partner = member.partner_id
+        name = member.display_name
         if self.portal_role == 'none':
-            return self.env._("Choisissez d'abord un rôle dans le portail pour %s.", partner.name)
-        if partner.is_deceased or partner.death_date:
-            return self.env._("%s est une personne décédée.", partner.name)
-        email = email_normalize(partner.email)
+            return self.env._("Choisissez d'abord un rôle dans le portail pour %s.", name)
+        if member.is_predeceased or partner.is_deceased:
+            return self.env._("%s est une personne décédée.", name)
+        email = email_normalize(partner.email or member.email)
         if not email:
-            return self.env._("%s n'a pas de courriel valide.", partner.name)
+            return self.env._("%s n'a pas de courriel valide.", name)
         users = partner.with_context(active_test=False).user_ids
         if users and not users.filtered('active'):
             return self.env._("Le compte de %s est désactivé.", partner.name)
         if not users and self._is_email_taken(email):
-            return self.env._("Le courriel de %s est déjà utilisé par un autre compte.", partner.name)
+            existing = self._get_existing_account(email)
+            if not existing:
+                return self.env._("Le courriel de %s est déjà utilisé par un autre compte.", name)
+            if not existing.active:
+                return self.env._("Le compte de %s est désactivé.", name)
+            if existing.partner_id == member.case_id.partner_id:
+                return self.env._("La personne du dossier ne peut pas être son propre proche.")
+            if existing.partner_id in (member.case_id.family_member_ids - member).partner_id:
+                return self.env._("%s est déjà dans la famille de ce dossier.", existing.partner_id.name)
         return False
+
+    def _ensure_contact(self):
+        """Give a contact with an account to a relative who gets access to the portal.
+
+        A relative only named in the obituary has none. When an employee
+        invites an email that already has an account, the line is linked to
+        that account; otherwise the contact is made from the names and email
+        of the line, never searched among existing contacts.
+        """
+        for member in self.sudo():
+            if member.partner_id.user_ids:
+                continue
+            email = email_normalize(member.partner_id.email or member.email)
+            existing = email and self._is_email_taken(email) and self._get_existing_account(email)
+            if existing:
+                member.partner_id = existing.partner_id
+                continue
+            if member.partner_id:
+                continue
+            # sudo: creating the contact of a relative being invited; only the
+            # names and email of the line are written.
+            member.partner_id = self.env['res.partner'].create({
+                'first_name': member.first_name,
+                'last_name': member.last_name,
+                'email': email_normalize(member.email),
+                'phone': member.phone,
+            })
 
     def _create_portal_user(self):
         self.ensure_one()
@@ -115,11 +237,12 @@ class OfuneroFamilyMember(models.Model):
         for member in self:
             if error := member._get_invitation_error():
                 raise UserError(error)
+            member._ensure_contact()
             # sudo: reading the account and preparing the signup token of the
             # relative being invited.
             partner = member.sudo().partner_id
             user = partner.user_ids[:1] or member._create_portal_user()
-            path = '/my/defunt/%d' % member.deceased_id.id
+            path = '/my/defunt/%d' % member.case_id.id
             # An account already used keeps its password: no signup token.
             is_activation = not (user.login_date or user._is_internal())
             if is_activation:
@@ -134,7 +257,7 @@ class OfuneroFamilyMember(models.Model):
                 invitation_url=url,
                 is_activation=is_activation,
                 welcome_message=welcome_message
-                or self._get_default_welcome_message(member.sudo().deceased_id),
+                or self._get_default_welcome_message(member.sudo().case_id),
             ).send_mail(member.id)
             member.sudo().invitation_date = fields.Datetime.now()
 
@@ -149,19 +272,19 @@ class OfuneroFamilyMember(models.Model):
     def _check_managed(self, member):
         """Check that the manager may change the access of ``member``."""
         self._check_manager()
-        if member.deceased_id != self.deceased_id or member == self or member.portal_role == 'manager':
+        if member.case_id != self.case_id or member == self or member.portal_role == 'manager':
             raise UserError(self.env._("Cet accès est géré par le salon."))
 
     def _log_family_change(self, body):
         """Keep a trace of what the manager did on the deceased's contact."""
-        self.deceased_id._message_log(body=escape(body), author_id=self.partner_id.id)
+        self.case_id._message_log(body=escape(body), author_id=self.partner_id.id)
 
     def _ask_funeral_home(self, summary, note):
-        self.deceased_id.activity_schedule(
+        self.case_id.activity_schedule(
             'mail.mail_activity_data_todo',
             summary=summary,
             note=escape(note),
-            user_id=(self.deceased_id.user_id or self.env.ref('base.user_admin')).id,
+            user_id=(self.case_id.user_id or self.env.ref('base.user_admin')).id,
         )
 
     def _manager_invite_relative(self, post):
@@ -184,7 +307,7 @@ class OfuneroFamilyMember(models.Model):
         portal_role = post.get('portal_role')
         if portal_role not in MANAGER_ROLES or portal_role == 'none':
             raise UserError(self.env._("Choisissez un rôle."))
-        family = self.deceased_id.family_member_ids
+        family = self.case_id.family_member_ids.filtered('partner_id')
         if len(family) >= MAX_FAMILY_MEMBERS:
             raise UserError(self.env._("La liste des accès est complète. Communiquez avec le salon."))
         if any(email_normalize(member.partner_id.email) == email for member in family):
@@ -207,10 +330,12 @@ class OfuneroFamilyMember(models.Model):
             'email': email,
         })
         member = self.create({
-            'deceased_id': self.deceased_id.id,
+            'case_id': self.case_id.id,
             'partner_id': partner.id,
             'relation': relation,
             'portal_role': portal_role,
+            # Given an access, not named in the obituary unless the family adds them.
+            'in_obituary': False,
         })
         member._send_portal_invitation()
         self._log_family_change(self.env._(
@@ -236,7 +361,7 @@ class OfuneroFamilyMember(models.Model):
         role_labels = dict(self._fields['portal_role'].selection)
         self._log_family_change(self.env._(
             "Portail famille : %(manager)s a donné le rôle « %(role)s » à %(relative)s.",
-            manager=self.partner_id.name, role=role_labels[portal_role], relative=member.partner_id.name,
+            manager=self.partner_id.name, role=role_labels[portal_role], relative=member.display_name,
         ))
 
     def _manager_resend_invitation(self, member):

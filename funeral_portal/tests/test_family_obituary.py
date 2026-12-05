@@ -13,11 +13,11 @@ class TestFamilyObituaryRelatives(FamilyCommon, HttpCase):
         cls.manager, _member = cls._create_portal_relative('manon', 'manager')
         cls.reader, _member = cls._create_portal_relative('remi', 'contributor')
         cls.url = '/my/defunt/%d' % cls.deceased.id
-        cls.Relative = cls.env['ofunero.obituary.relative']
+        cls.Relative = cls.env['ofunero.family.member']
 
     def _create(self, first_name='Léa', relation='grandchild', deceased=None):
         return self.Relative.create({
-            'deceased_id': (deceased or self.deceased).id,
+            'case_id': (deceased or self.deceased).id,
             'first_name': first_name, 'last_name': 'Roy', 'relation': relation,
         })
 
@@ -32,11 +32,12 @@ class TestFamilyObituaryRelatives(FamilyCommon, HttpCase):
         })
 
     def _listed(self):
-        return self.deceased.obituary_relative_ids
+        # The portal accesses of the tests are contacts: left out.
+        return self.deceased.family_member_ids.filtered(lambda m: m.in_obituary and not m.partner_id)
 
     def test_manager_adds_a_relative_without_contact(self):
         partners = self.env['res.partner'].search_count([])
-        response = self._add(companion_name='Lise Côté', is_predeceased='1', deceased_id='999999')
+        response = self._add(companion_name='Lise Côté', is_predeceased='1', case_id='999999')
         self.assertIn('Gaston Roy est dans la liste', response.text)
         relative = self._listed()
         self.assertEqual(relative.relation, 'uncle')

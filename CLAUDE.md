@@ -76,7 +76,8 @@ avant d'y toucher.
 | `funeral_portal_shop` | Pont fleurs ↔ espace famille (auto-install) | `funeral_portal`, `funeral_shop` |
 | `partner_image_editor` | Éditeur de photo de contact, tout dans le navigateur | `web`, `html_editor` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |
-| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis) | `funeral_deceased` |
+| `funeral_prearrangement` | Forfaits (modèles de devis), type d'item service/bien/débours, dossier « Préarrangement » et conversion au décès, fidéicommis et annulation au contrat, demande en ligne `/prearrangement` | `funeral_deceased`, `sale_management` |
+| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis, forfaits fictifs, TPS/TVQ) | `funeral_deceased`, `funeral_prearrangement` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | `product`, `stock`, `website`, `payment` |
 
 Modèles préfixés `ofunero.` (choix de Kevin) malgré les modules `funeral_*` ; ne renomme

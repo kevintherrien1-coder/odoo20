@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_funeral_prearrangement" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.funeral.prearrangement</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_information']" position="before">
+                <page string="Préarrangement" name="prearrangement" invisible="not case_id and not is_prearrangement">
+                    <group>
+                        <group string="Contrat">
+                            <field name="is_prearrangement"/>
+                            <field name="prearrangement_beneficiary_id" invisible="not is_prearrangement"/>
+                            <field name="concluded_off_premises" invisible="not is_prearrangement"/>
+                            <field name="signature_place" invisible="not is_prearrangement"/>
+                            <field name="cancellation_free_until" invisible="not cancellation_free_until"/>
+                        </group>
+                        <group string="Totaux (taxes incluses)">
+                            <field name="amount_services_total"/>
+                            <field name="amount_goods_total"/>
+                            <field name="amount_disbursements_total"/>
+                            <field name="amount_trust" invisible="not is_prearrangement"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

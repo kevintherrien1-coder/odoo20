@@ -1,9 +1,9 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 1er décembre 2026 (à lire en premier)
+## État au 5 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_website_demo`.
 
 ### Fait
 
@@ -77,6 +77,15 @@ On commite après chaque étape. Tests :
   sont devenus `case_id` ; les URL gardent leur forme avec l'ID du dossier. Les 2 défunts de
   test ont été supprimés ; vues obsolètes du contact et 3 gabarits de courriel `noupdate`
   recréés à la main dans la base de développement (rien à faire sur une base neuve).
+
+- **Forfaits et préarrangements** (5 décembre, `funeral_prearrangement` 20.0.1.0.0 et
+  `funeral_website_demo` 20.0.1.1.0) : forfaits = modèles de devis, items typés service / bien /
+  débours, dossier « Préarrangement » converti au décès dans le même dossier (contrat signé joint
+  en PDF), fidéicommis (90 % des biens et services, taxes incluses) et droit d'annulation (30 jours
+  hors établissement) au contrat, demande publique `/prearrangement` en devis brouillon. Base de
+  développement : société passée en CAD et au Canada (Québec) après suppression des 4 paiements de
+  test des fleurs (accord de Kevin). Pas fait : registre de l'OPC, versements, dépôt réel en
+  fiducie (comptabilité), mentions vérifiées par un juriste.
 
 ### Reste à faire
 

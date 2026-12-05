@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_template_view_form_inherit_funeral_prearrangement" model="ir.ui.view">
+        <field name="name">sale.order.template.form.inherit.funeral.prearrangement</field>
+        <field name="model">sale.order.template</field>
+        <field name="inherit_id" ref="sale_management.sale_order_template_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook[@name='main_book']" position="inside">
+                <page string="Préarrangement" name="prearrangement">
+                    <group>
+                        <group>
+                            <field name="is_prearrangement_offer"/>
+                            <field name="prearrangement_user_id" invisible="not is_prearrangement_offer"
+                                   widget="many2one_avatar_user"/>
+                            <field name="prearrangement_currency_id" invisible="1"/>
+                            <field name="prearrangement_base_price" widget="monetary"
+                                   options="{'currency_field': 'prearrangement_currency_id'}"/>
+                        </group>
+                    </group>
+                    <field name="public_description" invisible="not is_prearrangement_offer"
+                           placeholder="Texte court affiché sur la page publique des préarrangements"/>
+                    <div class="text-muted" invisible="not is_prearrangement_offer">
+                        Les lignes d'une section facultative sont proposées en options sur le site.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_template_view_search_inherit_funeral_prearrangement" model="ir.ui.view">
+        <field name="name">sale.order.template.search.inherit.funeral.prearrangement</field>
+        <field name="model">sale.order.template</field>
+        <field name="inherit_id" ref="sale_management.sale_order_template_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Offerts en préarrangement" name="prearrangement_offer"
+                        domain="[('is_prearrangement_offer', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

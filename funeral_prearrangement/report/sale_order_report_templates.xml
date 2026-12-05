@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mandatory mentions of a pre-arrangement contract, shared by the PDF and the portal. -->
+    <template id="prearrangement_contract_terms" name="Pre-arrangement contract terms">
+        <div class="o_funeral_prearr_terms mt-4" style="page-break-inside: avoid;">
+            <h4>Contrat d'arrangements préalables de services funéraires</h4>
+            <div class="row mt-3">
+                <div class="col-6">
+                    <strong>Bénéficiaire</strong>
+                    <div t-field="order.case_id.partner_id"
+                         t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                    <div t-if="order.case_id.birth_date">
+                        Né(e) le <span t-field="order.case_id.birth_date"/>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <strong>Acheteur</strong>
+                    <div t-field="order.partner_id"
+                         t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                </div>
+            </div>
+            <p class="mt-3 mb-1">
+                Contrat n<sup>o</sup> <span t-field="order.name"/>
+                <t t-if="order.signed_on">, signé le <span t-field="order.signed_on" t-options="{'widget': 'date'}"/></t>
+                <t t-if="order.signature_place"> (<span t-field="order.signature_place"/>)</t>.
+            </p>
+            <table class="table table-sm mt-2">
+                <tbody>
+                    <tr>
+                        <td>Total des services (taxes incluses)</td>
+                        <td class="text-end"><span t-out="order.amount_services_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr>
+                        <td>Total des biens (taxes incluses)</td>
+                        <td class="text-end"><span t-out="order.amount_goods_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr t-if="order.amount_disbursements_total">
+                        <td>Débours payés à des tiers pour votre compte</td>
+                        <td class="text-end"><span t-out="order.amount_disbursements_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td>Prix total</td>
+                        <td class="text-end"><span t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                </tbody>
+            </table>
+            <h5 class="mt-3">Sommes déposées en fidéicommis</h5>
+            <p>
+                Le vendeur dépose en fidéicommis, dans les 45 jours de leur perception, 90 % des sommes
+                versées pour les biens et services, taxes incluses, soit
+                <strong t-out="order.amount_trust" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>
+                pour un contrat payé en entier. Les débours payés à des tiers en sont exclus.
+            </p>
+            <h5 class="mt-3">Annulation</h5>
+            <t t-if="order.concluded_off_premises">
+                <p>
+                    Ce contrat est conclu ailleurs qu'à l'établissement du vendeur. Vous pouvez l'annuler
+                    <strong>sans pénalité dans les 30 jours</strong> suivant la réception de votre copie
+                    <t t-if="order.cancellation_free_until">(au plus tard le <span t-field="order.cancellation_free_until"/>)</t>.
+                    Après ce délai, vous pouvez l'annuler en tout temps ; le vendeur peut alors retenir au
+                    plus 10 % du prix des biens et services non fournis.
+                </p>
+            </t>
+            <p t-else="">
+                Vous pouvez annuler ce contrat en tout temps ; le vendeur peut retenir au plus 10 % du
+                prix des biens et services non fournis.
+            </p>
+            <p>
+                En cas d'annulation, le vendeur vous rembourse dans les 45 jours les sommes déposées en
+                fidéicommis, avec leurs intérêts. Le prix est fixé au contrat et n'est pas indexé.
+                Le contrat est régi par la Loi sur les arrangements préalables de services funéraires et
+                de sépulture (RLRQ, c. A-23.001).
+            </p>
+        </div>
+    </template>
+
+    <template id="report_saleorder_document_inherit_prearrangement" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <t t-if="doc.is_prearrangement" t-call="funeral_prearrangement.prearrangement_contract_terms" order="doc"/>
+        </xpath>
+    </template>
+
+    <template id="sale_order_portal_content_inherit_prearrangement" inherit_id="sale.sale_order_portal_content">
+        <xpath expr="//section[@id='details']" position="after">
+            <section t-if="sale_order.is_prearrangement" id="prearrangement_terms"
+                     class="p-3 p-lg-4 mt-4 rounded-3 border">
+                <t t-call="funeral_prearrangement.prearrangement_contract_terms" order="sale_order"/>
+            </section>
+        </xpath>
+    </template>
+</odoo>

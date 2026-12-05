@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form_inherit_prearrangement" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.form.inherit.prearrangement</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage']" position="before">
+                <button name="action_convert_to_at_need" type="object" string="Convertir au décès"
+                        class="btn-primary" invisible="case_type != 'prearrangement'"
+                        confirm="Convertir ce préarrangement en dossier au décès ? Le contrat signé sera joint au dossier en PDF."/>
+            </xpath>
+            <xpath expr="//group[@name='family_responsible']/.." position="after">
+                <page name="prearrangement" string="Préarrangement" invisible="case_type == 'at_need' and not prearrangement_date">
+                    <group>
+                        <group>
+                            <field name="prearrangement_date"/>
+                            <field name="converted_date" invisible="not converted_date"/>
+                        </group>
+                    </group>
+                    <field name="prearrangement_wishes" placeholder="Rite, lieu, musique, textes..."/>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='disposition_type']" position="before">
+                <field name="case_type"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_list_inherit_prearrangement" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.list.inherit.prearrangement</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage']" position="before">
+                <field name="case_type" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_search_inherit_prearrangement" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.search.inherit.prearrangement</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Préarrangements" name="prearrangements" domain="[('case_type', '=', 'prearrangement')]"/>
+                <filter string="Au décès" name="at_need" domain="[('case_type', '=', 'at_need')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

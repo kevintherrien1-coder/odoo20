@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="prearrangement_line_list" name="Pre-arrangement package lines">
+        <div t-foreach="offer['groups']" t-as="group" class="mb-3">
+            <h4 class="o_funeral_prearr_group" t-out="group[0]"/>
+            <ul class="list-unstyled mb-0">
+                <li t-foreach="group[1]" t-as="line" class="d-flex justify-content-between gap-3 py-1 border-bottom">
+                    <span>
+                        <t t-out="line['name']"/><t t-if="line['quantity'] != 1"> × <t t-out="'%g' % line['quantity']"/></t>
+                        <small t-if="show_descriptions and line['description']" class="d-block text-muted" t-out="line['description']"/>
+                    </span>
+                    <span class="text-nowrap" t-out="line['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                </li>
+            </ul>
+        </div>
+    </template>
+
+    <template id="prearrangement_offers" name="Préarrangements">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_funeral_prearr">
+                <section class="container py-5">
+                    <p class="o_funeral_prearr_eyebrow">Préarrangements</p>
+                    <h1>Planifier ses funérailles à l'avance</h1>
+                    <p class="lead col-lg-8">Choisissez un forfait et vos options, laissez vos coordonnées : un
+                        conseiller vous rappelle pour revoir le tout avec vous. Votre demande ne vous engage à rien ;
+                        rien n'est signé ni payé en ligne avant que vous ayez reçu et accepté votre contrat.</p>
+                    <div t-if="not offers" class="alert alert-info mt-4">Aucun forfait n'est offert en ligne pour le moment.</div>
+                    <div class="row g-4 mt-2">
+                        <div t-foreach="offers" t-as="offer" class="col-lg-4">
+                            <div class="o_funeral_prearr_card h-100 d-flex flex-column">
+                                <h2 class="h3" t-out="offer['name']"/>
+                                <p class="o_funeral_prearr_price">
+                                    <span t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    <small class="d-block fs-6 fw-normal text-muted">avant taxes</small>
+                                </p>
+                                <p t-if="offer['description']" t-out="offer['description']"/>
+                                <t t-call="funeral_prearrangement.prearrangement_line_list" show_descriptions="False"/>
+                                <p t-if="offer['options']" class="small text-muted">
+                                    <t t-out="len(offer['options'])"/> option(s) au choix
+                                </p>
+                                <a t-att-href="offer['url']" class="btn btn-primary mt-auto">Choisir ce forfait</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-5">
+                        <div class="col-lg-8">
+                            <h2 class="h4">Vos droits</h2>
+                            <ul>
+                                <li>90 % des sommes versées pour les biens et services, taxes incluses, sont déposées en fidéicommis.</li>
+                                <li>Un contrat conclu en ligne s'annule sans pénalité dans les 30 jours suivant la réception de votre copie.</li>
+                                <li>Le prix est fixé au contrat, sans indexation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="prearrangement_contact_fields" name="Pre-arrangement contact fields">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" t-attf-for="#{prefix}_first_name">Prénom(s) *</label>
+                <input type="text" t-attf-id="#{prefix}_first_name" t-attf-name="#{prefix}_first_name"
+                       t-att-value="post.get(prefix + '_first_name')" maxlength="80" t-att-required="required"
+                       t-attf-class="form-control #{'is-invalid' if prefix + '_first_name' in errors else ''}" autocomplete="given-name"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" t-attf-for="#{prefix}_last_name">Nom de famille *</label>
+                <input type="text" t-attf-id="#{prefix}_last_name" t-attf-name="#{prefix}_last_name"
+                       t-att-value="post.get(prefix + '_last_name')" maxlength="80" t-att-required="required"
+                       t-attf-class="form-control #{'is-invalid' if prefix + '_last_name' in errors else ''}" autocomplete="family-name"/>
+            </div>
+            <div t-if="prefix == 'beneficiary'" class="col-md-6">
+                <label class="form-label" for="beneficiary_birth_date">Date de naissance *</label>
+                <input type="date" id="beneficiary_birth_date" name="beneficiary_birth_date" required="required"
+                       t-att-value="post.get('beneficiary_birth_date')" min="1900-01-01" t-att-max="today"
+                       t-attf-class="form-control #{'is-invalid' if 'beneficiary_birth_date' in errors else ''}"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" t-attf-for="#{prefix}_email">Courriel *</label>
+                <input type="email" t-attf-id="#{prefix}_email" t-attf-name="#{prefix}_email"
+                       t-att-value="post.get(prefix + '_email')" maxlength="254" t-att-required="required"
+                       t-attf-class="form-control #{'is-invalid' if prefix + '_email' in errors else ''}" autocomplete="email"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" t-attf-for="#{prefix}_phone">Téléphone *</label>
+                <input type="tel" t-attf-id="#{prefix}_phone" t-attf-name="#{prefix}_phone"
+                       t-att-value="post.get(prefix + '_phone')" maxlength="30" t-att-required="required"
+                       t-attf-class="form-control #{'is-invalid' if prefix + '_phone' in errors else ''}" autocomplete="tel"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" t-attf-for="#{prefix}_street">Adresse</label>
+                <input type="text" class="form-control" t-attf-id="#{prefix}_street" t-attf-name="#{prefix}_street"
+                       t-att-value="post.get(prefix + '_street')" maxlength="120" autocomplete="street-address"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" t-attf-for="#{prefix}_city">Ville</label>
+                <input type="text" class="form-control" t-attf-id="#{prefix}_city" t-attf-name="#{prefix}_city"
+                       t-att-value="post.get(prefix + '_city')" maxlength="120" autocomplete="address-level2"/>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" t-attf-for="#{prefix}_zip">Code postal</label>
+                <input type="text" class="form-control" t-attf-id="#{prefix}_zip" t-attf-name="#{prefix}_zip"
+                       t-att-value="post.get(prefix + '_zip')" maxlength="12" autocomplete="postal-code"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="prearrangement_form" name="Demande de préarrangement">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_funeral_prearr">
+                <section class="container py-5">
+                    <p class="o_funeral_prearr_eyebrow"><a href="/prearrangement">Préarrangements</a></p>
+                    <h1 t-out="offer['name']"/>
+                    <p t-if="offer['description']" class="lead col-lg-8" t-out="offer['description']"/>
+                    <div t-if="errors" class="alert alert-danger" role="alert">
+                        <t t-if="'captcha' in errors">La vérification anti-robot a échoué. Réessayez.</t>
+                        <t t-else="">Vérifiez les champs en rouge.</t>
+                    </div>
+                    <form t-att-action="'/prearrangement/%d' % offer['id']" method="post" class="row g-5 mt-0"
+                          data-captcha="funeral_prearrangement">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_funeral_prearr_trap" aria-hidden="true">
+                            <label t-att-for="honeypot_field">Ne pas remplir</label>
+                            <input type="text" t-att-id="honeypot_field" t-att-name="honeypot_field" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <div class="col-lg-7">
+                            <h2 class="h4">Ce qui est inclus</h2>
+                            <t t-call="funeral_prearrangement.prearrangement_line_list" show_descriptions="True"/>
+                            <t t-if="offer['options']">
+                                <h2 class="h4 mt-4">Options</h2>
+                                <div t-foreach="offer['options']" t-as="option" class="form-check py-1 border-bottom d-flex justify-content-between gap-3">
+                                    <span>
+                                        <input type="checkbox" class="form-check-input" t-attf-id="option_#{option['id']}"
+                                               t-attf-name="option_#{option['id']}" value="1"
+                                               t-att-checked="'checked' if post.get('option_%s' % option['id']) else None"/>
+                                        <label class="form-check-label" t-attf-for="option_#{option['id']}">
+                                            <t t-out="option['name']"/>
+                                            <small t-if="option['description']" class="d-block text-muted" t-out="option['description']"/>
+                                        </label>
+                                    </span>
+                                    <span class="text-nowrap">+ <t t-out="option['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></span>
+                                </div>
+                            </t>
+                            <p class="mt-3">
+                                Prix de base : <strong t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                avant taxes (TPS et TVQ en sus sur les biens et services).
+                            </p>
+
+                            <h2 class="h4 mt-5">La personne concernée</h2>
+                            <t t-call="funeral_prearrangement.prearrangement_contact_fields" prefix="'beneficiary'" required="True"/>
+                            <div class="form-check mt-4">
+                                <input type="checkbox" class="form-check-input" id="buyer_is_beneficiary" name="buyer_is_beneficiary" value="1"
+                                       t-att-checked="'checked' if post.get('buyer_is_beneficiary') or not post else None"/>
+                                <label class="form-check-label" for="buyer_is_beneficiary">Je fais cette demande pour moi-même</label>
+                            </div>
+                            <details class="mt-3" t-att-open="'open' if post and not post.get('buyer_is_beneficiary') else None">
+                                <summary>Je fais la demande pour quelqu'un d'autre : mes coordonnées</summary>
+                                <p class="small text-muted mt-2">Décochez la case ci-dessus et remplissez vos coordonnées : vous serez l'acheteur du contrat.</p>
+                                <t t-call="funeral_prearrangement.prearrangement_contact_fields" prefix="'buyer'" required="False"/>
+                            </details>
+
+                            <h2 class="h4 mt-5">Vos volontés</h2>
+                            <label class="form-label" for="wishes">Rite, lieu, musique, textes, ce qui compte pour vous (facultatif)</label>
+                            <textarea id="wishes" name="wishes" rows="5" t-att-maxlength="wishes_max_length"
+                                      t-attf-class="form-control #{'is-invalid' if 'wishes' in errors else ''}" t-out="post.get('wishes', '')"/>
+
+                            <div class="form-check mt-4">
+                                <input type="checkbox" id="consent" name="consent" value="1" required="required"
+                                       t-attf-class="form-check-input #{'is-invalid' if 'consent' in errors else ''}"/>
+                                <label class="form-check-label" for="consent">
+                                    J'accepte qu'un conseiller me contacte au sujet de cette demande. Je comprends qu'elle ne
+                                    constitue pas un contrat : je recevrai le contrat écrit, avec mes droits d'annulation,
+                                    avant de signer ou de payer quoi que ce soit. *
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg mt-4">Envoyer ma demande</button>
+                        </div>
+                        <aside class="col-lg-5">
+                            <div class="o_funeral_prearr_card">
+                                <h2 class="h5">Comment ça se passe</h2>
+                                <ol class="mb-0">
+                                    <li>Vous envoyez votre demande : rien n'est payé.</li>
+                                    <li>Un conseiller vous rappelle pour ajuster le forfait.</li>
+                                    <li>Vous recevez votre contrat par courriel et le signez en ligne.</li>
+                                    <li>Vous payez en une fois ou par versements. 90 % des sommes pour les biens et services vont en fidéicommis.</li>
+                                    <li>Vous pouvez annuler sans pénalité dans les 30 jours suivant la réception de votre copie.</li>
+                                </ol>
+                            </div>
+                        </aside>
+                    </form>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="prearrangement_thanks" name="Demande de préarrangement envoyée">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_funeral_prearr">
+                <section class="container py-5 col-lg-8">
+                    <p class="o_funeral_prearr_eyebrow">Préarrangements</p>
+                    <h1>Merci, votre demande est envoyée</h1>
+                    <p class="lead">Un conseiller vous contactera sous peu pour revoir votre forfait avec vous.
+                        Aucun montant n'a été facturé.</p>
+                    <div t-if="summary" class="o_funeral_prearr_card mt-4">
+                        <h2 class="h5">Récapitulatif</h2>
+                        <p class="mb-1">Forfait : <strong t-out="summary['package']"/></p>
+                        <p t-if="summary['options']" class="mb-1">Options : <t t-out="', '.join(summary['options'])"/></p>
+                        <p class="mb-1">Estimation : <strong t-out="summary['amount_total']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                            taxes incluses (<t t-out="summary['amount_untaxed']" t-options="{'widget': 'monetary', 'display_currency': currency}"/> avant taxes)</p>
+                        <p class="mb-0 small text-muted">Votre contrat vous sera envoyé à <t t-out="summary['email']"/>.</p>
+                    </div>
+                    <a href="/" class="btn btn-outline-primary mt-4">Retour à l'accueil</a>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

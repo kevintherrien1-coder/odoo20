@@ -14,7 +14,7 @@ class TestFamilyStep(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
+        cls.deceased = cls.env['ofunero.funeral.case'].create({'first_name': 'Jeanne', 'last_name': 'Tremblay'})
         cls.step = cls.env['ofunero.family.step'].create({'name': 'Prévenir le club'})
 
     def test_starting_list_links_to_web_pages(self):
@@ -28,7 +28,7 @@ class TestFamilyStep(BaseCommon):
         self.step.url = 'https://exemple.test'
 
     def test_a_step_is_done_once_per_deceased(self):
-        values = {'deceased_id': self.deceased.id, 'step_id': self.step.id}
+        values = {'case_id': self.deceased.id, 'step_id': self.step.id}
         done = self.env['ofunero.family.step.done'].create(values)
         self.assertEqual(done.done_by_id, self.env.user.partner_id)
         self.assertEqual(self.deceased.family_step_done_ids, done)

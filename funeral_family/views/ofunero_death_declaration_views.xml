@@ -11,7 +11,7 @@
                     <button name="action_reset_to_draft" type="object" string="Remettre en brouillon"
                             invisible="state == 'draft'"/>
                     <button name="action_fill_from_obituary_list" type="object"
-                            string="Reprendre les noms de la liste de l'avis" invisible="state == 'validated'"/>
+                            string="Reprendre les noms des proches" invisible="state == 'validated'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -19,7 +19,7 @@
                         À compléter avant de valider : <field name="missing_information" nolabel="1" readonly="1"/>
                     </div>
                     <group>
-                        <field name="deceased_id" readonly="1"/>
+                        <field name="case_id" readonly="1"/>
                     </group>
                     <group>
                         <group string="Défunt">

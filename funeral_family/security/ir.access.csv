@@ -1,6 +1,5 @@
 id,name,model_id,group_id/id,operation,domain
 access_ofunero_family_member_internal,ofunero.family.member.internal,ofunero.family.member,base.group_user,crud,
-access_ofunero_obituary_relative_internal,ofunero.obituary.relative.internal,ofunero.obituary.relative,base.group_user,crud,
 access_ofunero_death_declaration_internal,ofunero.death.declaration.internal,ofunero.death.declaration,base.group_user,cru,
 access_ofunero_family_step_internal,ofunero.family.step.internal,ofunero.family.step,base.group_user,crud,
 access_ofunero_family_step_done_internal,ofunero.family.step.done.internal,ofunero.family.step.done,base.group_user,crud,

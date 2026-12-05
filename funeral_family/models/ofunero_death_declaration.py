@@ -35,15 +35,15 @@ OBITUARY_SOURCES = {
 class OfuneroDeathDeclaration(models.Model):
     _name = 'ofunero.death.declaration'
     _description = 'Déclaration de décès'
-    _rec_name = 'deceased_id'
+    _rec_name = 'case_id'
     _order = 'id desc'
 
-    deceased_id = fields.Many2one(
-        'res.partner',
-        string='Défunt',
+    case_id = fields.Many2one(
+        'ofunero.funeral.case',
+        string='Dossier funéraire',
         required=True,
-        domain=[('is_deceased', '=', True)],
         ondelete='cascade',
+        index=True,
     )
     state = fields.Selection(
         selection=[
@@ -127,9 +127,9 @@ class OfuneroDeathDeclaration(models.Model):
     validated_by = fields.Many2one('res.users', string='Validée par', readonly=True, copy=False)
     missing_information = fields.Char(string='À compléter', compute='_compute_missing_information')
 
-    _unique_deceased = models.Constraint(
-        'UNIQUE (deceased_id)',
-        "Ce défunt a déjà une déclaration de décès.",
+    _unique_case = models.Constraint(
+        'UNIQUE (case_id)',
+        "Ce dossier a déjà une déclaration de décès.",
     )
 
     @api.depends(*FAMILY_REQUIRED_FIELDS, *DISPOSITION_FIELDS)
@@ -188,7 +188,7 @@ class OfuneroDeathDeclaration(models.Model):
     def action_fill_from_obituary_list(self):
         """Fill the empty fields from the obituary list and the deceased's file."""
         self.ensure_one()
-        values = self._get_default_values(self.deceased_id)
+        values = self._get_default_values(self.case_id)
         empty = {name: value for name, value in values.items() if not self[name]}
         if empty:
             self.write(empty)
@@ -202,21 +202,22 @@ class OfuneroDeathDeclaration(models.Model):
         return [self._fields[name]._description_string(self.env) for name in names if not self[name]]
 
     @api.model
-    def _get_values_from_obituary_list(self, deceased):
-        """Return the names of the parents and spouse found in the obituary list."""
+    def _get_values_from_obituary_list(self, case):
+        """Return the names of the parents and spouse found in the family list."""
         values = {}
-        for relative in deceased.obituary_relative_ids._sort_for_obituary():
+        for relative in case.family_member_ids._sort_for_obituary():
             for target, source in OBITUARY_SOURCES.get(relative.relation, {}).items():
                 values.setdefault(target, relative[source])
         return values
 
     @api.model
-    def _get_deceased_values(self, deceased):
-        """Return what the file of ``deceased`` already knows.
+    def _get_deceased_values(self, case):
+        """Return what the case already knows of its person.
 
         A contact without first and last names gives them from its name, the
         first word then the rest, for the family to check.
         """
+        deceased = case.partner_id
         values = {name: deceased[name] for name in DECEASED_FIELDS if deceased[name]}
         if not deceased.first_name and not deceased.last_name:
             first_name, _separator, last_name = (deceased.name or '').strip().partition(' ')
@@ -225,11 +226,9 @@ class OfuneroDeathDeclaration(models.Model):
         return values
 
     @api.model
-    def _get_default_values(self, deceased):
-        """Return what a new declaration can take from the file and the
-        obituary list of ``deceased``.
-        """
+    def _get_default_values(self, case):
+        """Return what a new declaration can take from the case and its family list."""
         return {
-            **self._get_deceased_values(deceased),
-            **self._get_values_from_obituary_list(deceased),
+            **self._get_deceased_values(case),
+            **self._get_values_from_obituary_list(case),
         }

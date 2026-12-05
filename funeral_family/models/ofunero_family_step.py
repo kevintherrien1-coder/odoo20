@@ -28,14 +28,14 @@ class OfuneroFamilyStepDone(models.Model):
     _name = 'ofunero.family.step.done'
     _description = 'Démarche faite'
     _rec_name = 'step_id'
-    _order = 'deceased_id, step_id'
+    _order = 'case_id, step_id'
 
-    deceased_id = fields.Many2one(
-        'res.partner',
-        string='Défunt',
+    case_id = fields.Many2one(
+        'ofunero.funeral.case',
+        string='Dossier funéraire',
         required=True,
-        domain=[('is_deceased', '=', True)],
         ondelete='cascade',
+        index=True,
     )
     step_id = fields.Many2one(
         'ofunero.family.step', string='Démarche', required=True, ondelete='cascade', index=True)
@@ -49,6 +49,6 @@ class OfuneroFamilyStepDone(models.Model):
     )
 
     _unique_step = models.Constraint(
-        'UNIQUE (deceased_id, step_id)',
-        "Cette démarche est déjà cochée pour ce défunt.",
+        'UNIQUE (case_id, step_id)',
+        "Cette démarche est déjà cochée pour ce dossier.",
     )

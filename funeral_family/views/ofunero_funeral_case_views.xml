@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.family</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <group name="family_responsible" position="after">
+                <field name="family_member_ids" context="{'default_case_id': id}">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="first_name"/>
+                        <field name="last_name"/>
+                        <field name="relation"/>
+                        <field name="relation_other" optional="hide" readonly="relation != 'other'"/>
+                        <field name="companion_name" optional="show"/>
+                        <field name="is_predeceased" optional="show"/>
+                        <field name="in_obituary"/>
+                        <field name="portal_role"/>
+                        <field name="partner_id" optional="hide"/>
+                        <field name="email" widget="email" optional="show"/>
+                        <field name="phone" widget="phone" optional="hide"/>
+                        <field name="invitation_date" optional="show"/>
+                    </list>
+                </field>
+            </group>
+            <field name="obituary_html" position="before">
+                <button name="action_generate_obituary" type="object" class="btn-secondary mb-2"
+                        icon="fa-magic" string="Générer un brouillon avec les proches"
+                        confirm="Le texte actuel de l'avis sera remplacé par un brouillon fait à partir du dossier et de la liste des proches. Continuer ?"/>
+            </field>
+            <page name="obituary" position="after">
+                <page name="steps" string="Démarches">
+                    <button name="action_open_death_declaration" type="object" string="Déclaration de décès"
+                            class="btn-secondary mb-2" icon="fa-file-text-o" invisible="not id"/>
+                    <field name="family_step_done_ids" context="{'default_case_id': id}">
+                        <list editable="bottom">
+                            <field name="step_id"/>
+                            <field name="done_date"/>
+                            <field name="done_by_id"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

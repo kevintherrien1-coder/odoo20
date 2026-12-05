@@ -14,17 +14,17 @@ class TestDeathDeclaration(BaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({
-            'first_name': 'Jeanne', 'last_name': 'Tremblay', 'is_deceased': True,
+        cls.deceased = cls.env['ofunero.funeral.case'].create({
+            'first_name': 'Jeanne', 'last_name': 'Tremblay',
             'birth_date': '1942-03-04', 'death_date': '2026-11-20', 'death_place': 'Alma',
         })
-        Relative = cls.env['ofunero.obituary.relative']
+        Relative = cls.env['ofunero.family.member']
         for first_name, last_name, relation in (
             ('Arthur', 'Tremblay', 'father'), ('Rose', 'Gagnon', 'mother'),
             ('Paul', 'Roy', 'spouse'), ('Léa', 'Roy', 'grandchild'),
         ):
             Relative.create({
-                'deceased_id': cls.deceased.id, 'first_name': first_name,
+                'case_id': cls.deceased.id, 'first_name': first_name,
                 'last_name': last_name, 'relation': relation,
             })
 
@@ -52,14 +52,16 @@ class TestDeathDeclaration(BaseCommon):
         self.assertEqual(self._open(), declaration)
 
     def test_names_are_read_from_a_contact_without_parts(self):
-        deceased = self.env['res.partner'].create({'name': 'Léonard Norman Cohen', 'is_deceased': True})
-        action = deceased.action_open_death_declaration()
+        deceased = self.env['res.partner'].create({'name': 'Léonard Norman Cohen', 'death_date': '2016-11-07'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': deceased.id})
+        action = case.action_open_death_declaration()
         declaration = self.env[action['res_model']].browse(action['res_id'])
         self.assertEqual(declaration.first_name, 'Léonard')
         self.assertEqual(declaration.last_name, 'Norman Cohen')
         # A single word cannot be split.
-        alone = self.env['res.partner'].create({'name': 'Cher', 'is_deceased': True})
-        self.assertNotIn('first_name', declaration._get_deceased_values(alone))
+        alone = self.env['res.partner'].create({'name': 'Cher', 'death_date': '2026-01-01'})
+        alone_case = self.env['ofunero.funeral.case'].create({'partner_id': alone.id})
+        self.assertNotIn('first_name', declaration._get_deceased_values(alone_case))
 
     def test_filling_takes_the_file_of_the_deceased(self):
         declaration = self._open()
@@ -79,7 +81,7 @@ class TestDeathDeclaration(BaseCommon):
     def test_one_declaration_per_deceased(self):
         self._open()
         with self.assertRaises(IntegrityError), mute_logger('odoo.sql_db'):
-            self.env['ofunero.death.declaration'].create({'deceased_id': self.deceased.id})
+            self.env['ofunero.death.declaration'].create({'case_id': self.deceased.id})
 
     def test_validation_needs_complete_information(self):
         declaration = self._open()

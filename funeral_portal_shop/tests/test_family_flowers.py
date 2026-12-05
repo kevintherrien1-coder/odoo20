@@ -28,7 +28,7 @@ class TestFamilyFlowers(FamilyCommon, HttpCase):
 
     def _order(self, sender='La famille Roy', state='sale', deceased=None, **values):
         booking = self.env['ofunero.room.booking'].create({
-            'name': 'Objet interne', 'deceased_id': (deceased or self.deceased).id,
+            'name': 'Objet interne', 'case_id': (deceased or self.deceased).id,
             'event_type': 'funeral', 'location_id': self.location.id,
             'date_start': fields.Datetime.now() + timedelta(days=3),
         })

@@ -16,7 +16,7 @@ class OfuneroFamilyMember(models.Model):
         # reads those of their own deceased, and only the sender, card, flowers
         # and gathering are shown.
         return Order.sudo().search([
-            ('funeral_booking_id.deceased_id', '=', self.deceased_id.id),
+            ('funeral_booking_id.case_id', '=', self.case_id.id),
             ('state', '=', 'sale'),
         ], order='date_order desc, id desc')
 

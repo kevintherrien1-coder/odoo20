@@ -8,9 +8,12 @@
     </template>
 
     <template id="portal_family_flowers" name="Espace famille : liste des fleurs reçues">
-        <section id="o_funeral_portal_flowers" class="card">
-            <div class="card-body">
-                <h2 class="h5 card-title">Fleurs reçues</h2>
+        <details id="o_funeral_portal_flowers" class="card o_funeral_portal_fold" t-att-open="None">
+            <summary class="card-body">
+                <h2 class="h5 mb-0">Fleurs reçues</h2>
+                <span t-if="len(flowers)" class="badge rounded-pill text-bg-secondary ms-2" t-out="len(flowers)"/>
+            </summary>
+            <div class="card-body pt-0">
                 <p t-if="not flowers" class="mb-0 text-muted">Aucune commande de fleurs pour le moment.</p>
                 <ul t-else="" class="list-unstyled mb-0">
                     <li t-foreach="flowers" t-as="order" class="o_funeral_portal_item py-3">
@@ -29,6 +32,6 @@
                     </li>
                 </ul>
             </div>
-        </section>
+        </details>
     </template>
 </odoo>

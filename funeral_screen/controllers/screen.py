@@ -45,14 +45,14 @@ class RoomScreenController(http.Controller):
 
     def _prepare_screen_session(self, token, booking):
         """Plain values of what the screen shows for ``booking`` (sudo-ed)."""
-        deceased = booking.deceased_id
+        deceased = booking.case_id
         base = '/ecran/%s' % token
         ends = booking.date_end + timedelta(minutes=booking.room_id.screen_after_minutes)
         years = [str(date.year) for date in (deceased.birth_date, deceased.death_date) if date]
         return {
             'ends_at': ends.isoformat() + 'Z',
             'heading': deceased.heading_label or request.env._("En souvenir de"),
-            'name': deceased.name,
+            'name': deceased.deceased_name,
             'years': ' - '.join(years),
             'portrait_url': '%s/portrait/%d' % (base, deceased.id) if deceased.image_1920 else '',
             'slides': [{
@@ -82,17 +82,17 @@ class RoomScreenController(http.Controller):
     @http.route('/ecran/<string:token>/photo/<int:photo_id>', type='http', auth='public', sitemap=False)
     def room_screen_photo(self, token, photo_id, **kwargs):
         booking = self._get_screen_booking(self._get_screen_room(token))
-        photo = booking.deceased_id.album_photo_ids.filtered(lambda p: p.id == photo_id)
+        photo = booking.case_id.album_photo_ids.filtered(lambda p: p.id == photo_id)
         if not photo:
             raise NotFound()
         response = request.env['ir.binary']._get_image_stream_from(photo, 'image_1920').get_response()
         return self._set_private_headers(response)
 
-    @http.route('/ecran/<string:token>/portrait/<int:partner_id>', type='http', auth='public', sitemap=False)
-    def room_screen_portrait(self, token, partner_id, **kwargs):
+    @http.route('/ecran/<string:token>/portrait/<int:case_id>', type='http', auth='public', sitemap=False)
+    def room_screen_portrait(self, token, case_id, **kwargs):
         booking = self._get_screen_booking(self._get_screen_room(token))
-        deceased = booking.deceased_id.filtered(lambda partner: partner.id == partner_id)
+        deceased = booking.case_id.filtered(lambda case: case.id == case_id)
         if not deceased or not deceased.image_1920:
             raise NotFound()
-        response = get_portrait_stream(deceased, 'image_1024').get_response()
+        response = get_portrait_stream(deceased.partner_id, 'image_1024').get_response()
         return self._set_private_headers(response)

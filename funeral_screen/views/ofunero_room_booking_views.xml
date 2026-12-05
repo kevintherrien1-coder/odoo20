@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
         <field name="arch" type="xml">
             <field name="show_on_obituary" position="after">
-                <field name="show_album_on_screen" invisible="not deceased_id or not room_id"/>
+                <field name="show_album_on_screen" invisible="not case_id or not room_id"/>
             </field>
         </field>
     </record>

@@ -65,6 +65,6 @@ class OfuneroRoom(models.Model):
         current = bookings.filtered(lambda b: b.date_start <= now <= b.date_end)
         upcoming = bookings.filtered(lambda b: b.date_start > now)
         chosen = (current or upcoming)[:1] or bookings[-1:]
-        if not chosen.show_album_on_screen or not chosen.deceased_id.is_deceased:
+        if not chosen.show_album_on_screen or not chosen.case_id.is_deceased:
             return Booking
         return chosen

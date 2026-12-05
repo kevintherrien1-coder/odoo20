@@ -10,6 +10,7 @@ from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.funeral_album.tests.common import picture
 from odoo.addons.funeral_deceased.tests.common import TRACKER_MARKERS, enable_website_trackers
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case
 
 
 @tagged('post_install', '-at_install')
@@ -19,11 +20,11 @@ class TestRoomScreen(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         Partner = cls.env['res.partner']
-        cls.deceased = Partner.create({
-            'name': 'Jeanne Tremblay', 'is_deceased': True, 'birth_date': '1942-03-04',
+        cls.deceased = create_funeral_case(Partner.env, 'Jeanne Tremblay', **{
+            'birth_date': '1942-03-04',
             'death_date': '2026-11-20', 'image_1920': BinaryBytes(picture()),
         })
-        cls.neighbour = Partner.create({'name': 'Paul Gagnon', 'is_deceased': True})
+        cls.neighbour = create_funeral_case(Partner.env, 'Paul Gagnon', **{})
         location = Partner.create({'name': 'Salon des Pins', 'is_funeral_location': True})
         cls.room, cls.other_room = cls.env['ofunero.room'].create([
             {'name': name, 'location_id': location.id, 'preparation_time': 0}
@@ -37,7 +38,7 @@ class TestRoomScreen(HttpCase):
     @classmethod
     def _create_photo(cls, deceased, caption):
         return cls.env['ofunero.album.photo'].create({
-            'deceased_id': deceased.id, 'caption': caption, 'image_1920': BinaryBytes(picture()),
+            'case_id': deceased.id, 'caption': caption, 'image_1920': BinaryBytes(picture()),
         })
 
     def _book(self, start, end=None, deceased=None, room=None, **values):
@@ -48,7 +49,7 @@ class TestRoomScreen(HttpCase):
             'name': 'Objet interne',
             'notes': 'Note interne',
             'room_id': (room or self.room).id,
-            'deceased_id': (self.deceased if deceased is None else deceased).id,
+            'case_id': (self.deceased if deceased is None else deceased).id,
             'date_start': now + timedelta(minutes=start),
             'date_end': now + timedelta(minutes=end),
             **values,

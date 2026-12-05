@@ -6,17 +6,29 @@ from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.funeral_deceased.controllers.obituary import format_date_fr, get_portrait_stream
-from odoo.addons.funeral_portal.models.ofunero_family_edit import CORRECTION_MAX_LENGTH
+from odoo.addons.funeral_portal.models.ofunero_family_edit import (
+    CORRECTION_MAX_LENGTH,
+    DATE_FIELDS,
+    LOCKED_DECEASED_FIELDS,
+    OLDEST_DATE,
+    PLACE_MAX_LENGTH,
+)
 from odoo.addons.funeral_portal.models.ofunero_family_member import (
     EMAIL_MAX_LENGTH,
     MANAGER_ROLES,
     NAME_MAX_LENGTH,
 )
-from odoo.addons.funeral_portal.models.ofunero_family_obituary import APPROVAL_NOTE_MAX_LENGTH
+from odoo.addons.funeral_portal.models.ofunero_family_obituary import (
+    APPROVAL_NOTE_MAX_LENGTH,
+    COMPANION_MAX_LENGTH,
+    RELATION_OTHER_MAX_LENGTH,
+)
 from odoo.addons.funeral_room.controllers.obituary import RoomBookingObituaryController
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 NOTICE_KEY = 'funeral_portal_notice'
+# The relation of the last relative added to the obituary, proposed again.
+LAST_RELATION_KEY = 'funeral_portal_last_relation'
 MESSAGES_LIMIT = 200
 # Screen where the outcome of a change is told, by block of the notice.
 BLOCK_PATHS = {
@@ -24,9 +36,16 @@ BLOCK_PATHS = {
     'family': '/personnes',
     'deceased': '/verifier',
     'digest': '/autres',
+    'obituary': '/avis/proches',
 }
 # The questions of the invitation, one screen each.
 INVITE_STEPS = 3
+# The details of the deceased, one screen each.
+DECEASED_STEP_FIELDS = (
+    ('first_name', 'last_name', 'birth_name'),
+    ('birth_date', 'birth_place'),
+    ('death_date', 'death_place'),
+)
 
 
 class FamilyPortal(CustomerPortal):
@@ -395,6 +414,274 @@ class FamilyPortal(CustomerPortal):
             'correction_max_length': CORRECTION_MAX_LENGTH,
         })
         return self._render_screen('funeral_portal.portal_family_check', values)
+
+    # Details of the deceased, by the family manager
+
+    def _get_deceased_steps(self, deceased, post=None):
+        """The screens of the details of the deceased, with their fields.
+
+        ``post`` holds what was typed on a screen that could not be saved.
+        """
+        labels = {
+            'first_name': request.env._("Prénom"),
+            'last_name': request.env._("Nom de famille"),
+            'birth_name': request.env._("Nom à la naissance, s'il était différent"),
+            'birth_date': request.env._("Date de naissance"),
+            'birth_place': request.env._("Lieu de naissance (ville)"),
+            'death_date': request.env._("Date du décès"),
+            'death_place': request.env._("Lieu du décès (hôpital, résidence, domicile…)"),
+        }
+        questions = (
+            request.env._("Quel est son nom ?"),
+            request.env._("Sa naissance : quand et où ?"),
+            request.env._("Son décès : quand et où ?"),
+        )
+        # Names and dates are those of the published obituary: the funeral
+        # home changes them.
+        locked = LOCKED_DECEASED_FIELDS if deceased.obituary_published else ()
+        steps = []
+        for question, names in zip(questions, DECEASED_STEP_FIELDS):
+            if 'death_date' in names and not deceased.is_deceased:
+                continue
+            fields_values = []
+            for name in names:
+                value = deceased[name]
+                if name in DATE_FIELDS:
+                    display = format_date_fr(value)
+                    value = value.isoformat() if value else ''
+                else:
+                    display = value or ''
+                    value = value or ''
+                if post is not None and name in post and name not in locked:
+                    value = post[name]
+                fields_values.append({
+                    'name': name,
+                    'label': labels[name],
+                    'kind': 'date' if name in DATE_FIELDS else 'text',
+                    'value': value,
+                    'display': display,
+                    'locked': name in locked,
+                })
+            steps.append({'question': question, 'fields': fields_values})
+        return steps
+
+    @http.route('/my/defunt/<int:case_id>/renseignements', type='http', auth='user', website=True,
+                methods=['GET', 'POST'], sitemap=False)
+    def family_edit_deceased(self, case_id, etape='1', **post):
+        """Correct the details of the deceased, one screen at a time; each
+        screen is saved when the manager goes on.
+        """
+        member = self._get_family_member(case_id, manager=True)
+        deceased = member.case_id
+        url = '/my/defunt/%d/renseignements' % case_id
+        steps = self._get_deceased_steps(deceased)
+        step = max(1, min(int(etape) if etape.isdecimal() else 1, len(steps)))
+        error = ''
+        if request.httprequest.method == 'POST':
+            if post.get('back'):
+                return request.redirect('%s?etape=%d' % (url, max(1, step - 1)))
+            names = [field['name'] for field in steps[step - 1]['fields'] if not field['locked']]
+            try:
+                with request.env.cr.savepoint():
+                    member._manager_update_deceased({name: post.get(name, '') for name in names})
+            except UserError as user_error:
+                error = user_error.args[0]
+                steps = self._get_deceased_steps(deceased, post)
+            else:
+                if step < len(steps):
+                    return request.redirect('%s?etape=%d' % (url, step + 1))
+                request.session[NOTICE_KEY] = {
+                    'block': 'deceased', 'level': 'success',
+                    'message': request.env._("Les renseignements sont à jour. Merci."),
+                }
+                return request.redirect('/my/defunt/%d/merci' % case_id)
+        values = self._prepare_family_screen_values(member, back_path='/verifier')
+        values.update({
+            'deceased_url': url,
+            'steps': steps,
+            'step': step,
+            'step_count': len(steps),
+            'question': steps[step - 1],
+            'error': error,
+            'is_published': deceased.obituary_published,
+            'oldest_date': OLDEST_DATE.isoformat(),
+            'today': fields.Date.context_today(deceased).isoformat(),
+            'name_max_length': NAME_MAX_LENGTH,
+            'place_max_length': PLACE_MAX_LENGTH,
+        })
+        return self._render_screen('funeral_portal.portal_family_deceased', values)
+
+    # Relatives named in the obituary
+
+    def _get_obituary_relative(self, manager, relative_id):
+        relative = manager.search([
+            ('id', '=', relative_id), ('case_id', '=', manager.case_id.id), ('in_obituary', '=', True),
+        ])
+        if not relative:
+            raise NotFound()
+        return relative
+
+    def _prepare_obituary_relative_values(self, relative):
+        details = []
+        if relative.relation == 'other' and relative.relation_other:
+            details.append(relative.relation_other)
+        if relative.companion_name:
+            details.append(request.env._("Conjoint ou conjointe : %s", relative.companion_name))
+        if relative.is_predeceased:
+            details.append(request.env._("Personne décédée"))
+        return {
+            'id': relative.id,
+            'name': relative.display_name,
+            'details': ' · '.join(details),
+            'first_name': relative.first_name or '',
+            'last_name': relative.last_name or '',
+            'relation': relative.relation,
+            'relation_other': relative.relation_other or '',
+            'companion_name': relative.companion_name or '',
+            'is_predeceased': relative.is_predeceased,
+        }
+
+    def _get_family_obituary_groups(self, member):
+        """The relatives of the obituary, grouped by relation, in its order."""
+        labels = dict(member._fields['relation']._description_selection(request.env))
+        groups = []
+        for relative in member.case_id._get_obituary_relatives():
+            if not groups or groups[-1]['relation'] != relative.relation:
+                groups.append({'relation': relative.relation, 'label': labels[relative.relation], 'relatives': []})
+            groups[-1]['relatives'].append(self._prepare_obituary_relative_values(relative))
+        return groups
+
+    def _prepare_relative_form_values(self, member, back_path):
+        values = self._prepare_family_screen_values(member, back_path=back_path)
+        values.update({
+            'relatives_url': '%s/avis/proches' % values['family_url'],
+            'relation_choices': member._fields['relation']._description_selection(request.env),
+            'name_max_length': NAME_MAX_LENGTH,
+            'relation_other_max_length': RELATION_OTHER_MAX_LENGTH,
+            'companion_max_length': COMPANION_MAX_LENGTH,
+        })
+        return values
+
+    @http.route('/my/defunt/<int:case_id>/avis/proches', type='http', auth='user', website=True,
+                methods=['GET', 'POST'], sitemap=False)
+    def family_obituary_relatives(self, case_id, **post):
+        """The relatives named in the obituary: everyone reads the list, the
+        manager adds, corrects, orders and removes.
+        """
+        if request.httprequest.method == 'POST':
+            member = self._get_family_member(case_id, manager=True)
+
+            def change():
+                relative = member._manager_add_obituary_relative(post)
+                request.session[LAST_RELATION_KEY] = relative.relation
+                return 'success', request.env._("%s est dans la liste.", relative.display_name)
+
+            return self._apply_family_change(member, change, block='obituary')
+        member = self._get_family_member(case_id)
+        values = self._prepare_family_screen_values(member, back_path='/autres')
+        values.update({
+            'relatives_url': '%s/avis/proches' % values['family_url'],
+            'groups': self._get_family_obituary_groups(member),
+            'can_edit': values['is_manager'] and not values['is_staff_preview'],
+        })
+        return self._render_screen('funeral_portal.portal_family_relatives', values)
+
+    @http.route('/my/defunt/<int:case_id>/avis/proches/ajouter', type='http', auth='user', website=True,
+                methods=['GET', 'POST'], sitemap=False)
+    def family_add_obituary_relative(self, case_id, **post):
+        """Add a relative in two questions: who, then a few details."""
+        member = self._get_family_member(case_id, manager=True)
+        names = ('first_name', 'last_name', 'relation', 'relation_other', 'companion_name', 'is_predeceased')
+        answers = {name: (post.get(name) or '').strip() for name in names}
+        if request.httprequest.method != 'POST':
+            answers['relation'] = request.session.get(LAST_RELATION_KEY, '')
+        step = 2 if post.get('step') == '2' else 1
+        error = ''
+        if request.httprequest.method == 'POST':
+            if post.get('back'):
+                step = 1
+            elif step == 1:
+                if not answers['first_name'] or not answers['last_name'] or not answers['relation']:
+                    error = request.env._("Indiquez le prénom, le nom et le lien avec la personne.")
+                else:
+                    step = 2
+            else:
+                try:
+                    with request.env.cr.savepoint():
+                        relative = member._manager_add_obituary_relative(answers)
+                except UserError as user_error:
+                    step, error = 1, user_error.args[0]
+                else:
+                    request.session[LAST_RELATION_KEY] = relative.relation
+                    request.session[NOTICE_KEY] = {
+                        'block': 'obituary', 'level': 'success',
+                        'message': request.env._("%s est dans la liste.", relative.display_name),
+                    }
+                    return request.redirect('/my/defunt/%d/avis/proches' % case_id)
+        values = self._prepare_relative_form_values(member, back_path='/avis/proches')
+        values.update({'step': step, 'step_count': 2, 'answers': answers, 'error': error})
+        return self._render_screen('funeral_portal.portal_family_relative_add', values)
+
+    @http.route('/my/defunt/<int:case_id>/avis/proches/<int:relative_id>', type='http', auth='user',
+                website=True, methods=['GET', 'POST'], sitemap=False)
+    def family_edit_obituary_relative(self, case_id, relative_id, etape='', **post):
+        member = self._get_family_member(case_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+        answers = self._prepare_obituary_relative_values(relative)
+        error = ''
+        if request.httprequest.method == 'POST':
+            try:
+                with request.env.cr.savepoint():
+                    changed = member._manager_update_obituary_relative(relative, post)
+            except UserError as user_error:
+                error = user_error.args[0]
+                answers.update({name: post.get(name, '') for name in (
+                    'first_name', 'last_name', 'relation', 'relation_other', 'companion_name')})
+                answers['is_predeceased'] = bool(post.get('is_predeceased'))
+            else:
+                request.session[NOTICE_KEY] = {
+                    'block': 'obituary',
+                    'level': 'success' if changed else 'info',
+                    'message': request.env._("Les changements sont enregistrés.") if changed
+                    else request.env._("Aucun changement à enregistrer."),
+                }
+                return request.redirect('/my/defunt/%d/avis/proches' % case_id)
+        same_relation = member.case_id._get_obituary_relatives().filtered(
+            lambda other: other.relation == relative.relation)
+        values = self._prepare_relative_form_values(member, back_path='/avis/proches')
+        values.update({
+            'step': 'remove' if etape == 'retirer' and not error else 'edit',
+            'relative': answers,
+            'error': error,
+            'can_move_up': same_relation[:1] != relative,
+            'can_move_down': same_relation[-1:] != relative,
+        })
+        return self._render_screen('funeral_portal.portal_family_relative_edit', values)
+
+    @http.route('/my/defunt/<int:case_id>/avis/proches/<int:relative_id>/retrait', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_remove_obituary_relative(self, case_id, relative_id, **kwargs):
+        member = self._get_family_member(case_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+
+        def change():
+            name = relative.display_name
+            member._manager_remove_obituary_relative(relative)
+            return 'success', request.env._("%s n'est plus dans la liste.", name)
+
+        return self._apply_family_change(member, change, block='obituary')
+
+    @http.route('/my/defunt/<int:case_id>/avis/proches/<int:relative_id>/ordre', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_move_obituary_relative(self, case_id, relative_id, direction='', **kwargs):
+        member = self._get_family_member(case_id, manager=True)
+        relative = self._get_obituary_relative(member, relative_id)
+
+        def change():
+            member._manager_move_obituary_relative(relative, direction)
+            return 'success', request.env._("L'ordre est à jour.")
+
+        return self._apply_family_change(member, change, block='obituary')
 
     # Family manager
 

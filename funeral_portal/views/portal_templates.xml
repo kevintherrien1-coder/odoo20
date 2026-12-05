@@ -253,6 +253,9 @@
                 <t t-if="is_manager and not is_staff_preview" t-call="funeral_portal.portal_family_action"
                    action_id.f="o_funeral_portal_more_people" url="'%s/personnes' % family_url" icon.f="people"
                    label.f="Les personnes invitées" hint.f="Changer un accès, renvoyer une invitation"/>
+                <t t-call="funeral_portal.portal_family_action" action_id.f="o_funeral_portal_more_relatives"
+                   url="'%s/avis/proches' % family_url" icon.f="people" label.f="Les proches nommés dans l'avis"
+                   hint="'Ajouter, corriger ou retirer un nom' if is_manager and not is_staff_preview else 'Voir la liste'"/>
                 <t t-call="funeral_portal.portal_family_action" action_id.f="o_funeral_portal_more_check"
                    url="'%s/verifier' % family_url" icon.f="doc" label.f="Vérifier les renseignements"
                    hint.f="Nom, dates et lieux"/>
@@ -280,8 +283,8 @@
                 </dl>
                 <t t-if="is_manager and not is_staff_preview">
                     <a t-attf-href="#{family_url}/autres" class="o_funeral_portal_primary">Oui, c'est exact</a>
-                    <a t-attf-href="#{family_url}/verifier?etape=erreur" class="o_funeral_portal_secondary">
-                        Non, il y a une erreur
+                    <a t-attf-href="#{family_url}/renseignements" class="o_funeral_portal_secondary">
+                        Non, je veux corriger
                     </a>
                 </t>
                 <p t-else="" class="o_funeral_portal_text">
@@ -299,6 +302,202 @@
                 </div>
                 <button type="submit" class="o_funeral_portal_primary">Envoyer au salon</button>
             </form>
+        </t>
+    </template>
+
+    <template id="portal_family_deceased" name="Espace famille : corriger les renseignements">
+        <t t-call="funeral_portal.portal_family_screen">
+            <form id="o_funeral_portal_deceased_form" method="post" t-att-action="deceased_url"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="etape" t-att-value="step"/>
+                <p class="o_funeral_portal_step">Question <t t-out="step"/> sur <t t-out="step_count"/></p>
+                <h1 class="o_funeral_portal_title" t-out="question['question']"/>
+                <div t-if="error" class="alert alert-danger o_funeral_portal_notice" role="alert" t-out="error"/>
+                <t t-foreach="question['fields']" t-as="field">
+                    <div t-if="field['locked']" class="o_funeral_portal_card">
+                        <p class="o_funeral_portal_muted mb-0" t-out="field['label']"/>
+                        <p class="o_funeral_portal_strong mb-0" t-out="field['display'] or '—'"/>
+                    </div>
+                    <div t-else="">
+                        <label class="o_funeral_portal_label" t-attf-for="o_funeral_deceased_#{field['name']}"
+                               t-out="field['label']"/>
+                        <input t-attf-id="o_funeral_deceased_#{field['name']}" t-att-name="field['name']"
+                               t-att-type="field['kind']" class="o_funeral_portal_input" t-att-value="field['value']"
+                               t-att-maxlength="None if field['kind'] == 'date' else (place_max_length if 'place' in field['name'] else name_max_length)"
+                               t-att-min="oldest_date if field['kind'] == 'date' else None"
+                               t-att-max="today if field['kind'] == 'date' else None"/>
+                    </div>
+                </t>
+                <p t-if="any(field['locked'] for field in question['fields'])" class="o_funeral_portal_text">
+                    L'avis est publié : le nom et les dates ne se changent plus ici. Une erreur ?
+                    <a t-attf-href="#{family_url}/verifier?etape=erreur">Écrivez-la au salon</a>.
+                </p>
+                <!-- First button: the one the Enter key presses. -->
+                <button type="submit" class="o_funeral_portal_primary">
+                    <t t-if="step == step_count">Enregistrer</t>
+                    <t t-else="">Continuer</t>
+                </button>
+                <button t-if="step &gt; 1" type="submit" name="back" value="1" formnovalidate="formnovalidate"
+                        class="o_funeral_portal_secondary">Revenir à la question précédente</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="portal_family_relatives" name="Espace famille : proches nommés dans l'avis">
+        <t t-call="funeral_portal.portal_family_screen">
+            <h1 class="o_funeral_portal_title">Les proches nommés dans l'avis</h1>
+            <p t-if="can_edit and groups" class="o_funeral_portal_text">
+                Touchez un nom pour le corriger ou le retirer.
+            </p>
+            <p t-if="not groups" class="o_funeral_portal_text">Personne n'est encore dans la liste.</p>
+            <a t-if="can_edit" t-attf-href="#{relatives_url}/ajouter" class="o_funeral_portal_primary">
+                <t t-call="funeral_portal.portal_family_icon" icon.f="invite"/>Ajouter une personne
+            </a>
+            <section t-foreach="groups" t-as="group" class="o_funeral_portal_stack"
+                     t-attf-id="o_funeral_portal_relatives_#{group['relation']}">
+                <h2 class="o_funeral_portal_subtitle mb-0" t-out="group['label']"/>
+                <div class="o_funeral_portal_actions">
+                    <t t-foreach="group['relatives']" t-as="relative">
+                        <t t-if="can_edit" t-call="funeral_portal.portal_family_action"
+                           url="'%s/%s' % (relatives_url, relative['id'])" icon="None"
+                           label="relative['name']" hint="relative['details']"/>
+                        <div t-else="" class="o_funeral_portal_card">
+                            <p class="o_funeral_portal_strong mb-0" t-out="relative['name']"/>
+                            <p t-if="relative['details']" class="o_funeral_portal_muted mb-0"
+                               t-out="relative['details']"/>
+                        </div>
+                    </t>
+                </div>
+            </section>
+            <p t-if="not can_edit" class="o_funeral_portal_text">
+                Une erreur ? Parlez-en à la personne responsable de la famille ou au salon.
+            </p>
+        </t>
+    </template>
+
+    <!-- The fields of a relative of the obituary, from "answers". -->
+    <template id="portal_family_relative_details" name="Espace famille : précisions sur un proche">
+        <div>
+            <label class="o_funeral_portal_label" for="o_funeral_relative_relation_other">
+                Précisez le lien<t t-if="answers['relation'] != 'other'">, si vous avez choisi « Autre »</t>
+            </label>
+            <input id="o_funeral_relative_relation_other" name="relation_other" type="text"
+                   class="o_funeral_portal_input" t-att-value="answers['relation_other']"
+                   t-att-maxlength="relation_other_max_length" placeholder="Par exemple : filleul"/>
+        </div>
+        <div>
+            <label class="o_funeral_portal_label" for="o_funeral_relative_companion">
+                Nom de son conjoint ou de sa conjointe, s'il y a lieu
+            </label>
+            <input id="o_funeral_relative_companion" name="companion_name" type="text" autocomplete="off"
+                   class="o_funeral_portal_input" t-att-value="answers['companion_name']"
+                   t-att-maxlength="companion_max_length"/>
+        </div>
+        <div class="o_funeral_portal_check">
+            <input id="o_funeral_relative_predeceased" name="is_predeceased" type="checkbox" value="1"
+                   t-att-checked="'checked' if answers['is_predeceased'] else None"/>
+            <label for="o_funeral_relative_predeceased">Cette personne est décédée</label>
+        </div>
+    </template>
+
+    <!-- First name, last name and relation, from "answers". -->
+    <template id="portal_family_relative_names" name="Espace famille : nom d'un proche">
+        <div>
+            <label class="o_funeral_portal_label" for="o_funeral_relative_first_name">Prénom</label>
+            <input id="o_funeral_relative_first_name" name="first_name" type="text" required="required"
+                   autocomplete="off" class="o_funeral_portal_input" t-att-value="answers['first_name']"
+                   t-att-maxlength="name_max_length"/>
+        </div>
+        <div>
+            <label class="o_funeral_portal_label" for="o_funeral_relative_last_name">Nom de famille</label>
+            <input id="o_funeral_relative_last_name" name="last_name" type="text" required="required"
+                   autocomplete="off" class="o_funeral_portal_input" t-att-value="answers['last_name']"
+                   t-att-maxlength="name_max_length"/>
+        </div>
+        <div>
+            <label class="o_funeral_portal_label" for="o_funeral_relative_relation">
+                Son lien avec <t t-out="deceased['name']"/>
+            </label>
+            <select id="o_funeral_relative_relation" name="relation" required="required"
+                    class="o_funeral_portal_input">
+                <option value="">Choisir…</option>
+                <option t-foreach="relation_choices" t-as="choice" t-att-value="choice[0]"
+                        t-att-selected="'selected' if choice[0] == answers['relation'] else None"
+                        t-out="choice[1]"/>
+            </select>
+        </div>
+    </template>
+
+    <template id="portal_family_relative_add" name="Espace famille : ajouter un proche à l'avis">
+        <t t-call="funeral_portal.portal_family_screen">
+            <form method="post" t-attf-action="#{relatives_url}/ajouter" class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="step" t-att-value="step"/>
+                <p class="o_funeral_portal_step">Question <t t-out="step"/> sur <t t-out="step_count"/></p>
+                <div t-if="error" class="alert alert-danger o_funeral_portal_notice" role="alert" t-out="error"/>
+                <t t-if="step == 1">
+                    <!-- The details of the second question travel with the first one. -->
+                    <t t-foreach="['relation_other', 'companion_name', 'is_predeceased']" t-as="name">
+                        <input type="hidden" t-att-name="name" t-att-value="answers[name]"/>
+                    </t>
+                    <h1 class="o_funeral_portal_title">Qui voulez-vous ajouter à l'avis ?</h1>
+                    <t t-call="funeral_portal.portal_family_relative_names"/>
+                    <button type="submit" class="o_funeral_portal_primary">Continuer</button>
+                </t>
+                <t t-else="">
+                    <t t-foreach="['first_name', 'last_name', 'relation']" t-as="name">
+                        <input type="hidden" t-att-name="name" t-att-value="answers[name]"/>
+                    </t>
+                    <h1 class="o_funeral_portal_title">Quelques précisions sur <t t-out="answers['first_name']"/></h1>
+                    <p class="o_funeral_portal_text">Rien ne s'applique ? Laissez vide et continuez.</p>
+                    <t t-call="funeral_portal.portal_family_relative_details"/>
+                    <button type="submit" class="o_funeral_portal_primary">Ajouter à l'avis</button>
+                    <button type="submit" name="back" value="1" formnovalidate="formnovalidate"
+                            class="o_funeral_portal_secondary">Revenir à la question 1</button>
+                </t>
+            </form>
+        </t>
+    </template>
+
+    <template id="portal_family_relative_edit" name="Espace famille : corriger un proche de l'avis">
+        <t t-call="funeral_portal.portal_family_screen">
+            <t t-set="answers" t-value="relative"/>
+            <t t-set="relative_url" t-value="'%s/%s' % (relatives_url, relative['id'])"/>
+            <form t-if="step == 'remove'" method="post" t-attf-action="#{relative_url}/retrait"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Retirer <t t-out="relative['name']"/> de l'avis ?</h1>
+                <p class="o_funeral_portal_text">Son nom ne paraîtra plus dans la liste des proches.</p>
+                <button type="submit" class="o_funeral_portal_primary">Oui, retirer ce nom</button>
+                <a t-att-href="relative_url" class="o_funeral_portal_secondary">Non, le garder</a>
+            </form>
+            <t t-else="">
+                <form id="o_funeral_portal_relative_form" method="post" t-att-action="relative_url"
+                      class="o_funeral_portal_stack">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <h1 class="o_funeral_portal_title">Corriger <t t-out="relative['name']"/></h1>
+                    <div t-if="error" class="alert alert-danger o_funeral_portal_notice" role="alert" t-out="error"/>
+                    <t t-call="funeral_portal.portal_family_relative_names"/>
+                    <t t-call="funeral_portal.portal_family_relative_details"/>
+                    <button type="submit" class="o_funeral_portal_primary">Enregistrer</button>
+                </form>
+                <form t-if="can_move_up" method="post" t-attf-action="#{relative_url}/ordre">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" name="direction" value="up" class="o_funeral_portal_secondary">
+                        Placer plus haut dans la liste
+                    </button>
+                </form>
+                <form t-if="can_move_down" method="post" t-attf-action="#{relative_url}/ordre">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" name="direction" value="down" class="o_funeral_portal_secondary">
+                        Placer plus bas dans la liste
+                    </button>
+                </form>
+                <a t-attf-href="#{relative_url}?etape=retirer" class="o_funeral_portal_link">
+                    Retirer ce nom de l'avis
+                </a>
+            </t>
         </t>
     </template>
 
@@ -486,6 +685,9 @@
                               required="required" t-att-maxlength="obituary_approval['note_max_length']"/>
                 </div>
                 <button type="submit" class="o_funeral_portal_primary">Envoyer au salon</button>
+                <a t-attf-href="#{family_url}/avis/proches" class="o_funeral_portal_secondary">
+                    Corriger moi-même la liste des proches
+                </a>
                 <a t-attf-href="#{family_url}/aide" class="o_funeral_portal_secondary">
                     J'aime mieux en parler au téléphone
                 </a>

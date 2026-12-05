@@ -91,8 +91,8 @@ On commite après chaque étape. Tests :
   https://claude.ai/artifact/2bTZAvWPEbhcmPDL58ZUKq) : accueil = la seule chose urgente et 4 gros
   boutons ; un écran par tâche (`/messages` un à la fois, `/quand`, `/photos`, `/inviter` en
   3 questions, `/avis` relire puis confirmer, `/declaration` en 6 pages, `/demarches` une à la
-  fois, `/autres`, `/aide`, `/merci`). La famille ne modifie plus la liste des proches de l'avis
-  ni la fiche : elle écrit la correction (`/verifier`) et le salon la fait. Retouche et ordre des
+  fois, `/autres`, `/aide`, `/merci`). Le responsable garde l'édition des proches de l'avis
+  (`/avis/proches`) et des renseignements (`/renseignements`), en écrans guidés (Kevin y tient). Retouche et ordre des
   photos restent dans l'album (`/album`). Rôles affichés : « Tout faire (responsable) »,
   « Aider : voir et ajouter des photos », « Regarder seulement ». Police Inter (locale) plutôt
   qu'Atkinson Hyperlegible, faute de version locale.

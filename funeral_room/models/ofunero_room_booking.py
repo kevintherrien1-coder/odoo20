@@ -8,14 +8,14 @@ from odoo.tools import SQL, format_datetime
 
 class OfuneroRoomBooking(models.Model):
     _name = 'ofunero.room.booking'
-    _description = 'Réservation de salle'
+    _description = 'Opération ou réservation de salle'
     _order = 'date_start asc, id asc'
 
-    name = fields.Char(string='Objet', required=True)
+    name = fields.Char(
+        string='Objet', required=True, compute='_compute_name', store=True, readonly=False, precompute=True)
     location_id = fields.Many2one(
         'res.partner',
         string='Lieu',
-        required=True,
         index=True,
         domain=[('is_funeral_location', '=', True)],
         ondelete='restrict',
@@ -37,18 +37,21 @@ class OfuneroRoomBooking(models.Model):
         required=True,
     )
     user_id = fields.Many2one('res.users', string='Responsable', default=lambda self: self.env.user)
-    deceased_id = fields.Many2one(
-        'res.partner',
-        string='Défunt',
-        domain=[('is_deceased', '=', True)],
+    case_id = fields.Many2one(
+        'ofunero.funeral.case',
+        string='Dossier funéraire',
         index='btree_not_null',
+        ondelete='cascade',
     )
+    case_deceased_name = fields.Char(related='case_id.deceased_name', string='Défunt(e)')
     event_type = fields.Selection(
         selection=[
+            ('transfer', 'Transfert'),
+            ('preparation', 'Préparation'),
             ('visitation', 'Exposition'),
             ('funeral', 'Cérémonie'),
             ('reception', 'Réception'),
-            ('burial', 'Inhumation'),
+            ('burial', 'Mise en terre ou disposition'),
             ('other', 'Autre'),
         ],
         string='Type',
@@ -77,11 +80,18 @@ class OfuneroRoomBooking(models.Model):
         for booking in self:
             booking.location_id = booking.room_id.location_id or booking.location_id
 
-    @api.depends('event_type', 'deceased_id')
+    @api.depends('event_type')
+    def _compute_name(self):
+        # An operation entered from the case is named after its type.
+        labels = dict(self._fields['event_type']._description_selection(self.env))
+        for booking in self:
+            booking.name = booking.name or labels.get(booking.event_type) or False
+
+    @api.depends('event_type', 'case_id')
     def _compute_show_on_obituary(self):
         # Only ceremonies are announced by default: the rest may be private.
         for booking in self:
-            booking.show_on_obituary = booking.event_type == 'funeral' and bool(booking.deceased_id)
+            booking.show_on_obituary = booking.event_type == 'funeral' and bool(booking.case_id)
 
     @api.depends('room_id', 'room_id.preparation_time', 'date_start', 'date_end', 'state')
     def _compute_conflict_booking_ids(self):
@@ -101,10 +111,11 @@ class OfuneroRoomBooking(models.Model):
             if not booking.date_end:
                 raise ValidationError(self.env._("Indiquez l'heure de fin pour réserver une salle."))
 
-    @api.constrains('show_on_obituary', 'deceased_id')
-    def _check_obituary_deceased(self):
-        if any(booking.show_on_obituary and not booking.deceased_id for booking in self):
-            raise ValidationError(self.env._("Choisissez un défunt pour afficher la réservation sur son avis de décès."))
+    @api.constrains('show_on_obituary', 'case_id')
+    def _check_obituary_case(self):
+        if any(booking.show_on_obituary and not booking.case_id for booking in self):
+            raise ValidationError(self.env._(
+                "Choisissez un dossier funéraire pour afficher la réservation sur l'avis de décès."))
 
     @api.constrains('room_id', 'date_start', 'date_end', 'state')
     def _check_room_availability(self):

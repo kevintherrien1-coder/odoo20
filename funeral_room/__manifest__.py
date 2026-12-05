@@ -1,6 +1,6 @@
 {
     'name': 'Réservation des salles',
-    'version': '20.0.3.0.0',
+    'version': '20.0.4.0.0',
     'category': 'Services',
     'summary': 'Réserver les salles du salon et annoncer les rassemblements sur l\'avis de décès',
     'description': """
@@ -10,7 +10,9 @@ Un lieu (salon funéraire, église, cimetière) est un contact qui regroupe des
 salles. Une réservation porte sur un lieu et, au besoin, sur une de ses salles.
 Elle est refusée si elle chevauche une autre réservation de la même salle,
 temps de préparation compris. Les réservations cochées « Afficher sur l'avis de
-décès » paraissent sur la page publique du défunt. Les dessertes indiquent quels
+décès » paraissent sur la page publique du défunt. Une réservation est aussi une
+opération du dossier funéraire (transfert, préparation, exposition, cérémonie,
+disposition), listée dans l'onglet « Services » ; le lieu y est facultatif. Les dessertes indiquent quels
 fournisseurs livrent à un lieu, avec leurs frais et leur délai.
     """,
     'author': 'Maison Aurore',
@@ -22,6 +24,7 @@ fournisseurs livrent à un lieu, avec leurs frais et leur délai.
         'views/ofunero_room_views.xml',
         'views/ofunero_delivery_service_views.xml',
         'views/res_partner_views.xml',
+        'views/ofunero_funeral_case_views.xml',
         'views/funeral_room_menus.xml',
         'views/obituary_templates.xml',
     ],

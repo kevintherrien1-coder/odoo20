@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.room</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_room_calendar" type="object" class="oe_stat_button" icon="calendar_today">
+                    <field name="room_booking_count" widget="statinfo" string="Salles"/>
+                </button>
+            </div>
+            <page name="family" position="after">
+                <page name="services" string="Services">
+                    <field name="operation_ids" context="{'default_case_id': id}">
+                        <list editable="bottom" decoration-muted="state == 'cancelled'">
+                            <field name="event_type"/>
+                            <field name="name"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="room_id" options="{'no_create': True}"
+                                   domain="[('location_id', '=?', location_id)]"/>
+                            <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                            <field name="show_on_obituary" optional="show"/>
+                            <field name="notes" optional="hide"/>
+                            <field name="state" column_invisible="True"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

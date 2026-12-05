@@ -8,7 +8,7 @@
                       color="room_id" mode="week" event_limit="5" quick_create="0">
                 <field name="room_id" filters="1"/>
                 <field name="event_type" filters="1"/>
-                <field name="deceased_id"/>
+                <field name="case_deceased_name"/>
                 <field name="location_id" filters="1"/>
                 <field name="user_id"/>
             </calendar>
@@ -26,7 +26,7 @@
                 <field name="room_id"/>
                 <field name="name"/>
                 <field name="event_type" optional="show"/>
-                <field name="deceased_id" optional="show"/>
+                <field name="case_deceased_name" optional="show"/>
                 <field name="show_on_obituary" optional="show"/>
                 <field name="user_id" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
@@ -64,9 +64,10 @@
                             <field name="date_end" required="room_id"/>
                         </group>
                         <group>
-                            <field name="deceased_id" options="{'no_create': True}"/>
+                            <field name="case_id" options="{'no_create': True}"/>
+                            <field name="case_deceased_name" invisible="not case_id"/>
                             <field name="event_type"/>
-                            <field name="show_on_obituary" invisible="not deceased_id"/>
+                            <field name="show_on_obituary" invisible="not case_id"/>
                             <field name="user_id"/>
                         </group>
                     </group>
@@ -94,7 +95,7 @@
             <search string="Réservations des salles">
                 <field name="name"/>
                 <field name="room_id"/>
-                <field name="deceased_id"/>
+                <field name="case_id"/>
                 <field name="location_id"/>
                 <filter name="filter_confirmed" string="Réservées" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="filter_cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
@@ -108,7 +109,7 @@
                     <filter name="groupby_location" string="Lieu" context="{'group_by': 'location_id'}"/>
                     <filter name="groupby_room" string="Salle" context="{'group_by': 'room_id'}"/>
                     <filter name="groupby_event_type" string="Type" context="{'group_by': 'event_type'}"/>
-                    <filter name="groupby_deceased" string="Défunt" context="{'group_by': 'deceased_id'}"/>
+                    <filter name="groupby_case" string="Dossier funéraire" context="{'group_by': 'case_id'}"/>
                 </group>
             </search>
         </field>

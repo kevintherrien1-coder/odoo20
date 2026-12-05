@@ -12,17 +12,17 @@ from odoo.addons.funeral_deceased.controllers.obituary import (
 
 class RoomBookingObituaryController(DeceasedObituaryController):
 
-    def _prepare_obituary_values(self, partner, **kwargs):
-        values = super()._prepare_obituary_values(partner, **kwargs)
-        values['events'] = self._get_obituary_events(partner)
+    def _prepare_obituary_values(self, case, **kwargs):
+        values = super()._prepare_obituary_values(case, **kwargs)
+        values['events'] = self._get_obituary_events(case)
         return values
 
-    def _get_obituary_events(self, partner):
+    def _get_obituary_events(self, case):
         # sudo: ofunero.room.booking is not readable by the public user; only the
         # bookings of a published obituary that are marked to be shown are read,
         # and only the values below are exported to the page.
         bookings = request.env['ofunero.room.booking'].sudo().search([
-            ('deceased_id', '=', partner.id),
+            ('case_id', '=', case.id),
             ('show_on_obituary', '=', True),
             ('state', '=', 'confirmed'),
         ], order='date_start asc, id asc')
@@ -50,7 +50,7 @@ class RoomBookingObituaryController(DeceasedObituaryController):
             'month': month,
             'datetime_iso': start.isoformat(timespec='minutes'),
             'when': '%s %d %s · %s' % (weekday.capitalize(), start.day, month, hours),
-            'location': location.name,
+            'location': location.name or '',
             'room': booking.room_id.name or '',
             'address': address,
             'map_url': 'https://www.google.com/maps/search/?api=1&query=%s'

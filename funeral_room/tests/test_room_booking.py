@@ -26,7 +26,7 @@ class TestRoomBooking(BaseCommon):
             'date_start': '2099-12-03 14:00:00',
             'date_end': '2099-12-03 18:00:00',
         })
-        cls.deceased = cls.env['res.partner'].create({'name': 'Jeanne Tremblay', 'is_deceased': True})
+        cls.deceased = cls.env['ofunero.funeral.case'].create({'first_name': 'Jeanne', 'last_name': 'Tremblay'})
         cls.florist = cls.env['res.partner'].create({'name': 'Fleuriste'})
 
     def _book(self, start, end, room=None, **vals):
@@ -84,9 +84,10 @@ class TestRoomBooking(BaseCommon):
         })
         self.assertEqual(draft.conflict_booking_ids._origin, self.booking)
 
-    def test_location_is_required(self):
-        with mute_logger('odoo.sql_db'), self.assertRaises(Exception):
-            self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', room_id=False)
+    def test_operation_needs_no_location(self):
+        # A transfer or a preparation happens nowhere to book.
+        booking = self._book('2099-12-05 15:00:00', '2099-12-05 16:00:00', room_id=False)
+        self.assertFalse(booking.location_id)
 
     def test_room_sets_the_location(self):
         self.assertEqual(self.booking.location_id, self.home)
@@ -114,7 +115,7 @@ class TestRoomBooking(BaseCommon):
     def test_only_ceremonies_are_announced_by_default(self):
         ceremony = self._book(
             '2099-12-05 15:00:00', '2099-12-05 16:00:00',
-            deceased_id=self.deceased.id, event_type='funeral',
+            case_id=self.deceased.id, event_type='funeral',
         )
         self.assertTrue(ceremony.show_on_obituary)
         ceremony.event_type = 'reception'
@@ -139,9 +140,19 @@ class TestRoomBooking(BaseCommon):
             'date_start': '2099-12-06 15:00:00',
             'date_end': '2099-12-06 16:00:00',
         })
-        self.assertEqual(booking.deceased_id, self.deceased)
+        self.assertEqual(booking.case_id, self.deceased)
         self.deceased.invalidate_recordset(['room_booking_count'])
         self.assertEqual(self.deceased.room_booking_count, 1)
+
+    def test_operation_without_place_is_named_after_its_type(self):
+        operation = self.Booking.create({
+            'case_id': self.deceased.id,
+            'event_type': 'transfer',
+            'date_start': '2099-12-07 15:00:00',
+        })
+        self.assertEqual(operation.name, 'Transfert')
+        self.assertFalse(operation.location_id)
+        self.assertEqual(self.deceased.operation_ids, operation)
 
     def test_room_booking_count(self):
         self.assertEqual(self.salon.booking_count, 1)

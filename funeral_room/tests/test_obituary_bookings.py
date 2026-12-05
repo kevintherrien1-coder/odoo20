@@ -7,9 +7,10 @@ class TestObituaryBookings(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({
-            'name': 'Jeanne Tremblay',
-            'is_deceased': True,
+        cls.deceased = cls.env['ofunero.funeral.case'].create({
+            'first_name': 'Jeanne',
+            'last_name': 'Tremblay',
+            'death_date': '2026-11-20',
             'obituary_published': True,
         })
         cls.church = cls.env['res.partner'].create({
@@ -21,7 +22,7 @@ class TestObituaryBookings(HttpCase):
         # Stored in UTC: 19:00 to 02:00 UTC is 14 h to 21 h in Montreal (EST).
         cls.booking = cls.env['ofunero.room.booking'].create({
             'name': 'Note interne',
-            'deceased_id': cls.deceased.id,
+            'case_id': cls.deceased.id,
             'event_type': 'funeral',
             'date_start': '2099-12-03 19:00:00',
             'date_end': '2099-12-04 02:00:00',

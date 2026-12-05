@@ -5,14 +5,8 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
-            <div name="button_box" position="inside">
-                <button name="action_view_room_calendar" type="object" class="oe_stat_button"
-                        icon="calendar_today" invisible="not is_deceased">
-                    <field name="room_booking_count" widget="statinfo" string="Salles"/>
-                </button>
-            </div>
             <notebook position="inside">
-                <page name="funeral_location" string="Lieu de rassemblement" invisible="is_deceased">
+                <page name="funeral_location" string="Lieu de rassemblement" invisible="not is_funeral_location">
                     <group>
                         <group>
                             <field name="is_funeral_location"/>

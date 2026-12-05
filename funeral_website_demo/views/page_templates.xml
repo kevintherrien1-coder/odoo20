@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One obituary card, used on the homepage and the obituary list. -->
+    <template id="obituary_card" name="Trois-Saules: Obituary card">
+        <a t-att-href="obituary['url']" class="o_ts_obit_card">
+            <span class="o_ts_obit_photo">
+                <img t-if="obituary['photo_url']" t-att-src="obituary['photo_url']" t-att-alt="obituary['name']" loading="lazy"/>
+                <span t-else="" class="o_ts_obit_initials" t-out="obituary['initials']"/>
+            </span>
+            <span class="o_ts_obit_body">
+                <span class="o_ts_obit_name" t-out="obituary['name']"/>
+                <span class="o_ts_obit_years" t-if="obituary['birth_year'] or obituary['death_year']">
+                    <t t-out="obituary['birth_year']"/> – <t t-out="obituary['death_year']"/>
+                </span>
+                <span class="o_ts_obit_link">Lire l'avis</span>
+            </span>
+        </a>
+    </template>
+
+    <!-- Homepage: replaces the empty #wrap of website.homepage. -->
+    <template id="homepage" name="Trois-Saules: Homepage" inherit_id="website.homepage">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure o_ts_page">
+                <section class="o_ts_hero" data-name="Hero">
+                    <div class="container">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-7">
+                                <p class="o_ts_eyebrow">Maison funéraire depuis 1962</p>
+                                <h1 class="o_ts_hero_title">Honorer une vie, entourer ceux qui restent.</h1>
+                                <p class="o_ts_lead">Funérailles, crémation et préarrangements : une équipe locale qui prend le temps de vous écouter et s'occupe de tout, à votre rythme.</p>
+                                <div class="o_ts_actions">
+                                    <a href="/avis-de-deces" class="btn btn-lg o_ts_btn">Consulter les avis de décès</a>
+                                    <a href="/services#prearrangements" class="btn btn-lg o_ts_btn_ghost">Planifier à l'avance</a>
+                                </div>
+                            </div>
+                            <div class="col-lg-5 d-none d-lg-block">
+                                <img src="/funeral_website_demo/static/src/img/emblem_hero.svg" class="o_ts_hero_emblem" alt=""/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ts_urgent" data-name="Urgent">
+                    <div class="container">
+                        <p class="mb-0"><strong>Un décès vient de survenir?</strong> Un conseiller vous répond jour et nuit au <a href="tel:+14185550142">418 555-0142</a>.</p>
+                    </div>
+                </section>
+
+                <section class="o_ts_section" data-name="Latest obituaries">
+                    <div class="container">
+                        <div class="o_ts_section_head">
+                            <h2 class="o_ts_section_title">Avis de décès récents</h2>
+                            <a href="/avis-de-deces" class="o_ts_more">Tous les avis</a>
+                        </div>
+                        <t t-set="obituaries" t-value="website._get_public_obituaries(limit=4)"/>
+                        <div t-if="obituaries" class="row g-4">
+                            <div t-foreach="obituaries" t-as="obituary" class="col-6 col-lg-3">
+                                <t t-call="funeral_website_demo.obituary_card"/>
+                            </div>
+                        </div>
+                        <p t-else="" class="o_ts_muted">Aucun avis publié pour le moment.</p>
+                    </div>
+                </section>
+
+                <section class="o_ts_section o_ts_section_alt" data-name="Services">
+                    <div class="container">
+                        <h2 class="o_ts_section_title">Nos services</h2>
+                        <p class="o_ts_lead o_ts_narrow">Chaque famille est différente. Nous vous proposons des choix clairs, des prix affichés et aucune pression.</p>
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Funérailles</h3>
+                                    <p>Exposition, cérémonie religieuse ou laïque, réception : nous organisons un hommage qui ressemble à la personne.</p>
+                                    <a href="/services#funerailles" class="o_ts_more">En savoir plus</a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Crémation</h3>
+                                    <p>Avec ou sans exposition, avec une cérémonie ou en toute intimité. Urnes, columbarium et dispersion.</p>
+                                    <a href="/services#cremation" class="o_ts_more">En savoir plus</a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Préarrangements</h3>
+                                    <p>Faites connaître vos volontés et épargnez ces décisions à vos proches. Les sommes versées sont protégées.</p>
+                                    <a href="/services#prearrangements" class="o_ts_more">En savoir plus</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ts_section" data-name="Family space">
+                    <div class="container">
+                        <div class="row g-5 align-items-center">
+                            <div class="col-lg-6">
+                                <p class="o_ts_eyebrow">Espace famille</p>
+                                <h2 class="o_ts_section_title">Tout au même endroit, pour vous et vos proches</h2>
+                                <p>Dès le premier rendez-vous, vous recevez un accès à votre espace famille en ligne : relecture de l'avis de décès, photos pour l'hommage, messages de sympathie, fleurs reçues et démarches à faire après le décès.</p>
+                            </div>
+                            <div class="col-lg-6">
+                                <ul class="o_ts_checklist">
+                                    <li>Avis de décès approuvé par la famille avant la publication</li>
+                                    <li>Album photo partagé et diaporama pour la salle</li>
+                                    <li>Messages de sympathie lus avant d'être publiés</li>
+                                    <li>Liste des démarches : RRQ, assurances, banques</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <t t-call="funeral_website_demo.cta"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Contact band shared by the pages. -->
+    <template id="cta" name="Trois-Saules: Call to action">
+        <section class="o_ts_cta" data-name="Call to action">
+            <div class="container">
+                <h2 class="o_ts_cta_title">Nous sommes là pour vous</h2>
+                <p class="o_ts_lead">Pour une question, une rencontre ou un préarrangement, sans engagement.</p>
+                <div class="o_ts_actions justify-content-center">
+                    <a href="/nous-joindre" class="btn btn-lg o_ts_btn">Nous écrire</a>
+                    <a href="tel:+14185550142" class="btn btn-lg o_ts_btn_ghost">418 555-0142</a>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Small page header. -->
+    <template id="page_hero" name="Trois-Saules: Page header">
+        <section class="o_ts_hero o_ts_hero_small" data-name="Page header">
+            <div class="container">
+                <p t-if="eyebrow" class="o_ts_eyebrow" t-out="eyebrow"/>
+                <h1 class="o_ts_hero_title" t-out="title"/>
+                <p t-if="lead" class="o_ts_lead" t-out="lead"/>
+            </div>
+        </section>
+    </template>
+
+    <!-- /avis-de-deces, rendered by the controller. -->
+    <template id="obituary_list" name="Avis de décès">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Avis de décès</t>
+            <div id="wrap" class="o_ts_page">
+                <t t-call="funeral_website_demo.page_hero" eyebrow.f="En mémoire" title.f="Avis de décès"
+                    lead.f="Consultez les avis, laissez un message de sympathie à la famille ou envoyez des fleurs."/>
+                <section class="o_ts_section">
+                    <div class="container">
+                        <form action="/avis-de-deces" method="get" class="o_ts_search" role="search">
+                            <label for="o_ts_search_input" class="visually-hidden">Rechercher un nom</label>
+                            <input id="o_ts_search_input" type="search" name="search" class="form-control" t-att-value="search"
+                                   placeholder="Rechercher un nom" maxlength="100"/>
+                            <button type="submit" class="btn o_ts_btn">Rechercher</button>
+                        </form>
+                        <p t-if="search" class="o_ts_muted mt-3">
+                            <t t-out="len(obituaries)"/> résultat(s) pour « <t t-out="search"/> ».
+                            <a href="/avis-de-deces">Voir tous les avis</a>
+                        </p>
+                        <div t-if="obituaries" class="row g-4 mt-1">
+                            <div t-foreach="obituaries" t-as="obituary" class="col-6 col-lg-3">
+                                <t t-call="funeral_website_demo.obituary_card"/>
+                            </div>
+                        </div>
+                        <p t-elif="not search" class="o_ts_muted mt-4">Aucun avis publié pour le moment.</p>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="services" name="Services">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ts_page">
+                <t t-call="funeral_website_demo.page_hero" eyebrow.f="Services" title.f="Des choix clairs, à votre mesure"
+                    lead.f="Nous vous expliquons chaque option et son prix, puis nous nous occupons de tout : transfert, formalités, cérémonie, avis de décès et suivi."/>
+
+                <section id="funerailles" class="o_ts_section" data-name="Funerals">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-5">
+                                <h2 class="o_ts_section_title">Funérailles</h2>
+                                <p class="o_ts_lead">Un dernier rassemblement pour se souvenir, se soutenir et dire au revoir.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <ul class="o_ts_checklist">
+                                    <li>Exposition dans l'un de nos trois salons, chaleureux et lumineux</li>
+                                    <li>Cérémonie religieuse à l'église ou cérémonie laïque dans notre chapelle</li>
+                                    <li>Hommage personnalisé : musique, diaporama de photos, objets souvenirs</li>
+                                    <li>Salle de réception et service de traiteur pour accueillir vos proches</li>
+                                    <li>Inhumation au cimetière de votre choix</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="cremation" class="o_ts_section o_ts_section_alt" data-name="Cremation">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-5">
+                                <h2 class="o_ts_section_title">Crémation</h2>
+                                <p class="o_ts_lead">Une option simple et souple, qui laisse toute la place à l'hommage.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <ul class="o_ts_checklist">
+                                    <li>Crémation avec exposition et cérémonie, ou crémation directe</li>
+                                    <li>Cérémonie en présence de l'urne, au moment qui vous convient</li>
+                                    <li>Grand choix d'urnes, de bijoux et de reliquaires</li>
+                                    <li>Niche au columbarium, inhumation des cendres ou dispersion</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="prearrangements" class="o_ts_section" data-name="Pre-arrangements">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-5">
+                                <h2 class="o_ts_section_title">Préarrangements</h2>
+                                <p class="o_ts_lead">Choisir aujourd'hui, c'est offrir à vos proches la tranquillité d'esprit.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <ul class="o_ts_checklist">
+                                    <li>Vos volontés notées noir sur blanc : rite, lieu, musique, textes</li>
+                                    <li>Prix des services fixé au contrat, payable en une fois ou par versements</li>
+                                    <li>Sommes déposées en fidéicommis, comme l'exige la loi au Québec</li>
+                                    <li>Contrat modifiable et transférable si vous déménagez</li>
+                                </ul>
+                                <a href="/nous-joindre" class="btn o_ts_btn mt-3">Prendre rendez-vous</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="o_ts_section o_ts_section_alt" data-name="After">
+                    <div class="container">
+                        <h2 class="o_ts_section_title">Après les funérailles</h2>
+                        <div class="row g-4 mt-1">
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Démarches</h3>
+                                    <p>Nous vous remettons la liste des démarches et vous aidons à remplir les formulaires de la RRQ et du gouvernement.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Espace famille</h3>
+                                    <p>Photos, messages de sympathie et fleurs reçues restent accessibles en ligne pour toute la famille.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Soutien au deuil</h3>
+                                    <p>Rencontres de groupe gratuites, ressources et références vers des intervenants de la région.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <t t-call="funeral_website_demo.cta"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="about" name="À propos">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ts_page">
+                <t t-call="funeral_website_demo.page_hero" eyebrow.f="À propos" title.f="Trois générations au service des familles"/>
+                <section class="o_ts_section" data-name="Story">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-7">
+                                <h2 class="o_ts_section_title">Notre histoire</h2>
+                                <p>En 1962, Lucien et Thérèse Bellerose ouvrent un petit salon funéraire au bord de la rivière, à l'ombre de trois grands saules. Le nom est resté, comme l'esprit de la maison : accueillir chaque famille comme on reçoit des voisins.</p>
+                                <p>Aujourd'hui, leur petite-fille Catherine dirige une équipe de douze personnes. Nos installations ont changé (trois salons, une chapelle, un columbarium), mais nous prenons toujours le temps de vous écouter.</p>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="o_ts_card o_ts_card_quote">
+                                    <p class="o_ts_quote">« Il n'y a pas de bonne façon de vivre un deuil. Notre rôle, c'est de vous laisser la place de le vivre à votre façon. »</p>
+                                    <p class="o_ts_muted mb-0">Catherine Bellerose, directrice</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="o_ts_section o_ts_section_alt" data-name="Values">
+                    <div class="container">
+                        <h2 class="o_ts_section_title">Ce qui nous guide</h2>
+                        <div class="row g-4 mt-1">
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Respect</h3>
+                                    <p>De la personne décédée, de vos croyances et de vos choix, quels qu'ils soient.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Transparence</h3>
+                                    <p>Des prix affichés et expliqués, une soumission écrite avant toute décision.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Présence</h3>
+                                    <p>Un même conseiller vous accompagne du premier appel jusqu'après les funérailles.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <t t-call="funeral_website_demo.cta"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="contact" name="Nous joindre">
+        <t t-call="website.layout">
+            <t t-set="ts_form_values" t-value="{'email_to': res_company.email}"/>
+            <span class="hidden" data-for="ts_contact_form" t-att-data-values="ts_form_values"/>
+            <div id="wrap" class="oe_structure o_ts_page">
+                <t t-call="funeral_website_demo.page_hero" eyebrow.f="Nous joindre" title.f="Parlons-en"
+                    lead.f="Pour un décès, appelez-nous directement : nous répondons jour et nuit. Pour toute autre demande, écrivez-nous."/>
+                <section class="o_ts_section" data-name="Contact">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-7">
+                                <section class="s_website_form" data-vcss="001" data-snippet="s_website_form" data-name="Contact Form">
+                                    <form id="ts_contact_form" action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail" data-success-mode="redirect" data-success-page="/nous-joindre/merci">
+                                        <div class="s_website_form_rows row s_col_no_bgcolor">
+                                            <div class="mb-3 col-lg-6 s_website_form_field s_website_form_custom s_website_form_required" data-type="char" data-name="Field">
+                                                <label class="s_website_form_label" for="ts_contact_name">
+                                                    <span class="s_website_form_label_content">Nom</span>
+                                                    <span class="s_website_form_mark"> *</span>
+                                                </label>
+                                                <input id="ts_contact_name" type="text" class="form-control s_website_form_input" name="name" required=""/>
+                                            </div>
+                                            <div class="mb-3 col-lg-6 s_website_form_field s_website_form_custom" data-type="char" data-name="Field">
+                                                <label class="s_website_form_label" for="ts_contact_phone">
+                                                    <span class="s_website_form_label_content">Téléphone</span>
+                                                </label>
+                                                <input id="ts_contact_phone" type="tel" class="form-control s_website_form_input" name="phone"/>
+                                            </div>
+                                            <div class="mb-3 col-12 s_website_form_field s_website_form_required s_website_form_model_required" data-type="email" data-name="Field">
+                                                <label class="s_website_form_label" for="ts_contact_email">
+                                                    <span class="s_website_form_label_content">Courriel</span>
+                                                    <span class="s_website_form_mark"> *</span>
+                                                </label>
+                                                <input id="ts_contact_email" type="email" class="form-control s_website_form_input" name="email_from" required=""/>
+                                            </div>
+                                            <div class="mb-3 col-12 s_website_form_field s_website_form_required s_website_form_model_required" data-type="char" data-name="Field">
+                                                <label class="s_website_form_label" for="ts_contact_subject">
+                                                    <span class="s_website_form_label_content">Objet</span>
+                                                    <span class="s_website_form_mark"> *</span>
+                                                </label>
+                                                <select id="ts_contact_subject" class="form-select s_website_form_input" name="subject" required="">
+                                                    <option value="Renseignements">Renseignements</option>
+                                                    <option value="Préarrangements">Préarrangements</option>
+                                                    <option value="Avis de décès">Avis de décès</option>
+                                                    <option value="Autre">Autre</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3 col-12 s_website_form_field s_website_form_custom s_website_form_required" data-type="text" data-name="Field">
+                                                <label class="s_website_form_label" for="ts_contact_message">
+                                                    <span class="s_website_form_label_content">Message</span>
+                                                    <span class="s_website_form_mark"> *</span>
+                                                </label>
+                                                <textarea id="ts_contact_message" class="form-control s_website_form_input" name="description" required="" rows="6"></textarea>
+                                                <span class="s_website_form_field_description small form-text text-muted">Nous vous répondons le jour ouvrable suivant.</span>
+                                            </div>
+                                            <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                                                <input id="ts_contact_email_to" type="hidden" class="form-control s_website_form_input" name="email_to"/>
+                                            </div>
+                                            <div class="mb-0 py-2 col-12 s_website_form_submit s_website_form_no_submit_label" data-name="Submit Button">
+                                                <span id="s_website_form_result"></span>
+                                                <a href="#" role="button" class="btn btn-lg s_website_form_send o_ts_btn">Envoyer</a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </section>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="o_ts_card">
+                                    <h3 class="o_ts_card_title">Jour et nuit</h3>
+                                    <p class="o_ts_big_phone"><a href="tel:+14185550142">418 555-0142</a></p>
+                                    <h3 class="o_ts_card_title mt-4">Adresse</h3>
+                                    <address>1450, chemin des Saules<br/>Val-des-Saules (Québec)</address>
+                                    <p>Grand stationnement gratuit, accès sans marches.</p>
+                                    <h3 class="o_ts_card_title mt-4">Bureau</h3>
+                                    <p class="mb-0">Lundi au vendredi, 9 h à 17 h<br/>Rencontres le soir et la fin de semaine sur rendez-vous</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="contact_thanks" name="Merci">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure o_ts_page">
+                <t t-call="funeral_website_demo.page_hero" title.f="Merci de nous avoir écrit"
+                    lead.f="Votre message est bien reçu. Nous vous répondons le jour ouvrable suivant. Pour un décès, appelez-nous au 418 555-0142, jour et nuit."/>
+            </div>
+        </t>
+    </template>
+</odoo>

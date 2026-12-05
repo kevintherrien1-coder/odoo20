@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 72" role="img" aria-label="Maison funéraire Les Trois-Saules">
+  <g transform="translate(2 4)">
+    <g fill="none" stroke="#D9C29A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 56 C31 40 31 24 32 9"/>
+      <path d="M32 50 C27 34 20 22 9 17 C14 26 16 37 15 47"/>
+      <path d="M32 50 C37 34 44 22 55 17 C50 26 48 37 49 47"/>
+      <path d="M32 18 C29 21 28 25 28.5 29"/>
+      <path d="M32 18 C35 21 36 25 35.5 29"/>
+      <path d="M32 30 C29.5 33 29 36 29.5 40"/>
+      <path d="M32 30 C34.5 33 35 36 34.5 40"/>
+      <path d="M20 24 C19.5 29 20.5 33 22.5 36"/>
+      <path d="M44 24 C44.5 29 43.5 33 41.5 36"/>
+    </g>
+    <path d="M14 57.5 H50" stroke="#F7F4EE" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <line x1="76" y1="14" x2="76" y2="58" stroke="#5B6A65" stroke-width="1"/>
+  <text x="90" y="40" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="29" fill="#F7F4EE" letter-spacing="0.3">Les Trois-Saules</text>
+  <text x="91" y="59" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#D9C29A" letter-spacing="3.2">MAISON FUNÉRAIRE</text>
+</svg>

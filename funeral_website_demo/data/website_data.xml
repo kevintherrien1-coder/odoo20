@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="base.default_website" model="website">
+        <field name="name">Maison funéraire Les Trois-Saules</field>
+        <field name="favicon" type="base64" file="funeral_website_demo/static/src/img/favicon.png"/>
+    </record>
+
+    <record id="services_page" model="website.page">
+        <field name="url">/services</field>
+        <field name="view_id" ref="funeral_website_demo.services"/>
+        <field name="is_published">True</field>
+        <field name="website_meta_description">Funérailles, crémation et préarrangements à Val-des-Saules : des choix clairs et une équipe qui s'occupe de tout.</field>
+    </record>
+    <record id="about_page" model="website.page">
+        <field name="url">/a-propos</field>
+        <field name="view_id" ref="funeral_website_demo.about"/>
+        <field name="is_published">True</field>
+        <field name="website_meta_description">Maison funéraire familiale depuis 1962, trois générations au service des familles.</field>
+    </record>
+    <record id="contact_page" model="website.page">
+        <field name="url">/nous-joindre</field>
+        <field name="view_id" ref="funeral_website_demo.contact"/>
+        <field name="is_published">True</field>
+        <field name="website_meta_description">Joignez la Maison funéraire Les Trois-Saules jour et nuit au 418 555-0142.</field>
+    </record>
+    <record id="contact_thanks_page" model="website.page">
+        <field name="url">/nous-joindre/merci</field>
+        <field name="view_id" ref="funeral_website_demo.contact_thanks"/>
+        <field name="is_published">True</field>
+        <field name="website_indexed" eval="False"/>
+    </record>
+
+    <record id="menu_obituaries" model="website.menu">
+        <field name="name">Avis de décès</field>
+        <field name="url">/avis-de-deces</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">11</field>
+    </record>
+    <record id="menu_services" model="website.menu">
+        <field name="name">Services</field>
+        <field name="url">/services</field>
+        <field name="page_id" ref="funeral_website_demo.services_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">12</field>
+    </record>
+    <record id="menu_about" model="website.menu">
+        <field name="name">À propos</field>
+        <field name="url">/a-propos</field>
+        <field name="page_id" ref="funeral_website_demo.about_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">13</field>
+    </record>
+    <record id="menu_contact" model="website.menu">
+        <field name="name">Nous joindre</field>
+        <field name="url">/nous-joindre</field>
+        <field name="page_id" ref="funeral_website_demo.contact_page"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">14</field>
+    </record>
+</odoo>

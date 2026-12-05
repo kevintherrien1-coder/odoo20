@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Header logo: the funeral home's SVG instead of the website.logo field. -->
+    <template id="header_brand" name="Trois-Saules: Header logo" inherit_id="website.option_header_brand_logo">
+        <xpath expr="//span[@t-field='website.logo']" position="replace">
+            <img src="/funeral_website_demo/static/src/img/logo.svg" class="o_ts_logo" width="248" height="54"
+                 alt="Maison funéraire Les Trois-Saules"/>
+        </xpath>
+    </template>
+
+    <!-- Header text element: the 24/7 phone line. -->
+    <template id="header_text_element" name="Trois-Saules: Header phone" inherit_id="website.header_text_element">
+        <xpath expr="//li" position="replace">
+            <li t-attf-class="#{_item_class}">
+                <div t-attf-class="s_text_block #{_div_class}" data-name="Text">
+                    <a href="tel:+14185550142" class="nav-link o_nav-link_secondary p-2 o_ts_header_phone">
+                        <small class="o_ts_header_phone_label">Jour et nuit</small>
+                        <span class="o_force_ltr">418 555-0142</span>
+                    </a>
+                </div>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- No header button: "Nous joindre" is already in the menu, and the
+         header is too narrow for both on a laptop screen. -->
+    <record id="website.header_call_to_action" model="ir.ui.view">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- Full-width header, so the six menu entries fit on a laptop screen. -->
+    <record id="website.header_width_full" model="ir.ui.view">
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Copyright: the funeral home's name, not the company's. -->
+    <template id="footer_copyright" name="Trois-Saules: Copyright" inherit_id="website.footer_copyright_company_name">
+        <xpath expr="//span[@t-out='res_company.name']" position="attributes">
+            <attribute name="t-out">website.name</attribute>
+        </xpath>
+    </template>
+
+    <!-- Footer: contact details, pages and the demo notice. -->
+    <template id="footer" name="Trois-Saules: Footer" inherit_id="website.footer_custom">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo o_ts_footer" t-ignore="true" t-if="not no_footer">
+                <section class="s_text_block pt48 pb24" data-snippet="s_text_block" data-name="Container">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-lg-4">
+                                <img src="/funeral_website_demo/static/src/img/logo_light.svg" class="o_ts_footer_logo" width="248" height="54"
+                                     alt="Maison funéraire Les Trois-Saules"/>
+                                <p class="mt-3">Depuis 1962, nous accompagnons les familles de la région avec respect, simplicité et douceur.</p>
+                            </div>
+                            <div class="col-6 col-lg-2">
+                                <h5>Le salon</h5>
+                                <ul class="list-unstyled">
+                                    <li><a href="/avis-de-deces">Avis de décès</a></li>
+                                    <li><a href="/services">Services</a></li>
+                                    <li><a href="/services#prearrangements">Préarrangements</a></li>
+                                    <li><a href="/a-propos">À propos</a></li>
+                                    <li><a href="/nous-joindre">Nous joindre</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <h5>Nous trouver</h5>
+                                <address class="mb-0">
+                                    1450, chemin des Saules<br/>
+                                    Val-des-Saules (Québec)
+                                </address>
+                                <p class="mt-2 mb-0">Bureau : lundi au vendredi, 9 h à 17 h</p>
+                            </div>
+                            <div class="col-lg-3">
+                                <h5>Un décès vient de survenir?</h5>
+                                <p class="o_ts_footer_phone mb-1"><a href="tel:+14185550142">418 555-0142</a></p>
+                                <p class="mb-0">Un conseiller vous répond jour et nuit, 7 jours sur 7.</p>
+                            </div>
+                        </div>
+                        <p class="o_ts_footer_notice small mt-4 mb-0">
+                            Maison funéraire fictive, créée pour la démonstration d'Ofunero. Les noms, adresses et numéros sont inventés.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+</odoo>

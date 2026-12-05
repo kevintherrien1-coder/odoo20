@@ -1,0 +1,395 @@
+// Demo funeral home "Les Trois-Saules": same palette and fonts as the
+// obituary page (fonts declared by funeral_deceased/obituary.scss).
+// Site-wide rules are scoped to #wrapwrap, page blocks use o_ts_ classes.
+
+$o-ts-font-body: 'Funeral Inter', 'Segoe UI', sans-serif;
+$o-ts-font-title: 'Funeral Fraunces', Georgia, serif;
+$o-ts-color-bg: #F7F4EE;
+$o-ts-color-surface: #FFFFFF;
+$o-ts-color-text: #1F2624;
+$o-ts-color-dark: #2F3E3A;
+$o-ts-color-dark-hover: #24302D;
+$o-ts-color-muted: #5B655F;
+$o-ts-color-accent: #7A5C2E;
+$o-ts-color-accent-light: #D9C29A;
+$o-ts-color-line: #E4E0D5;
+$o-ts-color-hero: #DCE5D8;
+$o-ts-color-alt: #EEF1EA;
+$o-ts-radius: 14px;
+
+#wrapwrap {
+    background: $o-ts-color-bg;
+    color: $o-ts-color-text;
+    font-family: $o-ts-font-body;
+
+    a {
+        color: $o-ts-color-dark;
+    }
+
+    // Header
+    header#top .navbar {
+        background: $o-ts-color-bg;
+        border-bottom: 1px solid $o-ts-color-line;
+    }
+    header#top .nav-link {
+        color: $o-ts-color-dark;
+        font-weight: 500;
+        padding-inline: .65rem;
+
+        &.active, &:hover {
+            color: $o-ts-color-accent;
+        }
+    }
+    .navbar-brand.logo .o_ts_logo {
+        height: 46px;
+        width: auto;
+    }
+    .o_ts_header_phone {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        text-align: right;
+        font-weight: 600;
+        color: $o-ts-color-dark;
+    }
+    .o_ts_header_phone_label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: $o-ts-color-accent;
+    }
+    .btn_cta {
+        background: $o-ts-color-dark;
+        border-color: $o-ts-color-dark;
+        color: #fff;
+        border-radius: 999px;
+        padding-inline: 1.25rem;
+
+        &:hover, &:focus {
+            background: $o-ts-color-dark-hover;
+            border-color: $o-ts-color-dark-hover;
+        }
+    }
+
+    // Footer
+    footer#bottom {
+        background: $o-ts-color-dark;
+        color: rgba($o-ts-color-bg, .85);
+    }
+    .o_ts_footer {
+        h5 {
+            font-family: $o-ts-font-title;
+            font-weight: 500;
+            color: $o-ts-color-accent-light;
+        }
+        a {
+            color: $o-ts-color-bg;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+        li {
+            margin-bottom: .35rem;
+        }
+    }
+    .o_ts_footer_logo {
+        height: 54px;
+        width: auto;
+    }
+    .o_ts_footer_phone {
+        font-family: $o-ts-font-title;
+        font-size: 1.6rem;
+    }
+    .o_ts_footer_notice {
+        border-top: 1px solid rgba($o-ts-color-bg, .15);
+        padding-top: 1rem;
+        color: rgba($o-ts-color-bg, .6);
+    }
+    .o_footer_copyright {
+        background: $o-ts-color-dark-hover;
+        border-top: 0;
+
+        &, .text-muted, a {
+            color: rgba($o-ts-color-bg, .6) !important;
+        }
+    }
+    header#top .o_main_nav.container-fluid {
+        padding-inline: 2rem;
+    }
+}
+
+.o_ts_page {
+    font-size: 17px;
+    line-height: 1.65;
+
+    h1, h2, h3 {
+        font-family: $o-ts-font-title;
+        color: $o-ts-color-dark;
+        font-weight: 500;
+    }
+}
+
+.o_ts_hero {
+    background: linear-gradient(160deg, $o-ts-color-hero 0%, $o-ts-color-bg 85%);
+    padding: 88px 0 80px;
+
+    &.o_ts_hero_small {
+        padding: 64px 0 48px;
+
+        .o_ts_hero_title {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+        }
+    }
+}
+.o_ts_hero_title {
+    font-size: clamp(2.3rem, 5vw, 3.6rem);
+    line-height: 1.12;
+    max-width: 18ch;
+    margin-bottom: 1.25rem;
+}
+.o_ts_hero_emblem {
+    width: 100%;
+    max-width: 340px;
+    display: block;
+    margin-inline: auto;
+    opacity: .9;
+}
+.o_ts_eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $o-ts-color-accent;
+    margin-bottom: .75rem;
+}
+.o_ts_lead {
+    font-size: 1.2rem;
+    color: $o-ts-color-muted;
+    max-width: 60ch;
+}
+.o_ts_narrow {
+    max-width: 52ch;
+}
+.o_ts_muted {
+    color: $o-ts-color-muted;
+}
+.o_ts_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2rem;
+}
+
+// Buttons
+.o_ts_btn, .o_ts_btn_ghost {
+    border-radius: 999px;
+    padding-inline: 1.5rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+}
+#wrapwrap .o_ts_btn {
+    background: $o-ts-color-dark;
+    border-color: $o-ts-color-dark;
+    color: #fff;
+
+    &:hover, &:focus {
+        background: $o-ts-color-dark-hover;
+        border-color: $o-ts-color-dark-hover;
+        color: #fff;
+    }
+}
+#wrapwrap .o_ts_btn_ghost {
+    border-color: $o-ts-color-dark;
+    color: $o-ts-color-dark;
+
+    &:hover, &:focus {
+        background: $o-ts-color-dark;
+        color: #fff;
+    }
+}
+
+// Urgent band
+.o_ts_urgent {
+    background: $o-ts-color-accent;
+    color: #fff;
+    padding: 14px 0;
+    text-align: center;
+
+    a {
+        color: #fff !important;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
+// Sections and cards
+.o_ts_section {
+    padding: 72px 0;
+
+    &.o_ts_section_alt {
+        background: $o-ts-color-alt;
+    }
+}
+.o_ts_section_head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.o_ts_section_title {
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    margin-bottom: 1rem;
+}
+.o_ts_more {
+    font-weight: 600;
+    text-decoration: none;
+
+    &::after {
+        content: ' →';
+    }
+}
+.o_ts_card {
+    height: 100%;
+    background: $o-ts-color-surface;
+    border: 1px solid $o-ts-color-line;
+    border-radius: $o-ts-radius;
+    padding: 28px;
+
+    p:last-of-type {
+        margin-bottom: .75rem;
+    }
+}
+.o_ts_card_title {
+    font-size: 1.35rem;
+    margin-bottom: .6rem;
+}
+.o_ts_card_quote {
+    background: $o-ts-color-hero;
+    border: 0;
+}
+.o_ts_quote {
+    font-family: $o-ts-font-title;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    color: $o-ts-color-dark;
+}
+.o_ts_big_phone {
+    font-family: $o-ts-font-title;
+    font-size: 2rem;
+    margin: 0;
+
+    a {
+        text-decoration: none;
+    }
+}
+.o_ts_checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+        position: relative;
+        padding: .7rem 0 .7rem 2rem;
+        border-bottom: 1px solid $o-ts-color-line;
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: .2rem;
+            top: 1.25rem;
+            width: .7rem;
+            height: .7rem;
+            border-radius: 50%;
+            border: 2px solid $o-ts-color-accent;
+        }
+    }
+}
+
+// Obituary cards
+.o_ts_obit_card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: $o-ts-color-surface;
+    border: 1px solid $o-ts-color-line;
+    border-radius: $o-ts-radius;
+    overflow: hidden;
+    text-decoration: none;
+    transition: box-shadow .2s, transform .2s;
+
+    &:hover, &:focus {
+        box-shadow: 0 10px 28px rgba($o-ts-color-dark, .12);
+        transform: translateY(-2px);
+    }
+}
+.o_ts_obit_photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    background: $o-ts-color-hero;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+.o_ts_obit_initials {
+    font-family: $o-ts-font-title;
+    font-size: 3rem;
+    color: $o-ts-color-dark;
+    opacity: .6;
+}
+.o_ts_obit_body {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: 18px 20px 20px;
+}
+.o_ts_obit_name {
+    font-family: $o-ts-font-title;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    color: $o-ts-color-dark;
+}
+.o_ts_obit_years {
+    color: $o-ts-color-muted;
+}
+.o_ts_obit_link {
+    margin-top: .5rem;
+    font-size: .95rem;
+    font-weight: 600;
+    color: $o-ts-color-accent;
+}
+
+// Search
+.o_ts_search {
+    display: flex;
+    gap: 10px;
+    max-width: 560px;
+
+    .form-control {
+        border-radius: 999px;
+        padding-inline: 1.25rem;
+        border-color: $o-ts-color-line;
+    }
+}
+
+// Call to action: light band, so it stays apart from the dark footer.
+.o_ts_cta {
+    background: $o-ts-color-hero;
+    padding: 72px 0;
+    text-align: center;
+
+    .o_ts_cta_title {
+        font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    }
+    .o_ts_lead {
+        margin-inline: auto;
+    }
+}

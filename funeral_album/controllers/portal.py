@@ -26,6 +26,7 @@ class FamilyAlbumPortal(FamilyPortal):
         album_url = '%s/album' % values['family_url']
         values['album_summary'] = {
             'url': album_url,
+            'photos_url': '%s/photos' % values['family_url'],
             'count': len(photos),
             'can_add': member._can_add_photos(),
             'photos': [self._prepare_photo_values(member, photo, album_url) for photo in photos[:PREVIEW_LIMIT]],
@@ -69,37 +70,57 @@ class FamilyAlbumPortal(FamilyPortal):
             return self._redirect_to_album(member, 'danger', error.args[0])
         return self._redirect_to_album(member, 'success', message)
 
+    def _prepare_album_screen_values(self, member, back_path=''):
+        values = self._prepare_family_screen_values(member, back_path=back_path)
+        album_url = '%s/album' % values['family_url']
+        photos = member.case_id.album_photo_ids
+        values.update({
+            'album_url': album_url,
+            'photo_count': len(photos),
+            'can_add': member._can_add_photos(),
+            'max_photos': MAX_PHOTOS,
+            'max_photo_size': MAX_PHOTO_SIZE,
+            'max_photo_megabytes': MAX_PHOTO_SIZE // (1024 * 1024),
+        })
+        return values
+
+    @http.route('/my/defunt/<int:case_id>/photos', type='http', auth='user', website=True, sitemap=False)
+    def family_photos(self, case_id, etape='', **kwargs):
+        """Add photos, starting with one question: where are they?"""
+        member = self._get_family_member(case_id)
+        if not member._can_add_photos():
+            return request.redirect('/my/defunt/%d/album' % case_id)
+        values = self._prepare_album_screen_values(member)
+        step = etape if etape in ('appareil', 'papier', 'autre', 'fait') else ''
+        if step:
+            values['back_url'] = '%s/photos' % values['family_url']
+        if step == 'fait':
+            values['back_url'] = None
+        values['step'] = step
+        return self._render_screen('funeral_album.portal_family_photos', values)
+
     @http.route('/my/defunt/<int:case_id>/album', type='http', auth='user', website=True, sitemap=False)
     def family_album(self, case_id, **kwargs):
         member = self._get_family_member(case_id)
         deceased = member.case_id
-        family_url = '/my/defunt/%d' % deceased.id
-        album_url = '%s/album' % family_url
-        values = self._prepare_family_layout_values()
+        values = self._prepare_album_screen_values(
+            member, back_path='/photos' if member._can_add_photos() else '')
+        album_url = values['album_url']
         values.update({
             'page_name': 'funeral_album',
-            'family_url': family_url,
-            'album_url': album_url,
-            'deceased': {'name': deceased.deceased_name},
             'photos': [
                 self._prepare_photo_values(member, photo, album_url) for photo in deceased.album_photo_ids
             ],
-            'can_add': member._can_add_photos(),
             'can_order': member.portal_role == 'manager' and len(deceased.album_photo_ids) > 1,
-            'is_manager': member.portal_role == 'manager',
             'public_count': len(deceased.album_photo_ids.filtered('show_on_obituary')),
             'is_obituary_published': deceased.obituary_published,
-            'max_photos': MAX_PHOTOS,
-            'max_photo_size': MAX_PHOTO_SIZE,
-            'max_photo_megabytes': MAX_PHOTO_SIZE // (1024 * 1024),
             'caption_max_length': CAPTION_MAX_LENGTH,
-            'notice': request.session.pop(NOTICE_KEY, None),
         })
-        return request.render('funeral_album.portal_family_album', values)
+        return self._render_screen('funeral_album.portal_family_album', values)
 
     @http.route('/my/defunt/<int:case_id>/album/photos', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
-    def family_album_upload(self, case_id, ajax=None, **kwargs):
+    def family_album_upload(self, case_id, ajax=None, done=None, **kwargs):
         member = self._get_family_member(case_id)
         if not member._can_add_photos():
             raise NotFound()
@@ -124,6 +145,9 @@ class FamilyAlbumPortal(FamilyPortal):
         message = request.env._("%s photo(s) ajoutée(s).", added)
         if errors:
             return self._redirect_to_album(member, 'warning', ' '.join([message, *errors]))
+        if done:
+            # From the guided screens: say it is done, in large.
+            return request.redirect('/my/defunt/%d/photos?etape=fait' % case_id)
         return self._redirect_to_album(member, 'success', message)
 
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/<string:size>', type='http',

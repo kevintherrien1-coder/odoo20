@@ -1,50 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="portal_breadcrumbs" inherit_id="portal.portal_breadcrumbs" name="Portal Breadcrumbs: album">
-        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li t-if="page_name == 'funeral_album'" class="breadcrumb-item">
-                <a t-att-href="family_url" t-out="deceased['name']"/>
-            </li>
-            <li t-if="page_name == 'funeral_album'" class="breadcrumb-item active">Album photo</li>
-        </xpath>
-    </template>
-
     <template id="portal_family_space" inherit_id="funeral_portal.portal_family_space"
               name="Espace famille : album photo">
-        <xpath expr="//div[@id='o_funeral_portal_main']" position="inside">
-            <t t-call="funeral_album.portal_family_album_summary"/>
+        <xpath expr="//t[@action_id.f='o_funeral_portal_action_events']" position="after">
+            <t t-if="album_summary['can_add']" t-call="funeral_portal.portal_family_action"
+               action_id.f="o_funeral_portal_action_photos" url="album_summary['photos_url']" icon.f="photo"
+               label.f="Ajouter des photos" hint.f="Pour l'album et le diaporama"/>
+            <t t-else="" t-call="funeral_portal.portal_family_action"
+               action_id.f="o_funeral_portal_action_photos" url="album_summary['url']" icon.f="photo"
+               label.f="Voir les photos"
+               hint="'%s photo(s) dans l\'album' % album_summary['count'] if album_summary['count'] else 'Aucune photo pour le moment'"/>
         </xpath>
     </template>
 
-    <template id="portal_family_album_summary" name="Espace famille : aperçu de l'album">
-        <details id="o_funeral_portal_album" class="card o_funeral_portal_fold order-first" t-att-open="'open'">
-            <summary class="card-body">
-                <h2 class="h5 mb-0">Album photo</h2>
-                <span t-if="album_summary['count']" class="badge rounded-pill text-bg-secondary ms-2" t-out="album_summary['count']"/>
-            </summary>
-            <div class="card-body pt-0">
-                <p t-if="not album_summary['count']" class="text-muted">Aucune photo pour le moment.</p>
-                <div t-else="" class="row row-cols-4 g-2 mb-3">
-                    <div t-foreach="album_summary['photos']" t-as="photo" class="col">
-                        <a t-att-href="album_summary['url']">
-                            <img t-att-src="photo['thumbnail_url']" class="o_funeral_album_thumbnail rounded"
-                                 t-att-alt="photo['caption'] or 'Photo de l\'album'" loading="lazy"/>
-                        </a>
-                    </div>
+    <template id="portal_family_photos" name="Espace famille : ajouter des photos">
+        <t t-call="funeral_portal.portal_family_screen">
+            <t t-if="not step">
+                <h1 class="o_funeral_portal_title">Où sont vos photos ?</h1>
+                <div class="o_funeral_portal_actions">
+                    <t t-call="funeral_portal.portal_family_action" url="'%s/photos?etape=appareil' % family_url"
+                       icon.f="photo" label.f="Dans ce téléphone, cette tablette ou cet ordinateur" hint="None"/>
+                    <t t-call="funeral_portal.portal_family_action" url="'%s/photos?etape=papier' % family_url"
+                       icon.f="doc" label.f="Sur papier, dans un album" hint="None"/>
+                    <t t-call="funeral_portal.portal_family_action" url="'%s/photos?etape=autre' % family_url"
+                       icon.f="people" label.f="Quelqu'un d'autre les a" hint="None"/>
                 </div>
-                <a t-att-href="album_summary['url']" class="btn btn-primary">
-                    <t t-if="album_summary['can_add']">Ouvrir et ajouter des photos</t>
-                    <t t-else="">Ouvrir l'album</t>
-                    <t t-if="album_summary['count']"> (<t t-out="album_summary['count']"/>)</t>
+                <a t-att-href="album_url" class="o_funeral_portal_secondary">
+                    Voir l'album<t t-if="photo_count"> (<t t-out="photo_count"/> photos)</t>
                 </a>
+            </t>
+            <form t-elif="step == 'appareil'" method="post" enctype="multipart/form-data"
+                  class="o_funeral_album_upload o_funeral_portal_stack" t-attf-action="#{album_url}/photos"
+                  t-att-data-max-size="max_photo_size" t-attf-data-done-url="#{family_url}/photos?etape=fait">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="done" value="1"/>
+                <h1 class="o_funeral_portal_title">Choisissez vos photos</h1>
+                <p class="o_funeral_portal_text">
+                    Touchez le bouton, puis choisissez une ou plusieurs photos. Vous pouvez en choisir plusieurs
+                    d'un coup.
+                </p>
+                <label for="o_funeral_album_files" class="o_funeral_portal_secondary o_funeral_album_pick">
+                    <t t-call="funeral_portal.portal_family_icon" icon.f="photo"/>Choisir les photos
+                </label>
+                <input id="o_funeral_album_files" type="file" name="photos" multiple="multiple" required="required"
+                       class="o_funeral_album_files" accept="image/jpeg,image/png,image/webp"/>
+                <p class="o_funeral_album_chosen o_funeral_portal_strong mb-0" aria-live="polite"/>
+                <button type="submit" class="o_funeral_portal_primary">Les ajouter à l'album</button>
+                <div class="o_funeral_album_progress o_funeral_portal_text" role="status" aria-live="polite"/>
+                <p class="o_funeral_portal_muted mb-0">
+                    Photos JPEG, PNG ou WebP, <t t-out="max_photo_megabytes"/> Mo au plus chacune.
+                </p>
+            </form>
+            <t t-elif="step == 'papier'">
+                <h1 class="o_funeral_portal_title">Apportez-les au salon</h1>
+                <p class="o_funeral_portal_text">
+                    On les numérise pour vous et on vous redonne les originaux. Vous n'avez rien d'autre à faire.
+                </p>
+                <a t-att-href="family_url" class="o_funeral_portal_primary">C'est noté</a>
+            </t>
+            <t t-elif="step == 'autre'">
+                <h1 class="o_funeral_portal_title">Invitez cette personne</h1>
+                <p class="o_funeral_portal_text">Elle pourra ajouter ses photos elle-même, de chez elle.</p>
+                <a t-if="is_manager" t-attf-href="#{family_url}/inviter" class="o_funeral_portal_primary">
+                    Inviter un proche
+                </a>
+                <p t-else="" class="o_funeral_portal_text">
+                    Demandez à la personne responsable de la famille de l'inviter.
+                </p>
+            </t>
+            <div t-else="" class="o_funeral_portal_done" role="status">
+                <span class="o_funeral_portal_done_mark">
+                    <t t-call="funeral_portal.portal_family_icon" icon.f="check" size="52"/>
+                </span>
+                <h1 class="o_funeral_portal_title">Vos photos sont dans l'album.</h1>
+                <p class="o_funeral_portal_text">Le salon les verra aussi pour préparer le diaporama.</p>
+                <a t-attf-href="#{family_url}/photos?etape=appareil" class="o_funeral_portal_secondary">
+                    Ajouter d'autres photos
+                </a>
+                <a t-att-href="family_url" class="o_funeral_portal_primary">Revenir à l'accueil</a>
             </div>
-        </details>
+        </t>
     </template>
 
     <template id="portal_family_album" name="Espace famille : album photo">
-        <t t-call="portal.portal_layout">
-            <div class="o_funeral_portal">
-                <h1 class="h3">Album photo</h1>
+        <t t-call="funeral_portal.portal_family_screen" wide="True">
+            <div>
+                <h1 class="o_funeral_portal_title">L'album photo</h1>
                 <p class="text-muted">
                     Les photos sont visibles par la famille invitée et le salon. Seules celles marquées
                     « Sur l'avis » sont publiques.
@@ -55,7 +96,6 @@
                 <p t-if="photos">
                     <a t-attf-href="#{album_url}/diaporama" class="btn btn-secondary">Diaporama plein écran</a>
                 </p>
-                <t t-call="funeral_portal.portal_family_notice" block.f="album"/>
                 <section t-if="can_add" class="card mb-3">
                     <div class="card-body">
                         <h2 class="h5 card-title">Ajouter des photos</h2>
@@ -70,7 +110,7 @@
                                 JPEG, PNG ou WebP, <t t-out="max_photo_megabytes"/> Mo par photo,
                                 <t t-out="max_photos"/> photos au maximum dans l'album.
                             </p>
-                            <button type="submit" class="btn btn-primary">Téléverser</button>
+                            <button type="submit" class="btn btn-primary">Ajouter à l'album</button>
                             <div class="o_funeral_album_progress mt-2" role="status" aria-live="polite"/>
                         </form>
                     </div>
@@ -161,7 +201,6 @@
                         </figure>
                     </div>
                 </div>
-                <p class="mt-3"><a t-att-href="family_url">Retour à l'espace famille</a></p>
             </div>
         </t>
     </template>

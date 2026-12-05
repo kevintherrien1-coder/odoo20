@@ -11,7 +11,22 @@ export class AlbumUpload extends Interaction {
     static selector = ".o_funeral_album_upload";
     dynamicContent = {
         _root: { "t-on-submit.prevent": this.locked(this.onSubmit, true) },
+        "input[type='file']": { "t-on-change": this.onChange },
     };
+
+    /**
+     * Says how many photos are chosen, on the guided screen.
+     */
+    onChange() {
+        const chosenEl = this.el.querySelector(".o_funeral_album_chosen");
+        if (!chosenEl) {
+            return;
+        }
+        const count = this.el.querySelector("input[type='file']").files.length;
+        chosenEl.textContent = count
+            ? _t("%s photo(s) choisie(s).", count)
+            : "";
+    }
 
     async onSubmit() {
         const files = [...this.el.querySelector("input[type='file']").files];
@@ -54,7 +69,11 @@ export class AlbumUpload extends Interaction {
 
     showResult(progressEl, errors) {
         if (!errors.length) {
-            window.location.reload();
+            if (this.el.dataset.doneUrl) {
+                window.location.assign(this.el.dataset.doneUrl);
+            } else {
+                window.location.reload();
+            }
             return;
         }
         progressEl.replaceChildren();

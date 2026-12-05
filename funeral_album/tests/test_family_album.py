@@ -137,9 +137,24 @@ class TestFamilyAlbum(FamilyCommon, HttpCase):
     def test_family_space_shows_the_album(self):
         self._create()
         self._login(self.reader)
-        page = self.url_open('/my/defunt/%d' % self.deceased.id).text
-        self.assertIn('o_funeral_portal_album', page)
-        self.assertIn('/album/photos/', page)
+        home = '/my/defunt/%d' % self.deceased.id
+        page = self.url_open(home).text
+        self.assertIn('Voir les photos', page)
+        self.assertIn(self.url, page)
+        self.assertIn('/album/photos/', self.url_open(self.url).text)
+        # Who cannot add is shown the album instead.
+        self.assertTrue(self.url_open(home + '/photos').url.endswith('/album'))
+
+    def test_adding_photos_starts_with_a_question(self):
+        self._login(self.contributor)
+        home = '/my/defunt/%d' % self.deceased.id
+        self.assertIn(home + '/photos', self.url_open(home).text)
+        page = self.url_open(home + '/photos').text
+        self.assertIn('Où sont vos photos ?', page)
+        self.assertIn('o_funeral_album_upload', self.url_open(home + '/photos?etape=appareil').text)
+        response = self._upload(self.contributor, [('a.jpg', picture())], done='1')
+        self.assertTrue(response.url.endswith('/photos?etape=fait'))
+        self.assertEqual(len(self._album()), 1)
 
     def test_no_direct_access(self):
         self._create()

@@ -11,3 +11,18 @@
     touch-action: none;
     cursor: grab;
 }
+
+// Guided screen: the large label is the button, the file input stays
+// reachable for the browser's own checks.
+.o_funeral_album_files {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.o_funeral_album_files:focus-visible + .o_funeral_album_chosen,
+.o_funeral_album_pick:has(+ .o_funeral_album_files:focus-visible) {
+    outline: 4px solid $o-funeral-color-accent;
+    outline-offset: 3px;
+}

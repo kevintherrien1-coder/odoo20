@@ -1,24 +1,33 @@
 {
-    'name': 'Gestion des défunts',
-    'version': '20.0.1.2.0',
+    'name': 'Dossier funéraire',
+    'version': '20.0.2.0.0',
     'category': 'Sales/CRM',
-    'summary': 'Gestion des personnes décédées : dates, lieux et avis de décès',
+    'summary': "Dossier funéraire : personne, étapes, contrat, achats et avis de décès",
     'description': """
-Gestion des défunts
-===================
-Ce module étend les contacts (res.partner) avec les informations nécessaires
-à la gestion des personnes décédées :
+Dossier funéraire
+=================
+Un dossier par personne (``ofunero.funeral.case``), ouvert dès la fin de vie :
 
-- dates et lieux de naissance / décès ;
-- avis de décès (texte) ;
-- photo commémorative ;
-- indicateur « défunt » utilisé par les autres modules funéraires.
+- identité de la personne gardée sur le contact (prénoms, nom, nom usuel,
+  naissance, décès) et modifiée depuis le dossier ;
+- étapes : fin de vie, premier appel, arrangements, service, disposition,
+  clôturé ;
+- contrat (``sale.order``) au nom du répondant, achats (``purchase.order``) ;
+- avis de décès publié sur ``/avis-de-deces/<slug>-<id du dossier>``.
+
+La fiche contact reste standard ; une personne décédée est retirée des envois
+courriel (liste d'exclusion).
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
-    'depends': ['website'],
+    'depends': ['website', 'sale', 'purchase'],
     'data': [
+        'security/ir.access.csv',
+        'data/ir_sequence_data.xml',
+        'views/ofunero_funeral_case_views.xml',
         'views/res_partner_views.xml',
+        'views/sale_order_views.xml',
+        'views/purchase_order_views.xml',
         'views/obituary_templates.xml',
         'views/private_page_templates.xml',
     ],

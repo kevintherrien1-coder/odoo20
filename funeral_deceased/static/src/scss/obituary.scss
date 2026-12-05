@@ -128,6 +128,24 @@ $o-funeral-breakpoint: 900px;
     gap: 8px;
 }
 
+.o_funeral_counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0 4px;
+    list-style: none;
+    font-size: 14px;
+    color: $o-funeral-color-muted;
+}
+
+.o_funeral_count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
 .o_funeral_btn {
     display: inline-flex;
     align-items: center;
@@ -218,8 +236,16 @@ $o-funeral-breakpoint: 900px;
     }
 
     .o_funeral_photo,
-    .o_funeral_tools {
+    .o_funeral_tools,
+    .o_funeral_counts {
         grid-column: 1 / -1;
+    }
+
+    .o_funeral_counts {
+        justify-content: center;
+        gap: 6px 14px;
+        padding: 0;
+        font-size: 13px;
     }
 
     .o_funeral_photo {

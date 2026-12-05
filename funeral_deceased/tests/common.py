@@ -17,3 +17,10 @@ def enable_website_trackers(env):
         'custom_code_footer': '<script>/* funeral-custom-footer */</script>',
         'cookies_bar': True,
     })
+
+
+def create_funeral_case(env, name, **values):
+    """Create the funeral case of a deceased person named ``name`` (first word: first name)."""
+    first_name, _separator, last_name = name.partition(' ')
+    values.setdefault('death_date', '2026-11-20')
+    return env['ofunero.funeral.case'].create({'first_name': first_name, 'last_name': last_name, **values})

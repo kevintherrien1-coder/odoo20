@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_funeral_case_internal,ofunero.funeral.case.internal,ofunero.funeral.case,base.group_user,crud,

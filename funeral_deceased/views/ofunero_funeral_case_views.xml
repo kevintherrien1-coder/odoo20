@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="arch" type="xml">
+            <form string="Dossier funéraire">
+                <header>
+                    <field name="stage" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_orders" type="object" class="oe_stat_button" icon="contract"
+                                groups="sales_team.group_sale_salesman">
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="contract_amount" widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                </span>
+                                <span class="o_stat_text">
+                                    Contrat : <field name="contract_status" class="d-inline"/>
+                                </span>
+                            </div>
+                        </button>
+                        <button name="action_open_obituary" type="object" class="oe_stat_button"
+                                icon="public" invisible="not has_obituary and not is_deceased">
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_value">Avis</span>
+                                <span class="o_stat_text" invisible="obituary_published and is_deceased">Brouillon</span>
+                                <span class="o_stat_text text-success" invisible="not obituary_published or not is_deceased">Publié</span>
+                            </div>
+                        </button>
+                        <button name="action_view_purchase_orders" type="object" class="oe_stat_button"
+                                icon="shopping_cart" groups="purchase.group_purchase_user">
+                            <field name="purchase_order_count" widget="statinfo" string="Achats"/>
+                        </button>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image_128'}" invisible="not partner_id"/>
+                    <div class="oe_title">
+                        <field name="name" class="text-muted" invisible="name == '/'"/>
+                        <h1 class="d-flex flex-wrap gap-2">
+                            <field name="first_name" placeholder="Prénom(s)"/>
+                            <field name="last_name" placeholder="Nom de famille"/>
+                        </h1>
+                        <field name="usual_name" placeholder="Nom usuel ou surnom"/>
+                    </div>
+                    <group>
+                        <group string="Personne">
+                            <label for="partner_id" string="Personne concernée" invisible="is_deceased"/>
+                            <label for="partner_id" string="Défunt(e)" invisible="not is_deceased"/>
+                            <field name="partner_id" nolabel="1" options="{'no_quick_create': True}"
+                                   required="not first_name and not last_name"
+                                   placeholder="Laisser vide pour créer la personne"
+                                   context="{'default_is_company': False}"/>
+                            <field name="birth_name"/>
+                            <field name="birth_date"/>
+                            <field name="birth_place"/>
+                            <field name="death_date"/>
+                            <field name="death_place" invisible="not death_date"/>
+                            <field name="age" invisible="not birth_date"/>
+                            <field name="is_deceased" invisible="1"/>
+                            <label for="street" string="Dernière adresse"/>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Rue" class="o_address_street"/>
+                                <field name="street2" placeholder="Rue 2" class="o_address_street"/>
+                                <field name="city" placeholder="Ville" class="o_address_city"/>
+                                <field name="state_id" placeholder="Province" class="o_address_state"
+                                       options="{'no_open': True, 'no_quick_create': True}"
+                                       context="{'country_id': country_id, 'default_country_id': country_id}"/>
+                                <field name="zip" placeholder="Code postal" class="o_address_zip"/>
+                                <field name="country_id" placeholder="Pays" class="o_address_country"
+                                       options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                        </group>
+                        <group string="Funérailles">
+                            <field name="disposition_type"/>
+                            <field name="funeral_date"/>
+                            <field name="funeral_place"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="responsible_partner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="family" string="Famille et répondant">
+                            <group name="family_responsible">
+                                <field name="responsible_partner_id" string="Répondant (payeur)"/>
+                            </group>
+                        </page>
+                        <page name="obituary" string="Avis et hommage">
+                            <div class="alert alert-info mb-2" role="status"
+                                 invisible="is_deceased or not obituary_published">
+                                L'avis est prêt, mais il ne sera visible au public qu'une fois la date du
+                                décès inscrite.
+                            </div>
+                            <div class="alert alert-success mb-2" role="status"
+                                 invisible="not is_deceased or not obituary_published">
+                                L'avis est en ligne.
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="obituary_published"/>
+                                    <field name="heading_label" placeholder="En souvenir de"/>
+                                    <field name="has_obituary" invisible="1"/>
+                                </group>
+                                <group>
+                                    <button name="action_open_obituary" type="object" class="btn-secondary"
+                                            icon="fa-external-link" string="Voir l'avis"/>
+                                </group>
+                            </group>
+                            <field name="obituary_html" nolabel="1"
+                                   placeholder="Texte de l'avis de décès publié sur le site."/>
+                        </page>
+                        <page name="notes" string="Notes internes">
+                            <field name="note" nolabel="1" placeholder="Notes réservées à l'équipe."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_list" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.list</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="arch" type="xml">
+            <list string="Dossiers funéraires">
+                <field name="name"/>
+                <field name="deceased_name"/>
+                <field name="death_date"/>
+                <field name="funeral_date" optional="show"/>
+                <field name="disposition_type" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="responsible_partner_id" optional="hide"/>
+                <field name="stage" widget="badge"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_kanban" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.kanban</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" sample="1" quick_create="false">
+                <progressbar field="activity_state"
+                             colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="d-flex align-items-center me-2">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main>
+                            <field name="deceased_name" class="fw-bolder fs-5"/>
+                            <field name="name" class="small text-muted"/>
+                            <div t-if="record.funeral_date.raw_value" class="small">
+                                Funérailles : <field name="funeral_date" widget="date"/>
+                            </div>
+                            <footer class="pt-1">
+                                <field name="activity_ids" widget="kanban_activity"/>
+                                <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_search" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.search</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="arch" type="xml">
+            <search string="Dossiers funéraires">
+                <field name="deceased_name"/>
+                <field name="name"/>
+                <field name="responsible_partner_id"/>
+                <field name="user_id"/>
+                <filter name="filter_mine" string="Mes dossiers" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_open" string="En cours" domain="[('stage', '!=', 'closed')]"/>
+                <filter name="filter_end_of_life" string="Fin de vie" domain="[('stage', '=', 'end_of_life')]"/>
+                <filter name="filter_closed" string="Clôturés" domain="[('stage', '=', 'closed')]"/>
+                <separator/>
+                <filter name="filter_published" string="Avis publié" domain="[('obituary_published', '=', True)]"/>
+                <group>
+                    <filter name="groupby_stage" string="Étape" context="{'group_by': 'stage'}"/>
+                    <filter name="groupby_user" string="Conseiller" context="{'group_by': 'user_id'}"/>
+                    <filter name="groupby_disposition" string="Disposition"
+                            context="{'group_by': 'disposition_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_action" model="ir.actions.act_window">
+        <field name="name">Dossier funéraire</field>
+        <field name="res_model">ofunero.funeral.case</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ouvrez un dossier funéraire</p>
+            <p>Un dossier peut être ouvert avant le décès (fin de vie).</p>
+        </field>
+    </record>
+
+    <menuitem id="ofunero_funeral_case_menu" name="Dossier funéraire"
+              action="ofunero_funeral_case_action" sequence="35"/>
+</odoo>

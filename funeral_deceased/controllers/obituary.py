@@ -63,57 +63,71 @@ class DeceasedObituaryController(http.Controller):
             return None
         return pytz.utc.localize(value).astimezone(self._get_obituary_tz())
 
-    def _get_obituary_partner(self, slug):
+    @staticmethod
+    def _is_case_visible(case):
+        """The obituary of a deceased person, once published, is public.
+
+        Employees preview every obituary, draft or before the death, to prepare it.
+        """
+        if not case.exists():
+            return False
+        if request.env.user._is_internal():
+            return True
+        return case.is_deceased and case.obituary_published
+
+    def _get_obituary_case(self, slug):
         match = re.fullmatch(r'.*-(\d+)', slug or '')
         if not match:
             return None
-        # sudo: obituaries are public pages while res.partner is not readable
-        # by the public user; access is granted only to deceased partners
-        # whose obituary has been published.
-        partner = request.env['res.partner'].sudo().browse(int(match.group(1)))
-        if not partner.exists() or not partner.is_deceased or not partner.obituary_published:
+        # sudo: obituaries are public pages while the funeral case is not
+        # readable by the public user; the public only reaches cases of a
+        # deceased person whose obituary has been published (_is_case_visible).
+        case = request.env['ofunero.funeral.case'].sudo().browse(int(match.group(1)))
+        if not self._is_case_visible(case):
             return None
-        return partner
+        return case
 
-    def _prepare_obituary_values(self, partner, **kwargs):
+    def _prepare_obituary_values(self, case, **kwargs):
         """Values rendered by ``deceased_obituary_page``.
 
         Only plain values are exported, never the sudo-ed record itself.
         Other funeral modules extend this method to add their own blocks.
         """
+        partner = case.partner_id
         has_photo = bool(partner.image_1920)
         return {
-            'partner_id': partner.id,
-            'obituary_url': partner.get_obituary_url(),
-            'name': partner.name or '',
-            'heading_label': partner.heading_label or request.env._("En souvenir de"),
+            'case_id': case.id,
+            'obituary_url': case.get_obituary_url(),
+            'name': partner._get_obituary_name(),
+            'heading_label': case.heading_label or request.env._("En souvenir de"),
             'birth_year': partner.birth_date.year if partner.birth_date else '',
             'death_year': partner.death_date.year if partner.death_date else '',
-            'obituary_html': '' if is_html_empty(partner.obituary_html) else partner.obituary_html,
+            'obituary_html': '' if is_html_empty(case.obituary_html) else case.obituary_html,
             'has_photo': has_photo,
-            'photo_url': '/avis-de-deces/%d/photo' % partner.id if has_photo else '',
+            'photo_url': '/avis-de-deces/%d/photo' % case.id if has_photo else '',
+            # Commemorative counters under the photo, [{'kind': 'fleurs', 'label': '2 bouquets'}];
+            # filled by the modules that sell them (funeral_shop for the flowers).
+            'counts': [],
         }
 
     @http.route('/avis-de-deces/<string:slug>', type='http', auth='public', website=True)
     def deceased_obituary(self, slug, **kwargs):
-        partner = self._get_obituary_partner(slug)
-        if not partner:
+        case = self._get_obituary_case(slug)
+        if not case:
             return request.not_found()
-        canonical_url = partner.get_obituary_url()
+        canonical_url = case.get_obituary_url()
         if '/avis-de-deces/%s' % slug != canonical_url:
             # Old or mistyped name in the address: one canonical page per obituary.
             query = request.httprequest.query_string.decode()
             return request.redirect('%s?%s' % (canonical_url, query) if query else canonical_url, code=301)
-        values = self._prepare_obituary_values(partner, **kwargs)
+        values = self._prepare_obituary_values(case, **kwargs)
         return request.render('funeral_deceased.deceased_obituary_page', values)
 
-    @http.route('/avis-de-deces/<int:partner_id>/photo', type='http', auth='public')
-    def deceased_photo(self, partner_id, **kwargs):
+    @http.route('/avis-de-deces/<int:case_id>/photo', type='http', auth='public')
+    def deceased_photo(self, case_id, **kwargs):
         # sudo: same rule as the obituary page, the photo of a published
         # obituary is public.
-        partner = request.env['res.partner'].sudo().browse(partner_id)
-        if not partner.exists() or not partner.is_deceased or not partner.obituary_published:
+        case = request.env['ofunero.funeral.case'].sudo().browse(case_id)
+        if not self._is_case_visible(case) or not case.partner_id.image_1920:
             return request.not_found()
-        if not partner.image_1920:
-            return request.not_found()
-        return get_portrait_stream(partner, 'image_1024').get_response()
+        return get_portrait_stream(case.partner_id, 'image_1024').get_response()

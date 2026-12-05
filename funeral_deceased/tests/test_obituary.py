@@ -4,7 +4,7 @@ from datetime import date, datetime
 from PIL import Image
 
 from odoo.exceptions import ValidationError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.funeral_deceased.controllers.obituary import (
@@ -32,12 +32,12 @@ class TestObituaryPage(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.deceased = cls.env['res.partner'].create({
-            'name': 'Jeanne Tremblay',
-            'is_deceased': True,
-            'obituary_published': True,
+        cls.deceased = cls.env['ofunero.funeral.case'].create({
+            'first_name': 'Jeanne',
+            'last_name': 'Tremblay',
             'birth_date': '1942-03-01',
             'death_date': '2026-11-21',
+            'obituary_published': True,
             'obituary_html': '<p>Premier paragraphe.</p><p>Second paragraphe.</p>',
         })
 
@@ -92,10 +92,29 @@ class TestObituaryPage(HttpCase):
         response = self.url_open(self.deceased.get_obituary_url())
         self.assertEqual(response.status_code, 404)
 
+    def test_usual_name_in_heading(self):
+        self.deceased.usual_name = 'Jeannette'
+        response = self.url_open(self.deceased.get_obituary_url())
+        self.assertIn('Jeanne (Jeannette) Tremblay', response.text)
+
     def test_living_partner_is_not_found(self):
-        partner = self.env['res.partner'].create({'name': 'Vivant', 'obituary_published': True})
-        response = self.url_open(partner.get_obituary_url())
+        case = self.env['ofunero.funeral.case'].create({
+            'first_name': 'Encore', 'last_name': 'Vivant', 'obituary_published': True,
+            'obituary_html': '<p>Texte</p>',
+        })
+        response = self.url_open(case.get_obituary_url())
         self.assertEqual(response.status_code, 404)
+
+    def test_employee_previews_an_obituary_before_the_death(self):
+        case = self.env['ofunero.funeral.case'].create({
+            'first_name': 'Encore', 'last_name': 'Vivant', 'obituary_html': '<p>Brouillon</p>',
+        })
+        self.assertEqual(self.url_open(case.get_obituary_url()).status_code, 404)
+        new_test_user(self.env, login='obituary_staff', password='obituary_staff-password', groups='base.group_user')
+        self.authenticate('obituary_staff', 'obituary_staff-password')
+        response = self.url_open(case.get_obituary_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<p>Brouillon</p>', response.text)
 
     def test_wrong_slug_redirects_to_canonical_url(self):
         response = self.url_open(

@@ -72,6 +72,12 @@
                             <button type="button" class="o_funeral_btn o_funeral_btn_ghost" data-action="share"
                                     t-att-data-url="obituary_url">Partager</button>
                         </div>
+                        <ul t-if="counts" class="o_funeral_counts" aria-label="Gestes commémoratifs">
+                            <li t-foreach="counts" t-as="count" class="o_funeral_count">
+                                <t t-call="funeral_deceased.icon" kind="count['kind']" size="28"/>
+                                <t t-out="count['label']"/>
+                            </li>
+                        </ul>
                     </aside>
 
                     <div id="o_funeral_main" class="o_funeral_main">

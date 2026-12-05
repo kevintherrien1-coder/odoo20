@@ -3,47 +3,30 @@ import unicodedata
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import is_html_empty
 
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    is_deceased = fields.Boolean(
-        string='Défunt',
-        help="Cochez cette case si ce contact correspond à une personne décédée.",
+    # Not copied: a duplicate keeps the "(copy)" name that the ORM gives it.
+    first_name = fields.Char(string='Prénom(s)', copy=False)
+    last_name = fields.Char(string='Nom de famille', copy=False)
+    usual_name = fields.Char(
+        string='Nom usuel',
+        help="Surnom ou prénom usuel, affiché entre parenthèses dans l'avis : Paul (Ti-Paul) Tremblay.",
     )
-    heading_label = fields.Char(
-        string="Titre de l'avis",
-        translate=True,
-        help="Texte affiché au-dessus du nom sur la page d'avis de décès. "
-             "Vide : « En souvenir de ».",
-    )
+    birth_name = fields.Char(string='Nom à la naissance')
     birth_date = fields.Date(string='Date de naissance')
-    death_date = fields.Date(string='Date de décès')
     birth_place = fields.Char(string='Lieu de naissance')
-    death_place = fields.Char(string='Lieu de décès')
-    obituary_html = fields.Html(
-        string='Avis de décès',
-        translate=True,
-        sanitize=True,
-        help="Texte de l'avis de décès publié sur le site.",
-    )
-    has_obituary = fields.Boolean(
-        string='A un avis de décès',
-        compute='_compute_has_obituary',
-        store=True,
-    )
-    obituary_published = fields.Boolean(
-        string='Avis publié',
-        default=False,
-        help="Si coché, l'avis de décès est visible publiquement sur le site.",
-    )
+    death_date = fields.Date(string='Date du décès')
+    death_place = fields.Char(string='Lieu du décès')
+    is_deceased = fields.Boolean(string='Décédé(e)', compute='_compute_is_deceased', store=True)
+    funeral_case_ids = fields.One2many('ofunero.funeral.case', 'partner_id', string='Dossier funéraire')
 
-    @api.depends('obituary_html')
-    def _compute_has_obituary(self):
+    @api.depends('death_date')
+    def _compute_is_deceased(self):
         for partner in self:
-            partner.has_obituary = not is_html_empty(partner.obituary_html)
+            partner.is_deceased = bool(partner.death_date)
 
     @api.constrains('birth_date', 'death_date')
     def _check_death_after_birth(self):
@@ -51,21 +34,69 @@ class ResPartner(models.Model):
             if partner.birth_date and partner.death_date and partner.death_date < partner.birth_date:
                 raise ValidationError(self.env._("La date de décès ne peut pas précéder la date de naissance."))
 
+    @api.onchange('first_name', 'last_name')
+    def _onchange_name_parts(self):
+        self.name = self._compose_name(self.first_name, self.last_name, self.name)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('first_name') or vals.get('last_name'):
+                vals['name'] = self._compose_name(
+                    vals.get('first_name'), vals.get('last_name'), vals.get('name'))
+        partners = super().create(vals_list)
+        partners.filtered('death_date')._blacklist_deceased()
+        return partners
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'first_name' in vals or 'last_name' in vals:
+            for partner in self:
+                name = self._compose_name(partner.first_name, partner.last_name, partner.name)
+                if partner.name != name:
+                    partner.name = name
+        if vals.get('death_date') or ('email' in vals and any(self.mapped('death_date'))):
+            self.filtered('death_date')._blacklist_deceased()
+        return res
+
+    def _blacklist_deceased(self):
+        """Keep deceased persons out of mailing lists and email campaigns."""
+        # sudo: any employee entering a death date may not manage the blacklist.
+        Blacklist = self.env['mail.blacklist'].sudo()
+        for partner in self.filtered('email_normalized'):
+            Blacklist._add(partner.email_normalized, message=self.env._("Personne décédée."))
+
+    @api.model
+    def _compose_name(self, first_name, last_name, current_name):
+        """Return the name of a contact having these name parts.
+
+        A single part never replaces an existing name: filling only the first
+        name of "Jeanne Tremblay" must not drop the last name.
+        """
+        parts = [part.strip() for part in (first_name, last_name) if part and part.strip()]
+        if len(parts) == 2 or (parts and not current_name):
+            return ' '.join(parts)
+        return current_name
+
+    def _get_obituary_name(self):
+        """Return the name as an obituary writes it: Paul (Ti-Paul) Tremblay."""
+        self.ensure_one()
+        if self.usual_name and (self.first_name or self.last_name):
+            return ' '.join(filter(None, [self.first_name, '(%s)' % self.usual_name, self.last_name]))
+        return self.name or ''
+
     @staticmethod
     def _slugify(text):
         text = unicodedata.normalize('NFKD', text or '')
         text = text.encode('ascii', 'ignore').decode('ascii')
         return re.sub(r'[^a-zA-Z0-9]+', '-', text).strip('-').lower()
 
-    def get_obituary_url(self):
-        self.ensure_one()
-        slug = self._slugify(self.name) or 'contact'
-        return '/avis-de-deces/%s-%d' % (slug, self.id)
-
-    def action_open_obituary(self):
+    def action_open_funeral_case(self):
         self.ensure_one()
         return {
-            'type': 'ir.actions.act_url',
-            'url': self.get_obituary_url(),
-            'target': 'self',
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Dossier funéraire"),
+            'res_model': 'ofunero.funeral.case',
+            'res_id': self.funeral_case_ids[:1].id,
+            'view_mode': 'form',
         }

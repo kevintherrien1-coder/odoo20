@@ -7,15 +7,17 @@ dit d'où vient chaque donnée **aujourd'hui** et ce qui manque.
 
 Légende : ✅ existe et affiché · 🟡 existe mais à ajuster · ❌ manquant (à créer) · ⏸ reporté
 
-## Défunt (`res.partner`, module `funeral_deceased`)
+## Dossier funéraire (`ofunero.funeral.case`, module `funeral_deceased`)
+
+L'avis est sur le dossier ; nom, dates et photo sont sur la personne (`partner_id`).
 
 | Bloc du canevas | Champ | État | Note |
 |---|---|---|---|
 | « En souvenir de » | `heading_label` | ✅ | Char traduisible. Vide : « En souvenir de ». |
-| Nom | `name` | ✅ | |
+| Nom | `partner_id._get_obituary_name()` | ✅ | Prénom (nom usuel) nom : « Paul (Ti-Paul) Tremblay ». |
 | Années (1942 – 2026) | `birth_date`, `death_date` | ✅ | Le contrôleur calcule `birth_year` et `death_year`. |
-| Photo | `image_1920` | ✅ | Sert aussi d'avatar du contact. Route publique `/avis-de-deces/<id>/photo` (sert `image_1024`). Silhouette si vide. |
-| Texte de l'avis | `obituary_html` (Html, nettoyé, traduisible) | ✅ | Remplace l'ancien `obituary` (Text), migré en 20.0.1.2.0. |
+| Photo | `image_1920` | ✅ | Sert aussi d'avatar du contact. Route publique `/avis-de-deces/<id du dossier>/photo` (sert `image_1024`). Silhouette si vide. |
+| Texte de l'avis | `obituary_html` (Html, nettoyé, traduisible) | ✅ | Sur le dossier. |
 | Lieux de naissance et de décès | `birth_place`, `death_place` | ✅ | Pas affichés (déjà dans le texte de l'avis). |
 | Imprimer / Partager | — | ✅ | Interaction `funeral_deceased.obituary_tools`. |
 | Bloc « Faire un don en son nom » | — | ⏸ | Retiré pour l'instant (décision du 28 novembre 2026). |

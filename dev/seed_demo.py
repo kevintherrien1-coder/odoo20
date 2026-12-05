@@ -62,8 +62,8 @@ def user(login, name, password, groups):
 
 def seed():
     keys = passwords()
-    deceased = one('res.partner', [('name', '=', '[TEST] Jeanne Démo')], {
-        'name': '[TEST] Jeanne Démo', 'is_deceased': True, 'obituary_published': True,
+    deceased = one('ofunero.funeral.case', [('partner_id.name', '=', '[TEST] Jeanne Démo')], {
+        'first_name': '[TEST] Jeanne', 'last_name': 'Démo', 'stage': 'service', 'obituary_published': True,
         'birth_date': '1942-03-04', 'death_date': '2026-11-20', 'birth_place': 'Alma',
         'obituary_html': '<p>Avis fictif pour les essais.</p>',
         'image_1920': picture('#7A5C2E', 'Portrait', (600, 720)),
@@ -72,9 +72,9 @@ def seed():
          ['base.group_user', 'base.group_partner_manager'])
     family = user(FAMILY_LOGIN, '[TEST] Responsable famille', keys['FAMILY_PASSWORD'], ['base.group_portal'])
     one('ofunero.family.member',
-        [('deceased_id', '=', deceased.id), ('partner_id', '=', family.partner_id.id)],
-        {'deceased_id': deceased.id, 'partner_id': family.partner_id.id, 'relation': 'child',
-         'portal_role': 'manager'})
+        [('case_id', '=', deceased.id), ('partner_id', '=', family.partner_id.id)],
+        {'case_id': deceased.id, 'partner_id': family.partner_id.id, 'relation': 'child',
+         'portal_role': 'manager', 'in_obituary': False})
     location = one('res.partner', [('name', '=', '[TEST] Salon des essais')], {
         'name': '[TEST] Salon des essais', 'is_company': True, 'is_funeral_location': True,
         'funeral_location_type': 'funeral_home',
@@ -87,7 +87,7 @@ def seed():
         [('room_id', '=', room.id), ('date_end', '>', now), ('state', '=', 'confirmed')], limit=1)
     if not booking:
         booking = env['ofunero.room.booking'].create({  # noqa: F821
-            'name': '[TEST] Exposition', 'room_id': room.id, 'deceased_id': deceased.id,
+            'name': '[TEST] Exposition', 'room_id': room.id, 'case_id': deceased.id,
             'event_type': 'funeral', 'date_start': now - timedelta(minutes=10),
             'date_end': now + timedelta(hours=3),
         })
@@ -96,17 +96,17 @@ def seed():
             ('#2F3E3A', 'Au chalet', True), ('#7A5C2E', 'Le mariage', False), ('#5B655F', 'En famille', False),
         ):
             env['ofunero.album.photo'].create({  # noqa: F821
-                'deceased_id': deceased.id, 'caption': caption, 'show_on_obituary': public,
+                'case_id': deceased.id, 'caption': caption, 'show_on_obituary': public,
                 'image_1920': picture(color, caption),
             })
-    if not deceased.obituary_relative_ids:
+    if not deceased.family_member_ids.filtered(lambda member: not member.partner_id):
         for first_name, relation in (('Paul', 'spouse'), ('Léa', 'grandchild')):
-            env['ofunero.obituary.relative'].create({  # noqa: F821
-                'deceased_id': deceased.id, 'first_name': first_name, 'last_name': 'Démo',
+            env['ofunero.family.member'].create({  # noqa: F821
+                'case_id': deceased.id, 'first_name': first_name, 'last_name': 'Démo',
                 'relation': relation,
             })
-    one('ofunero.condolence', [('deceased_id', '=', deceased.id)], {
-        'deceased_id': deceased.id, 'author_name': 'Voisine fictive', 'author_email': 'voisine@example.test',
+    one('ofunero.condolence', [('case_id', '=', deceased.id)], {
+        'case_id': deceased.id, 'author_name': 'Voisine fictive', 'author_email': 'voisine@example.test',
         'message': 'Message fictif de sympathie.', 'state': 'published',
     })
     if not env['sale.order'].search([('funeral_booking_id', '=', booking.id)], limit=1):  # noqa: F821
@@ -137,7 +137,7 @@ def remove():
     rooms = env['ofunero.room'].search([('name', '=', '[TEST] Salle Érable')])  # noqa: F821
     rooms.write({'screen_token': False})
     env['ofunero.room.booking'].search([('room_id', 'in', rooms.ids)]).write({'state': 'cancelled'})  # noqa: F821
-    deceased = env['res.partner'].search([('name', '=', '[TEST] Jeanne Démo')])  # noqa: F821
+    deceased = env['ofunero.funeral.case'].search([('partner_id.name', '=', '[TEST] Jeanne Démo')])  # noqa: F821
     deceased.obituary_published = False
     env.cr.commit()  # noqa: F821
     print('SEED removed: %s accounts archived, screen disabled' % len(users))

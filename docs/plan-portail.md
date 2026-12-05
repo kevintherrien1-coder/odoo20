@@ -5,6 +5,11 @@ P11 : revue de sécurité et essais faits le 29 novembre ; reste la mise en lign
 ([mise-en-ligne.md](mise-en-ligne.md)). L'éditeur de photo a été validé par Kevin le 29 novembre.
 Les champs de la déclaration restent à comparer au formulaire DEC-100.
 
+> Depuis le 1er décembre 2026, tout est rattaché au **dossier funéraire** (`ofunero.funeral.case`,
+> voir [plan-dossier-funeraire.md](plan-dossier-funeraire.md)) : « fiche du défunt » se lit
+> « dossier », `<id>` est l'ID du dossier, et les proches de l'avis sont dans
+> `ofunero.family.member` (sans contact sauf accès au portail).
+
 ## But
 
 Un espace privé par défunt, sur le portail d'Odoo (`/my/defunt/<id>`), pour les contacts liés

@@ -1,6 +1,6 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 29 novembre 2026 (à lire en premier)
+## État au 1er décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen`.
@@ -65,6 +65,18 @@ On commite après chaque étape. Tests :
 - **Étape 9 (tests)** : écrits au fil des étapes dans les 4 modules `funeral_*` (page non
   publiée en 404, message créé en brouillon, message privé absent de la page). Les
   compteurs de gestes attendent l'étape 8.
+
+- **Dossier funéraire** (1er décembre, spec `docs/SPEC_dossier_funeraire.md`, plan
+  `docs/plan-dossier-funeraire.md`) : le défunt n'est plus un contact à onglets mais un dossier
+  `ofunero.funeral.case` (étapes Fin de vie → Clôturé, conseiller, répondant, contrat
+  `sale.order` et achats `purchase.order` liés par `case_id`). Identité sur le contact
+  (`first_name`, `last_name`, `usual_name`, dates, `is_deceased` calculé, liste d'exclusion
+  courriel au décès) ; la fiche contact redevient standard (bouton « Dossier funéraire »
+  seulement). Une seule liste de proches (contact créé seulement à l'invitation au portail),
+  réservations = opérations (onglet « Services », lieu facultatif). Tous les `deceased_id`
+  sont devenus `case_id` ; les URL gardent leur forme avec l'ID du dossier. Les 2 défunts de
+  test ont été supprimés ; vues obsolètes du contact et 3 gabarits de courriel `noupdate`
+  recréés à la main dans la base de développement (rien à faire sur une base neuve).
 
 ### Reste à faire
 

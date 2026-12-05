@@ -1,6 +1,6 @@
 {
     'name': 'Portail famille : fleurs reçues',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Website/Website',
     'summary': 'Le responsable de la famille voit les fleurs reçues',
     'description': """

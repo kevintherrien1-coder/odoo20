@@ -46,7 +46,7 @@ class TestFamilyFlowers(FamilyCommon, HttpCase):
 
     def _page(self, user):
         self.authenticate(user.login, user.login + '-password')
-        return self.url_open(self.url).text
+        return self.url_open(self.url + '/fleurs').text
 
     def test_manager_sees_sender_card_and_flowers(self):
         self._order()
@@ -76,9 +76,11 @@ class TestFamilyFlowers(FamilyCommon, HttpCase):
 
     def test_only_the_manager_sees_the_flowers(self):
         self._order()
-        page = self._page(self.reader)
-        self.assertNotIn('o_funeral_portal_flowers', page)
-        self.assertNotIn('La famille Roy', page)
+        self.authenticate(self.reader.login, self.reader.login + '-password')
+        self.assertEqual(self.url_open(self.url + '/fleurs').status_code, 404)
+        self.assertNotIn('/fleurs', self.url_open(self.url + '/autres').text)
+        self.authenticate(self.manager.login, self.manager.login + '-password')
+        self.assertIn('/fleurs', self.url_open(self.url + '/autres').text)
         self.assertFalse(self.reader_member._get_received_flowers())
 
     def test_card_markup_is_escaped(self):

@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
 
 ### Fait
 
@@ -144,6 +144,14 @@ On commite après chaque étape. Tests :
   arrière-plan, bouton « Itinéraire » ; pont AGPL `funeral_map` (Opérations > Transports > Carte du jour, carte
   des transferts du jour). Vérifié à l'écran (Chrome sans tête, compte [TEST]). En production :
   fournisseur de fonds de carte dans `leaflet.tile_url`.
+- **Signature du contrat dans l'espace famille** (`funeral_contract_sign`, 6 décembre, plan validé par
+  Kevin : `docs/plan-signature.md`) : le salon signe d'abord, l'acheteur (préarrangement) ou le
+  répondant (au décès) lit tout le contrat, accepte le format électronique ou demande le papier, désigne
+  la personne qui reçoit une copie (ou renonce en signant à part), puis signe ; double PDF envoyé tout de
+  suite, 30 jours à partir de là, avis de résolution en ligne (art. 11, 14, 15). PDF en Times 12 pt.
+  Essayé de bout en bout sur la commande [TEST] S00536. Pas fait : avis d'un juriste (contrat
+  électronique vs « papier blanc » du règlement, signature dessinée), conditions de la société écrites
+  au long (pas de lien `/terms`).
 
 ### Reste à faire
 

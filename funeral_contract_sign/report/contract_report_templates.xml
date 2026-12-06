@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Contract concluded after the death (c. A-23.001, art. 18.3, and r. 1, art. 5.2). -->
+    <template id="at_need_contract_terms" name="At-need contract terms">
+        <div class="o_funeral_contract_terms mt-4" style="page-break-inside: avoid;">
+            <h4>Contrat de services funéraires</h4>
+            <div class="row mt-3">
+                <div class="col-6">
+                    <strong>Personne décédée</strong>
+                    <div t-field="order.case_id.partner_id"
+                         t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                </div>
+                <div class="col-6">
+                    <strong>Acheteur</strong>
+                    <div t-field="order.partner_id"
+                         t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                </div>
+            </div>
+            <div class="mt-3">
+                <strong>Vendeur</strong>
+                <div t-field="order.company_id.partner_id"
+                     t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                <div t-if="order.user_id">
+                    Représentant : <span t-field="order.user_id.partner_id"
+                        t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True, 'separator': ', '}"/>
+                </div>
+            </div>
+            <p class="mt-3 mb-1">
+                Contrat n<sup>o</sup> <span t-field="order.name"/>
+                <t t-if="order.signed_on">, signé le <span t-field="order.signed_on" t-options="{'widget': 'date'}"/></t>
+                <t t-if="order.signature_place"> (<span t-field="order.signature_place"/>)</t>.
+            </p>
+            <table class="table table-sm mt-2">
+                <tbody>
+                    <tr>
+                        <td>Total des services (taxes incluses)</td>
+                        <td class="text-end"><strong t-out="order.amount_services_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr>
+                        <td>Total des biens (taxes incluses)</td>
+                        <td class="text-end"><strong t-out="order.amount_goods_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr t-if="order.amount_disbursements_total">
+                        <td>Débours payés à des tiers pour votre compte</td>
+                        <td class="text-end"><strong t-out="order.amount_disbursements_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td>Prix total</td>
+                        <td class="text-end"><strong t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div name="payment_terms" class="mt-2">
+                <strong>Modalités de paiement :</strong>
+                <span t-if="order.payment_term_id" t-field="order.payment_term_id"/>
+                <span t-else="">paiement comptant</span>.
+            </div>
+            <!-- Text imposed by the Règlement d'application (c. A-23.001, r. 1, art. 5.2), kept word for word. -->
+            <div name="mandatory_mention" class="o_funeral_contract_mention mt-4 border p-3" style="page-break-inside: avoid;">
+                <p class="mb-1">Mention exigée par la Loi sur les arrangements de services funéraires et de sépulture.</p>
+                <p class="mb-0">Le vendeur doit mettre à la disposition du public, en tout temps et à chacun de ses établissements, une liste à jour du prix de chaque bien et de chaque service qu’il offre.</p>
+            </div>
+        </div>
+    </template>
+
+    <!-- The signatures, after every stipulation of the contract (LPC art. 28). -->
+    <template id="contract_signatures" name="Contract signatures">
+        <div class="o_funeral_contract_signatures row mt-4" style="page-break-inside: avoid;">
+            <div class="col-6">
+                <strong>Pour le vendeur</strong>
+                <div t-if="order.seller_signature">
+                    <img t-att-src="image_data_uri(order.seller_signature)" style="max-height: 3cm; max-width: 7cm;" alt="Signature du vendeur"/>
+                </div>
+                <div t-else="" style="height: 2cm;"/>
+                <div><span t-out="order.seller_signed_by or '______________________________'"/></div>
+                <div t-if="order.seller_signed_on">Le <span t-field="order.seller_signed_on" t-options="{'widget': 'date'}"/></div>
+            </div>
+            <div class="col-6">
+                <strong>L'acheteur</strong>
+                <div t-if="order.signature">
+                    <img t-att-src="image_data_uri(order.signature)" style="max-height: 3cm; max-width: 7cm;" alt="Signature de l'acheteur"/>
+                </div>
+                <div t-else="" style="height: 2cm;"/>
+                <div><span t-out="order.signed_by or '______________________________'"/></div>
+                <div t-if="order.signed_on">
+                    Le <span t-field="order.signed_on" t-options="{'widget': 'date'}"/>
+                    <t t-if="order.electronic_consent_date">, par voie électronique avec son autorisation</t>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Art. 6, al. 2: the buyer's signed waiver of the copy to a third person. -->
+    <template id="prearrangement_contract_terms_inherit_contract_sign"
+              inherit_id="funeral_trust.prearrangement_contract_terms_inherit_funeral_trust">
+        <xpath expr="//div[@t-if='order.copy_waived']" position="replace">
+            <div class="mt-2" t-if="order.copy_waived">
+                L'acheteur préfère ne désigner personne pour recevoir une copie du contrat.
+                <t t-if="order.copy_waiver_signature">
+                    Signature de l'acheteur :
+                    <img t-att-src="image_data_uri(order.copy_waiver_signature)" style="max-height: 2cm; max-width: 6cm;" alt="Signature de la renonciation"/>
+                </t>
+                <t t-else="">Signature de l'acheteur : ______________________________</t>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Règlement d'application (r. 1, art. 1 to 3): Times-like type of at least
+         12 points, 13 points between lines, figures in bold, black ink. Called in the
+         document and in the header and footer, which wkhtmltopdf prints apart. -->
+    <template id="contract_report_style" name="Contract report style">
+        <!-- The whole body, not only the page: wkhtmltopdf falls back to Arial for a
+             system font as soon as the document also uses a web font (the layout's Lato). -->
+        <style>
+            body, body * {
+                font-family: "Times New Roman", "Liberation Serif", "Nimbus Roman", Times, serif !important;
+            }
+            .o_funeral_contract_page, .o_funeral_contract_page table, .o_funeral_contract_page td,
+            .o_funeral_contract_page th, .o_funeral_contract_page p, .o_funeral_contract_page span,
+            .o_funeral_contract_page div, .o_funeral_contract_page h4 {
+                font-size: 12pt !important; line-height: 13pt !important; color: #000000 !important;
+            }
+            .o_funeral_contract_page { font-weight: bold; }
+            .o_funeral_contract_page [name='mandatory_mention'] p,
+            .o_funeral_contract_page [name='buyer_wishes_mention'] p { font-weight: normal; }
+            .o_funeral_contract_page [name='mandatory_mention'] p.fw-bold { font-weight: bold; }
+        </style>
+    </template>
+
+    <template id="external_layout_footer_content_inherit_contract_sign" inherit_id="web.external_layout_footer_content">
+        <xpath expr="//table" position="before">
+            <t t-if="o and o._name == 'sale.order' and o.case_id" t-call="funeral_contract_sign.contract_report_style"/>
+        </xpath>
+    </template>
+
+    <template id="company_address_list_inherit_contract_sign" inherit_id="web.company_address_list">
+        <xpath expr="//ul[@name='company_address_list']" position="before">
+            <t t-if="o and o._name == 'sale.order' and o.case_id" t-call="funeral_contract_sign.contract_report_style"/>
+        </xpath>
+    </template>
+
+    <template id="report_saleorder_document_inherit_contract_sign" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-att-class">'page o_funeral_contract_page' if doc.case_id else 'page'</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <t t-if="doc.case_id" t-call="funeral_contract_sign.contract_report_style"/>
+        </xpath>
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <t t-if="doc.case_id and not doc.is_prearrangement"
+               t-call="funeral_contract_sign.at_need_contract_terms" order="doc"/>
+        </xpath>
+        <!-- The standard signature stands before the terms: a contract of a case is
+             signed at the very end. -->
+        <xpath expr="//div[@name='signature']" position="attributes">
+            <attribute name="t-if">not doc.case_id</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='funeral_prearrangement.prearrangement_resolution_form']" position="replace"/>
+        <xpath expr="//div[hasclass('page')]/div[last()]" position="after">
+            <t t-if="doc.case_id">
+                <t t-call="funeral_contract_sign.contract_signatures" order="doc"/>
+                <t t-if="doc.is_prearrangement and doc.concluded_off_premises"
+                   t-call="funeral_prearrangement.prearrangement_resolution_form" order="doc"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- LPC art. 26: the contract and its documents are in French. -->
+    <template id="report_saleorder_raw_inherit_contract_sign" inherit_id="sale.report_saleorder_raw">
+        <xpath expr="//t[@t-call='sale.report_saleorder_document']" position="attributes">
+            <attribute name="t-lang">doc._get_contract_lang()</attribute>
+        </xpath>
+    </template>
+
+    <!-- The buyer's written notice ending the contract, sent from the family space (art. 11 and 14). -->
+    <record id="action_report_resolution_notice" model="ir.actions.report">
+        <field name="name">Avis de résolution</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_contract_sign.report_resolution_notice</field>
+        <field name="print_report_name">'Avis de resolution %s' % object.name</field>
+    </record>
+
+    <template id="report_resolution_notice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="order">
+                <t t-call="web.external_layout">
+                    <t t-set="account" t-value="order.trust_account_ids[:1]"/>
+                    <div class="page">
+                        <h3>Avis de résolution d'un contrat d'arrangements préalables</h3>
+                        <p>À : <strong t-field="order.company_id.partner_id.name"/></p>
+                        <div class="ms-4 mb-3" t-field="order.company_id.partner_id"
+                             t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                        <p>
+                            Envoyé le <strong t-field="order.resolution_notice_date"/>, à partir de l'espace
+                            en ligne du salon.
+                        </p>
+                        <p>
+                            Je, <strong t-field="order.partner_id.name"/>, acheteur, mets fin au contrat
+                            n<sup>o</sup> <strong t-field="order.name"/>
+                            <t t-if="order.signed_on">, conclu le <span t-field="order.signed_on" t-options="{'widget': 'date'}"/></t>
+                            <t t-if="order.case_id">, pour <span t-field="order.case_id.partner_id.name"/></t>.
+                        </p>
+                        <p t-if="account and order.resolution_notice_date and account.cooling_off_end and order.resolution_notice_date.date() &lt;= account.cooling_off_end">
+                            Cet avis est envoyé dans le délai de 30 jours : le contrat prend fin sans frais ni
+                            pénalité (art. 10 et 11 de la Loi sur les arrangements de services funéraires et de
+                            sépulture).
+                        </p>
+                        <p t-else="">
+                            Cet avis est envoyé après le délai de 30 jours : le contrat prend fin moyennant la
+                            pénalité prévue à la loi (art. 13, 14 et 17 de la Loi sur les arrangements de services
+                            funéraires et de sépulture).
+                        </p>
+                        <p>Le contrat est résolu de plein droit à compter de l'envoi de cet avis (art. 11 et 15).</p>
+                        <p t-if="order.resolution_notice_text">
+                            Message de l'acheteur : <span t-field="order.resolution_notice_text"/>
+                        </p>
+                        <div class="mt-4">
+                            <div t-field="order.partner_id"
+                                 t-options="{'widget': 'contact', 'fields': ['name', 'address', 'email'], 'no_marker': True}"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

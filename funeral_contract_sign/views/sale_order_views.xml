@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_funeral_contract_sign" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.funeral.contract.sign</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='quotation_send_primary']" position="before">
+                <button string="Signer pour le salon" name="action_open_seller_sign" type="object"
+                        class="btn-primary" invisible="contract_sign_state != 'seller'"
+                        help="Le salon signe le contrat avant de l'envoyer à l'acheteur (LPC art. 27)."/>
+            </xpath>
+            <xpath expr="//header/button[@id='quotation_send_primary']" position="attributes">
+                <attribute name="invisible">state != 'draft' or contract_sign_state == 'seller'</attribute>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="before">
+                <page string="Signature" name="funeral_contract_sign" invisible="not is_funeral_contract">
+                    <field name="is_funeral_contract" invisible="1"/>
+                    <group>
+                        <group string="Salon">
+                            <field name="contract_sign_state"/>
+                            <field name="seller_signed_by"/>
+                            <field name="seller_signed_on"/>
+                            <field name="seller_signature" widget="image" readonly="1"
+                                   invisible="not seller_signature" options="{'size': [0, 90]}"/>
+                        </group>
+                        <group string="Acheteur">
+                            <field name="electronic_consent_date"/>
+                            <field name="electronic_consent_email"/>
+                            <field name="paper_requested_date" invisible="not paper_requested_date"/>
+                            <field name="signed_by"/>
+                            <field name="signed_on"/>
+                            <field name="double_sent_date"/>
+                            <field name="copy_waiver_signature" widget="image" readonly="1"
+                                   invisible="not copy_waiver_signature" options="{'size': [0, 90]}"/>
+                        </group>
+                        <group string="Preuve" groups="sales_team.group_sale_manager">
+                            <field name="signed_attachment_id"/>
+                            <field name="signed_pdf_checksum"/>
+                            <field name="buyer_sign_ip"/>
+                            <field name="buyer_sign_user_agent"/>
+                        </group>
+                        <group string="Après l'envoi" invisible="not correction_request and not resolution_notice_date">
+                            <field name="correction_request" invisible="not correction_request"/>
+                            <field name="resolution_notice_date" invisible="not resolution_notice_date"/>
+                            <field name="resolution_notice_text" invisible="not resolution_notice_text"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_contract_seller_sign_view_form" model="ir.ui.view">
+        <field name="name">ofunero.contract.seller.sign.form</field>
+        <field name="model">ofunero.contract.seller.sign</field>
+        <field name="arch" type="xml">
+            <form string="Signer pour le salon">
+                <p>
+                    Le salon signe en premier, puis l'acheteur lit tout le contrat et signe à son tour
+                    (Loi sur la protection du consommateur, art. 27 et 28). Toute modification du contrat
+                    efface cette signature.
+                </p>
+                <group>
+                    <field name="order_id"/>
+                    <field name="name"/>
+                    <field name="signature" widget="signature"/>
+                </group>
+                <footer>
+                    <button string="Signer" name="action_sign" type="object" class="btn-primary"/>
+                    <button string="Annuler" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The whole contract, on the screen before the signature (LPC art. 28: every
+         stipulation, without a link to follow). -->
+    <template id="portal_contract_document" name="Contrat : texte complet">
+        <article id="o_funeral_contract_document" class="o_funeral_portal_card o_funeral_contract_document">
+            <p class="o_funeral_portal_subtitle">Contrat n<sup>o</sup> <t t-out="contract['name']"/></p>
+            <table class="table o_funeral_contract_lines">
+                <thead>
+                    <tr><th>Description</th><th class="text-end">Qté</th><th class="text-end">Prix</th></tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="contract['lines']" t-as="line">
+                        <tr t-if="line['kind'] == 'section'" class="o_funeral_contract_section">
+                            <td colspan="3"><strong t-out="line['name']"/></td>
+                        </tr>
+                        <tr t-elif="line['kind'] == 'note'">
+                            <td colspan="3"><em t-out="line['name']"/></td>
+                        </tr>
+                        <tr t-else="">
+                            <td t-out="line['name']"/>
+                            <td class="text-end" t-out="line['quantity']"/>
+                            <td class="text-end"><strong t-out="line['price']"/></td>
+                        </tr>
+                    </t>
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="2">Sous-total</td><td class="text-end"><strong t-out="contract['untaxed']"/></td></tr>
+                    <tr t-foreach="contract['taxes']" t-as="tax">
+                        <td colspan="2" t-out="tax['name']"/><td class="text-end"><strong t-out="tax['amount']"/></td>
+                    </tr>
+                    <tr class="o_funeral_contract_total">
+                        <td colspan="2">Total</td><td class="text-end"><strong t-out="contract['total']"/></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <t t-if="contract['is_prearrangement']" t-call="funeral_prearrangement.prearrangement_contract_terms"/>
+            <t t-else="" t-call="funeral_contract_sign.at_need_contract_terms"/>
+            <div t-if="contract['has_note']" class="mt-4" t-field="order.note"/>
+            <div t-if="contract['has_payment_note']" class="mt-2" t-field="order.payment_term_id.note"/>
+            <t t-call="funeral_contract_sign.contract_signatures"/>
+            <t t-if="contract['is_prearrangement'] and order.concluded_off_premises"
+               t-call="funeral_prearrangement.prearrangement_resolution_form"/>
+        </article>
+    </template>
+
+    <template id="portal_contract" name="Contrat : signer en ligne">
+        <t t-call="funeral_portal.portal_family_screen">
+            <t t-set="state" t-value="contract['sign_state']"/>
+
+            <!-- A relative or an employee: only the buyer signs. -->
+            <t t-if="not is_buyer">
+                <h1 class="o_funeral_portal_title">Le contrat</h1>
+                <p class="o_funeral_portal_text">
+                    Seul <strong t-out="contract['buyer_name']"/> peut signer ce contrat : c'est la personne au nom
+                    de qui il est fait (l'<t t-out="contract['buyer_role']"/>).
+                </p>
+                <p t-if="state == 'buyer'" class="o_funeral_portal_text">Il attend sa signature.</p>
+                <p t-elif="state == 'signed'" class="o_funeral_portal_text">
+                    Il est signé depuis le <t t-out="contract['signed_on']"/>.
+                </p>
+            </t>
+
+            <!-- Read the contract. -->
+            <t t-elif="step == 'lire'">
+                <h1 class="o_funeral_portal_title">Voici le contrat au complet</h1>
+                <p class="o_funeral_portal_text">Prenez votre temps. Tout est ici, rien n'est caché ailleurs.</p>
+                <t t-call="funeral_contract_sign.portal_contract_document"/>
+                <t t-if="state == 'buyer'">
+                    <h2 class="o_funeral_portal_question">Est-ce que tout est correct ?</h2>
+                    <a t-att-href="'%s?etape=%s' % (contract_url, contract['missing_step'] or 'signer')"
+                       class="o_funeral_portal_primary">
+                        <t t-call="funeral_portal.portal_family_icon" icon.f="check"/>J'ai tout lu, continuer
+                    </a>
+                    <a t-attf-href="#{contract_url}?etape=correction" class="o_funeral_portal_secondary">
+                        Il faut corriger quelque chose
+                    </a>
+                    <a t-attf-href="#{contract_url}?etape=refuser" class="o_funeral_portal_secondary">
+                        Je ne veux pas de ce contrat
+                    </a>
+                </t>
+                <a t-else="" t-att-href="contract_url" class="o_funeral_portal_secondary">Revenir</a>
+            </t>
+
+            <!-- LPC art. 25 and 32: paper, unless the buyer expressly accepts the electronic format. -->
+            <form t-elif="step == 'format'" method="post" t-attf-action="#{contract_url}/consentement"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Voulez-vous signer par voie électronique ?</h1>
+                <p class="o_funeral_portal_text">
+                    Si vous acceptez, vous signez ici, à l'écran, et votre copie signée vous arrive par courriel.
+                    Sinon, le salon vous fait signer le contrat sur papier.
+                </p>
+                <div>
+                    <label for="o_funeral_contract_email" class="o_funeral_portal_label">Votre courriel, pour recevoir votre copie</label>
+                    <input id="o_funeral_contract_email" name="email" type="email" inputmode="email"
+                           class="o_funeral_portal_input" t-att-value="contract['email']"
+                           t-att-maxlength="contract['email_max_length']" autocomplete="email"/>
+                </div>
+                <button type="submit" name="choix" value="oui" class="o_funeral_portal_primary">
+                    Oui, j'accepte de signer et de recevoir le contrat par voie électronique
+                </button>
+                <button type="submit" name="choix" value="papier" formnovalidate="formnovalidate"
+                        class="o_funeral_portal_secondary">Non, je préfère le papier</button>
+            </form>
+
+            <!-- Art. 6 and 7, 8°: the person who gets a copy, or nobody (signed apart). -->
+            <form t-elif="step == 'copie' and not copy_form" method="post" t-attf-action="#{contract_url}/copie"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Une personne de confiance doit-elle recevoir une copie ?</h1>
+                <p class="o_funeral_portal_text">
+                    La loi demande au salon d'envoyer une copie du contrat, dans les 10 jours, à une personne de votre
+                    choix, pour qu'elle sache que ce contrat existe. Par exemple : un enfant, le liquidateur.
+                </p>
+                <a t-attf-href="#{contract_url}?etape=copie&amp;qui=1" class="o_funeral_portal_primary">
+                    Oui, je choisis une personne
+                </a>
+                <button type="submit" name="choix" value="aucune" class="o_funeral_portal_secondary">
+                    Je préfère ne désigner personne
+                </button>
+            </form>
+            <form t-elif="step == 'copie'" method="post" t-attf-action="#{contract_url}/copie"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Qui doit recevoir la copie ?</h1>
+                <div>
+                    <label for="o_funeral_copy_name" class="o_funeral_portal_label">Son nom complet</label>
+                    <input id="o_funeral_copy_name" name="name" type="text" required="required" class="o_funeral_portal_input"
+                           t-att-maxlength="contract['name_max_length']" autocomplete="off"/>
+                </div>
+                <div>
+                    <label for="o_funeral_copy_street" class="o_funeral_portal_label">Son adresse</label>
+                    <input id="o_funeral_copy_street" name="street" type="text" required="required" class="o_funeral_portal_input"
+                           t-att-maxlength="contract['address_max_length']" autocomplete="off"/>
+                </div>
+                <div>
+                    <label for="o_funeral_copy_city" class="o_funeral_portal_label">Sa ville</label>
+                    <input id="o_funeral_copy_city" name="city" type="text" required="required" class="o_funeral_portal_input"
+                           t-att-maxlength="contract['address_max_length']" autocomplete="off"/>
+                </div>
+                <div>
+                    <label for="o_funeral_copy_zip" class="o_funeral_portal_label">Son code postal</label>
+                    <input id="o_funeral_copy_zip" name="zip" type="text" required="required" class="o_funeral_portal_input"
+                           t-att-maxlength="contract['address_max_length']" autocomplete="off"/>
+                </div>
+                <div>
+                    <label for="o_funeral_copy_email" class="o_funeral_portal_label">Son courriel (si vous l'avez)</label>
+                    <input id="o_funeral_copy_email" name="email" type="email" inputmode="email"
+                           class="o_funeral_portal_input" t-att-maxlength="contract['email_max_length']" autocomplete="off"/>
+                </div>
+                <button type="submit" name="choix" value="personne" class="o_funeral_portal_primary">Continuer</button>
+                <a t-attf-href="#{contract_url}?etape=copie" class="o_funeral_portal_secondary">Revenir</a>
+            </form>
+
+            <!-- Art. 6, al. 2: the waiver gets its own signature. -->
+            <t t-elif="step == 'renonciation'">
+                <h1 class="o_funeral_portal_title">Signez pour dire que vous ne désignez personne</h1>
+                <p class="o_funeral_portal_text">
+                    « Je préfère ne désigner personne pour recevoir une copie du contrat. » La loi demande une
+                    signature à part pour ce choix.
+                </p>
+                <div class="o_funeral_portal_card o_funeral_contract_sign">
+                    <t t-call="portal.signature_form" call_url="'%s/renonciation' % contract_url"
+                       default_name="contract['buyer_name']" mode="'draw'" signature_ratio="1.6"
+                       send_label="'Je signe ce choix'"/>
+                </div>
+                <a t-attf-href="#{contract_url}?etape=copie" class="o_funeral_portal_secondary">
+                    Finalement, je désigne une personne
+                </a>
+            </t>
+
+            <!-- The buyer signs, after the whole contract (LPC art. 28 and 30). -->
+            <t t-elif="step == 'signer'">
+                <h1 class="o_funeral_portal_title">Dernière étape : signer</h1>
+                <p class="o_funeral_portal_text">
+                    Vous signez le contrat n<sup>o</sup> <strong t-out="contract['name']"/>, d'un total de
+                    <strong t-out="contract['total']"/>, comme <t t-out="contract['buyer_role']"/>.
+                    Le salon l'a déjà signé.
+                </p>
+                <p t-if="contract['is_prearrangement']" class="o_funeral_portal_text">
+                    Vous pourrez l'annuler sans frais pendant 30 jours après avoir reçu votre copie. Aucun paiement
+                    ne vous sera demandé avant la fin de ce délai.
+                </p>
+                <p class="o_funeral_portal_text">
+                    Écrivez votre nom, puis signez dans le cadre avec le doigt ou la souris.
+                </p>
+                <div class="o_funeral_portal_card o_funeral_contract_sign">
+                    <t t-call="portal.signature_form" call_url="'%s/signer' % contract_url"
+                       default_name="contract['buyer_name']" mode="'draw'" signature_ratio="1.6"
+                       send_label="'Je signe le contrat'"/>
+                </div>
+                <a t-attf-href="#{contract_url}?etape=lire" class="o_funeral_portal_secondary">Relire le contrat</a>
+            </t>
+
+            <!-- LPC art. 54.5: correct the errors before concluding. -->
+            <form t-elif="step == 'correction'" method="post" t-attf-action="#{contract_url}/correction"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Qu'est-ce qu'il faut corriger ?</h1>
+                <p class="o_funeral_portal_text">Écrivez-le avec vos mots. Le salon corrige le contrat et vous le renvoie.</p>
+                <div>
+                    <label for="o_funeral_contract_correction" class="o_funeral_portal_label">Ce qu'il faut corriger</label>
+                    <textarea id="o_funeral_contract_correction" name="texte" rows="5" required="required"
+                              class="o_funeral_portal_input" t-att-maxlength="contract['correction_max_length']"/>
+                </div>
+                <button type="submit" class="o_funeral_portal_primary">Envoyer au salon</button>
+                <a t-attf-href="#{family_url}/aide" class="o_funeral_portal_secondary">J'aime mieux en parler au téléphone</a>
+            </form>
+
+            <!-- LPC art. 54.5: refuse the offer. -->
+            <form t-elif="step == 'refuser'" method="post" t-attf-action="#{contract_url}/refus"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Vous ne voulez pas de ce contrat ?</h1>
+                <p class="o_funeral_portal_text">Vous n'avez rien signé. Le salon sera informé de votre refus.</p>
+                <div>
+                    <label for="o_funeral_contract_refusal" class="o_funeral_portal_label">Pourquoi ? (si vous voulez)</label>
+                    <textarea id="o_funeral_contract_refusal" name="texte" rows="3"
+                              class="o_funeral_portal_input" t-att-maxlength="contract['correction_max_length']"/>
+                </div>
+                <button type="submit" class="o_funeral_portal_primary">Oui, je refuse ce contrat</button>
+                <a t-att-href="contract_url" class="o_funeral_portal_secondary">Non, revenir au contrat</a>
+            </form>
+
+            <!-- Art. 11, 14 and 15: the buyer ends the contract by a written notice. -->
+            <form t-elif="step == 'fin'" method="post" t-attf-action="#{contract_url}/fin"
+                  class="o_funeral_portal_stack">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h1 class="o_funeral_portal_title">Mettre fin à votre contrat</h1>
+                <p t-if="resolution['is_free']" class="o_funeral_portal_text">
+                    Vous êtes dans le délai de 30 jours (jusqu'au <t t-out="resolution['free_until']"/>) :
+                    le contrat prend fin <strong>sans frais ni pénalité</strong>.
+                </p>
+                <t t-else="">
+                    <p class="o_funeral_portal_text">
+                        Le délai de 30 jours est passé : la loi permet au salon de garder une pénalité, au plus 10 %
+                        du prix des biens et services non fournis.
+                    </p>
+                    <p class="o_funeral_portal_text">
+                        Selon les sommes reçues à ce jour, le salon garderait
+                        <strong t-out="resolution['retained_by_seller']"/>.
+                    </p>
+                </t>
+                <p class="o_funeral_portal_text">
+                    Vous seriez remboursé de <strong t-out="resolution['refund_amount']"/>, dans les 45 jours.
+                </p>
+                <p class="o_funeral_portal_text">
+                    Ce bouton envoie au salon votre avis écrit. Le contrat est annulé dès l'envoi ; vous recevez une
+                    copie de l'avis par courriel.
+                </p>
+                <div>
+                    <label for="o_funeral_contract_end" class="o_funeral_portal_label">Un mot pour le salon (si vous voulez)</label>
+                    <textarea id="o_funeral_contract_end" name="texte" rows="3"
+                              class="o_funeral_portal_input" t-att-maxlength="contract['resolution_max_length']"/>
+                </div>
+                <button type="submit" class="o_funeral_portal_primary">Oui, je mets fin à mon contrat</button>
+                <a t-att-href="contract_url" class="o_funeral_portal_secondary">Non, je garde mon contrat</a>
+            </form>
+
+            <!-- Where the contract stands. -->
+            <t t-elif="state == 'buyer'">
+                <h1 class="o_funeral_portal_title">Votre contrat est prêt</h1>
+                <p class="o_funeral_portal_text">
+                    Vous le signez comme <t t-out="contract['buyer_role']"/>
+                    <t t-if="not contract['is_buyer_beneficiary']">
+                        (la personne qui s'engage et qui paie), pour <t t-out="contract['beneficiary_name']"/>
+                    </t>.
+                    Le salon l'a déjà signé. Rien ne presse : lisez-le tranquillement.
+                </p>
+                <a t-attf-href="#{contract_url}?etape=lire" class="o_funeral_portal_primary">Lire le contrat</a>
+            </t>
+            <t t-elif="state == 'signed'">
+                <div t-if="notice" class="o_funeral_portal_done" role="status">
+                    <span class="o_funeral_portal_done_mark">
+                        <t t-call="funeral_portal.portal_family_icon" size="52" icon.f="check"/>
+                    </span>
+                </div>
+                <h1 class="o_funeral_portal_title">Votre contrat est signé</h1>
+                <p class="o_funeral_portal_text">
+                    Signé le <t t-out="contract['signed_on']"/>.
+                    <t t-if="contract['double_sent_to']">Votre copie a été envoyée à <t t-out="contract['double_sent_to']"/>.</t>
+                </p>
+                <p t-if="contract['is_prearrangement'] and contract['is_free_period']" class="o_funeral_portal_text">
+                    Vous pouvez l'annuler sans frais jusqu'au <strong t-out="contract['free_until']"/>. Aucun paiement
+                    ne vous sera demandé avant.
+                </p>
+                <a t-if="contract['download_url']" t-att-href="contract['download_url']" class="o_funeral_portal_primary">
+                    <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Télécharger ma copie
+                </a>
+                <a t-attf-href="#{contract_url}?etape=lire" class="o_funeral_portal_secondary">Relire le contrat</a>
+                <a t-if="contract['can_end']" t-attf-href="#{contract_url}?etape=fin" class="o_funeral_portal_secondary">
+                    Mettre fin à mon contrat
+                </a>
+            </t>
+            <t t-elif="state == 'resolved'">
+                <h1 class="o_funeral_portal_title">Ce contrat est annulé</h1>
+                <p class="o_funeral_portal_text">
+                    Votre avis a été envoyé le <t t-out="contract['resolution_date']"/>. Le salon vous rembourse dans
+                    les 45 jours.
+                </p>
+            </t>
+            <t t-elif="state == 'paper'">
+                <h1 class="o_funeral_portal_title">Vous signerez sur papier</h1>
+                <p class="o_funeral_portal_text">Le salon communiquera avec vous pour la signature.</p>
+            </t>
+            <t t-elif="state == 'refused'">
+                <h1 class="o_funeral_portal_title">Ce contrat n'est plus offert</h1>
+                <p class="o_funeral_portal_text">Pour toute question, appelez le salon.</p>
+            </t>
+            <t t-else="">
+                <h1 class="o_funeral_portal_title">Le contrat n'est pas encore prêt</h1>
+                <p class="o_funeral_portal_text">Le salon le prépare. Vous recevrez un courriel quand il sera prêt à signer.</p>
+            </t>
+        </t>
+    </template>
+</odoo>

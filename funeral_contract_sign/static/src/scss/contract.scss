@@ -1,0 +1,47 @@
+// The contract read on the screen before signing: large enough to read, the
+// tables kept within the column on a phone.
+.o_funeral_contract_document {
+    font-size: 1.05rem;
+    overflow-x: auto;
+
+    table {
+        font-size: inherit;
+    }
+
+    .o_funeral_contract_total td {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .o_funeral_prearr_resolution_form {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 2px dashed currentColor;
+    }
+}
+
+.o_funeral_contract_sign {
+    // One way to sign, by hand: no automatic or uploaded signature.
+    .o_web_sign_auto_button,
+    .o_web_sign_load_button,
+    .o_web_sign_draw_button {
+        display: none;
+    }
+
+    .o_web_sign_name_input {
+        font-size: 1.2rem;
+        min-height: 3rem;
+    }
+
+    .o_web_sign_signature_group {
+        border-width: 2px;
+    }
+
+    // The button to sign, as large as the other buttons of the family space.
+    .o_portal_sign_submit {
+        width: 100%;
+        min-height: 3.5rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+}

@@ -1,6 +1,6 @@
 # Plan : signature du contrat dans l'espace famille (`funeral_contract_sign`)
 
-État : **à valider par Kevin** (6 décembre 2026). Rien n'est codé.
+État : **validé par Kevin le 6 décembre 2026** : « met en place comme c'est prévu par la loi, fait les préarrangement et le contrat funéraire ». Décisions plus bas.
 
 ## Ce qui existe déjà (Community, LGPL)
 
@@ -90,14 +90,31 @@ Nouveau module `funeral_contract_sign` (LGPL-3), dépend de `funeral_portal` et
 3. Tests (accès : seul l'acheteur ; vendeur d'abord ; modification = nouvelle signature ;
    aucun paiement pendant le délai ; renonciation signée ; PDF envoyé et empreinte) + docs.
 
-## Décisions à prendre
+## Décisions (6 décembre 2026)
 
-1. **Contrats au décès** : je propose le préarrangement seulement pour commencer. Un contrat
-   au décès signé à distance tombe sous les contrats à distance de la LPC (art. 54.1 et
-   suivants, autres règles) : à faire ensuite, après avis d'un juriste.
-2. **Annuler en ligne** pendant les 30 jours (bouton « Annuler mon contrat » qui remplit la
-   formule de résolution) : je propose de le faire plus tard ; la formule papier/courriel reste.
-3. **Paiement en ligne après les 30 jours** : hors de ce plan (le fidéicommis gère les versements).
+1. **Préarrangements et contrats au décès.** Le contrat conclu après le décès suit le chapitre
+   II.1 de la loi : art. 18.2 (mêmes règles LPC 24 à 28 et 30 à 33), art. 18.3 (mentions) et
+   r. 1 art. 5.2 (mention de la liste de prix), absentes du PDF actuel : à ajouter. Signé en
+   ligne, c'est aussi un contrat à distance (LPC 54.1 et suivants) : renseignements avant la
+   conclusion (54.4, couverts par le contrat affiché en entier), possibilité expresse
+   d'accepter, de refuser ou de faire corriger (54.5 : boutons « Refuser » et « Demander une
+   correction »), exemplaire dans les 15 jours (54.7 : envoyé tout de suite). Pas de délai de
+   30 jours au décès (art. 10 vise les préarrangements).
+2. **Annulation en ligne : oui.** Kevin croyait que c'était en personne seulement ; la loi dit
+   le contraire : art. 11 (formule « ou un autre avis écrit »), art. 14 (avis écrit après le
+   délai) et art. 15 (résolu de plein droit dès l'envoi). Le salon ne peut pas exiger la
+   présence. Écran « Mettre fin à mon contrat » pour un préarrangement : l'acheteur confirme,
+   l'avis écrit est enregistré (date d'envoi, texte, PDF au chatter, courriel au salon et copie
+   à l'acheteur) et le contrat est résolu par `funeral_trust` (`_resolve`, remboursement en
+   45 jours). Côté salon, bouton « Avis de résolution reçu » pour un avis papier ou courriel.
+3. **Paiement en ligne.** Préarrangement : aucun paiement en ligne (avant 30 jours, art. 12 ;
+   après, le salon perçoit comme aujourd'hui par le fidéicommis). Au décès : paiement par carte
+   d'Odoo gardé (LPC 54.3 permet un paiement pouvant être rétrofacturé).
+4. **Présentation du PDF** (r. 1 art. 1 à 3) : police à empattement équivalente au Times
+   (pile « Times New Roman », Liberation Serif, serif), 12 points, interligne 13 points, chiffres
+   en gras, encre noire.
 
-À faire valider par un juriste : signature dessinée + consentement comme signature valide
-d'un contrat de préarrangement ; ordre vendeur puis acheteur en ligne.
+À faire valider par un juriste : contrat sur support technologique avec consentement
+(LPC 25 modifié en 2024) face au « papier blanc » du r. 1 art. 1 (1988) ; signature dessinée
+comme signature valide ; ordre vendeur puis acheteur en ligne. Hors plan : le conseiller qui
+fait signer à domicile (commerçant itinérant, LPC 55 et suivants).

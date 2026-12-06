@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The double of the signed contract, at the address the buyer gave (LPC art. 32). -->
+    <record id="mail_template_contract_double" model="mail.template">
+        <field name="name">Contrat : double signé</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="subject">Votre contrat {{ object.name }} signé</field>
+        <field name="email_from">{{ object.company_id.email_formatted or object.env.company.email_formatted }}</field>
+        <field name="email_to">{{ object.electronic_consent_email }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 16px;">
+    <p>Bonjour <t t-out="object.signed_by or object.partner_id.name"/>,</p>
+    <p>Merci. Voici votre copie du contrat signé, en pièce jointe. Gardez-la précieusement : vous pouvez l'imprimer.</p>
+    <p t-if="object.is_prearrangement and object.cancellation_free_until">
+        Vous pouvez annuler ce contrat sans frais jusqu'au <strong t-out="format_date(object.cancellation_free_until)"/>.
+        Aucun paiement ne vous sera demandé avant. Pour l'annuler, envoyez-nous la formule de résolution
+        jointe au contrat ou un simple avis écrit (par courriel ou par la poste), ou utilisez le bouton
+        « Mettre fin à mon contrat » de votre espace en ligne.
+    </p>
+    <p>Une question ? Appelez-nous<t t-if="object.company_id.phone"> au <t t-out="object.company_id.phone"/></t>.</p>
+    <p><t t-out="object.company_id.name"/></p>
+</div>
+        </field>
+    </record>
+
+    <!-- The buyer's written notice, to the funeral home with a copy to the buyer (art. 11 and 14). -->
+    <record id="mail_template_resolution_notice" model="mail.template">
+        <field name="name">Contrat : avis de résolution de l'acheteur</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="subject">Avis de résolution du contrat {{ object.name }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or object.env.company.email_formatted }}</field>
+        <field name="email_to">{{ object.company_id.email or object.env.company.email }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 16px;">
+    <p>
+        <t t-out="object.partner_id.name"/> met fin au contrat <t t-out="object.name"/> par cet avis écrit,
+        envoyé le <t t-out="format_datetime(object.resolution_notice_date, dt_format='d MMMM yyyy')"/>.
+        L'avis est joint.
+    </p>
+    <p>Le contrat est résolu à compter de l'envoi de l'avis. Le remboursement est dû dans les 45 jours.</p>
+    <p><t t-out="object.company_id.name"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

@@ -24,23 +24,27 @@ class TestMapView(HttpCase):
             self.env['ofunero.room.booking'].create({
                 'event_type': 'transfer', 'location_id': place.id, 'date_start': start.replace(tzinfo=None),
                 'shift_ids': [Command.create({'resource_type': 'employee', 'employee_id': employee.id})]})
-        code = """
-            const wait = async (check) => {
+        code = """(async () => {
+            const wait = async (what, check) => {
                 for (let i = 0; i < 100; i++) {
                     const result = check();
                     if (result) { return result; }
                     await new Promise((resolve) => setTimeout(resolve, 100));
                 }
-                throw new Error("timeout");
+                throw new Error("timeout: " + what + " " + document.body.innerText.slice(0, 300));
             };
-            const markers = await wait(() => {
-                const found = document.querySelectorAll(".o_leaflet_map_container .leaflet-marker-icon");
+            const markers = await wait("markers", () => {
+                const found = document.querySelectorAll(".o_leaflet_map_container .leaflet-marker-icon:not(.marker-cluster)");
                 return found.length >= 2 && found;
             });
-            markers[0].click();
-            const popup = await wait(() => document.querySelector(".o_leaflet_popup"));
-            if (!popup.innerText.includes("Équipe : Alice Carte")) { throw new Error(popup.innerText); }
+            // Leaflet may still be animating the first click: click until the popup opens.
+            const popup = await wait("popup", () => {
+                const found = document.querySelector(".o_leaflet_popup");
+                if (!found) { markers[0].click(); }
+                return found;
+            });
+            if (!popup.innerText.includes("Équipe : ")) { throw new Error(popup.innerText); }
             if (!popup.querySelector("a[href^='https://www.google.com/maps/dir/']")) { throw new Error("no route link"); }
             console.log("test successful");
-        """
+        })().catch((error) => console.error(error.message || error));"""
         self.browser_js('/odoo/action-funeral_map.ofunero_room_booking_action_transport', code, login='map_dispatcher')

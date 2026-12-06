@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.meeting</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage']" position="before">
+                <button name="action_open_meeting" type="object" string="Rencontre avec la famille"
+                        icon="fa-comments-o" invisible="not id"
+                        class="btn-primary" help="Écran guidé de la rencontre, dans l'ordre des questions à poser."/>
+            </xpath>
+            <page name="notes" position="before">
+                <page name="meeting" string="Rencontre" invisible="not meeting_date">
+                    <group>
+                        <group>
+                            <field name="meeting_date"/>
+                            <field name="meeting_done_date"/>
+                            <field name="will_status"/>
+                            <field name="notary"/>
+                            <field name="donation_charity"/>
+                        </group>
+                        <group>
+                            <field name="exposition_kind"/>
+                            <field name="embalming"/>
+                            <field name="ceremony_kind"/>
+                            <field name="cemetery_id"/>
+                            <field name="plot_status"/>
+                            <field name="ashes_destination"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

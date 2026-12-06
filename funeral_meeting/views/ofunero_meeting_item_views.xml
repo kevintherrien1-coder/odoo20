@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_meeting_item_view_list" model="ir.ui.view">
+        <field name="name">ofunero.meeting.item.view.list</field>
+        <field name="model">ofunero.meeting.item</field>
+        <field name="arch" type="xml">
+            <list string="Points à ne pas oublier" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="meeting_type"/>
+                <field name="name"/>
+                <field name="description" optional="show"/>
+                <field name="priority" widget="badge" decoration-warning="priority == '1'" decoration-info="priority == '2'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_meeting_item_view_search" model="ir.ui.view">
+        <field name="name">ofunero.meeting.item.view.search</field>
+        <field name="model">ofunero.meeting.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter string="Au décès" name="at_need" domain="[('meeting_type', '=', 'at_need')]"/>
+                <filter string="Préarrangement" name="prearrangement" domain="[('meeting_type', '=', 'prearrangement')]"/>
+                <separator/>
+                <filter string="Archivés" name="archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Rencontre" name="group_meeting_type" context="{'group_by': 'meeting_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_meeting_item_action" model="ir.actions.act_window">
+        <field name="name">Points à ne pas oublier en rencontre</field>
+        <field name="res_model">ofunero.meeting.item</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_meeting_type': 1}</field>
+    </record>
+
+    <menuitem id="ofunero_meeting_item_menu" name="Rencontre : à ne pas oublier"
+              action="ofunero_meeting_item_action" sequence="37"/>
+</odoo>

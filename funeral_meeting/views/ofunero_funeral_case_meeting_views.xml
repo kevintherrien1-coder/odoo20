@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Guided screens of the meeting with the family. Sections follow the order
+        of the meeting; what the law requires and is missing stays at the top.
+    -->
+    <record id="ofunero_funeral_case_view_form_meeting_at_need" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.meeting.at.need</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Rencontre au décès">
+                <header>
+                    <button name="action_finish_meeting" type="object" string="Terminer la rencontre"
+                            class="btn-primary"/>
+                    <field name="stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="text-muted">Rencontre au décès · durée prévue 1 h 30 à 2 h</span>
+                        <h1><field name="deceased_name" readonly="1"/></h1>
+                        <field name="name" readonly="1" class="text-muted"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not meeting_missing_count">
+                        <strong>Obligatoire à compléter avant que la famille parte :</strong>
+                        <field name="meeting_missing" nolabel="1" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-success" role="status" invisible="meeting_missing_count">
+                        Tout l'obligatoire est rempli.
+                    </div>
+                    <field name="case_type" invisible="1"/>
+                    <field name="meeting_missing_count" invisible="1"/>
+
+                    <h3 class="mt-4">1. Volontés et autorité <small class="text-muted">· 10 min</small></h3>
+                    <p class="text-muted">Commencez par ce qui peut tout changer. Un préarrangement ou des volontés écrites fixent déjà les choix et le prix : ouvrez-les avant de parler de choix. Si la famille ne sait pas, consultez le registre des préarrangements de l'OPC.</p>
+                    <group>
+                        <group>
+                            <field name="responsible_partner_id" string="Répondant (signe et paie)"
+                                   help="Ce n'est pas forcément le déclarant ni le liquidateur."/>
+                            <field name="will_status" widget="radio" options="{'horizontal': true}"/>
+                            <field name="notary" invisible="will_status != 'yes'"/>
+                        </group>
+                        <group>
+                            <field name="meeting_date"/>
+                            <field name="converted_date" invisible="not converted_date"
+                                   string="Préarrangement converti le"/>
+                            <field name="prearrangement_wishes" invisible="not prearrangement_wishes" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <h3 class="mt-4">2. Identité du défunt <small class="text-muted">· 5 min</small></h3>
+                    <p class="text-muted">Recopiez le certificat de naissance mot pour mot : un écart avec le registre de l'état civil retarde l'inscription du décès. Remplissez cette section avant d'ouvrir la déclaration, qui reprend ces renseignements.</p>
+                    <group>
+                        <group>
+                            <field name="first_name" string="Prénom(s)"/>
+                            <field name="last_name"/>
+                            <field name="birth_name" help="Nom de famille inscrit à l'acte de naissance."/>
+                            <field name="usual_name"/>
+                        </group>
+                        <group>
+                            <field name="birth_date"/>
+                            <field name="birth_place"/>
+                            <field name="death_date" help="Selon le constat de décès rempli par le médecin."/>
+                            <field name="death_place"/>
+                        </group>
+                        <group string="Dernier domicile">
+                            <field name="street" string="Rue"/>
+                            <field name="city" string="Ville"/>
+                            <field name="zip" string="Code postal"/>
+                        </group>
+                    </group>
+
+                    <h3 class="mt-4">3. Déclaration de décès (DEC) <small class="text-muted">· 15 min</small></h3>
+                    <p class="text-muted">Formulaire du Directeur de l'état civil, rempli avec le déclarant : état matrimonial, conjoint et dernier mariage, parents, déclarant, disposition. « Conjoint de fait » et « séparé » ne sont pas des états matrimoniaux : inscrivez l'état du dernier mariage. Le déclarant et le directeur signent tous les deux.</p>
+                    <group>
+                        <group>
+                            <field name="meeting_declaration_status" string="État"/>
+                        </group>
+                        <group>
+                            <button name="action_open_meeting_declaration" type="object" icon="fa-file-text-o"
+                                    string="Remplir la déclaration de décès" class="btn-secondary"/>
+                        </group>
+                    </group>
+
+                    <h3 class="mt-4">4. Disposition du corps <small class="text-muted">· 10 min</small></h3>
+                    <p class="text-muted">Le mode, le lieu et la date vont sur la déclaration. Pour une crémation, le lieu inscrit est le crématorium, même si les cendres sont inhumées ensuite.</p>
+                    <group>
+                        <group>
+                            <field name="disposition_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="cemetery_id" invisible="disposition_type not in ('burial', 'cremation')"
+                                   options="{'no_create': True}"/>
+                            <field name="plot_status" widget="radio" options="{'horizontal': true}"
+                                   invisible="disposition_type not in ('burial', 'cremation')"/>
+                        </group>
+                        <group>
+                            <field name="ashes_destination" widget="radio"
+                                   invisible="disposition_type != 'cremation'"/>
+                        </group>
+                    </group>
+
+                    <h3 class="mt-4">5. Hommage et rituels <small class="text-muted">· 20 min</small></h3>
+                    <p class="text-muted">Comment la famille veut dire au revoir. Réservez la salle ou l'église avant de fixer les dates de l'avis. Notez la musique, les lectures et le diaporama dans les notes du dossier.</p>
+                    <group>
+                        <group>
+                            <field name="exposition_kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="embalming" widget="radio" options="{'horizontal': true}"
+                                   invisible="exposition_kind != 'body'"/>
+                            <field name="ceremony_kind" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group>
+                            <field name="funeral_date"/>
+                            <field name="funeral_place"/>
+                        </group>
+                    </group>
+                    <field name="operation_ids" context="{'default_case_id': id}">
+                        <list editable="bottom">
+                            <field name="event_type"/>
+                            <field name="name"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="room_id" options="{'no_create': True}"
+                                   domain="[('location_id', '=?', location_id)]"/>
+                        </list>
+                    </field>
+
+                    <h3 class="mt-4">6. Avis de décès <small class="text-muted">· 15 min</small></h3>
+                    <p class="text-muted">Photo, proches à nommer dans « laisse dans le deuil » et dons in memoriam. Le brouillon de l'avis se génère ensuite à partir de cette liste, dans l'onglet Avis du dossier.</p>
+                    <group>
+                        <group>
+                            <field name="image_1920" widget="image" class="oe_avatar" string="Photo"/>
+                        </group>
+                        <group>
+                            <field name="donation_charity"/>
+                        </group>
+                    </group>
+                    <field name="family_member_ids" context="{'default_case_id': id}">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="first_name"/>
+                            <field name="last_name"/>
+                            <field name="relation"/>
+                            <field name="companion_name" optional="show"/>
+                            <field name="is_predeceased" optional="show"/>
+                            <field name="in_obituary"/>
+                            <field name="portal_role"/>
+                            <field name="email" widget="email" optional="show"/>
+                        </list>
+                    </field>
+
+                    <div groups="sales_team.group_sale_salesman">
+                        <h3 class="mt-4">7. Biens, contrat et paiement <small class="text-muted">· 30 min</small></h3>
+                        <p class="text-muted">Cercueil ou urne, fleurs, signets : ce sont des biens, séparés des services. Les débours sont des frais payés à un tiers pour la famille (cimetière, église, journal), sans profit. Relisez le devis ligne par ligne avec le répondant.</p>
+                        <group>
+                            <group>
+                                <field name="contract_status"/>
+                                <field name="contract_amount"/>
+                            </group>
+                            <group>
+                                <button name="action_open_meeting_contract" type="object" icon="fa-file-o"
+                                        string="Ouvrir ou créer le devis" class="btn-secondary"/>
+                            </group>
+                        </group>
+
+                    </div>
+
+                    <h3 class="mt-4">8. Avant que la famille parte <small class="text-muted">· 5 min</small></h3>
+                    <p class="text-muted">Cochez ce qui est fait. « Terminer la rencontre » passe le dossier à l'étape Arrangements et crée une activité pour ce qui reste.</p>
+                    <field name="meeting_check_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="done" widget="boolean_toggle" nolabel="1"/>
+                            <field name="name" readonly="1" width="320px"/>
+                            <field name="description" readonly="1"/>
+                            <field name="priority" widget="badge" readonly="1" width="120px"
+                                   decoration-warning="priority == '1'" decoration-info="priority == '2'"/>
+                            <field name="meeting_type" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_form_meeting_prearrangement" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.meeting.prearrangement</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Rencontre de préarrangement">
+                <header>
+                    <button name="action_finish_meeting" type="object" string="Terminer la rencontre"
+                            class="btn-primary"/>
+                    <field name="stage" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="text-muted">Rencontre de préarrangement · durée prévue environ 1 h</span>
+                        <h1><field name="deceased_name" readonly="1"/></h1>
+                        <field name="name" readonly="1" class="text-muted"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not meeting_missing_count">
+                        <strong>Obligatoire à compléter avant de signer :</strong>
+                        <field name="meeting_missing" nolabel="1" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-success" role="status" invisible="meeting_missing_count">
+                        Tout l'obligatoire est rempli.
+                    </div>
+                    <field name="case_type" invisible="1"/>
+                    <field name="meeting_missing_count" invisible="1"/>
+
+                    <h3 class="mt-4">1. Pour qui ? <small class="text-muted">· 5 min</small></h3>
+                    <p class="text-muted">Personne n'est en deuil : la personne prépare l'avenir. L'acheteur signe et paie ; le bénéficiaire est la personne dont on organise les funérailles. Ce peut être la même personne.</p>
+                    <group>
+                        <group string="Bénéficiaire">
+                            <field name="first_name" string="Prénom(s)"/>
+                            <field name="last_name"/>
+                            <field name="birth_date"/>
+                            <field name="birth_place"/>
+                        </group>
+                        <group string="Acheteur">
+                            <field name="responsible_partner_id" string="Acheteur (signe et paie)"/>
+                            <field name="meeting_date"/>
+                        </group>
+                        <group string="Adresse du bénéficiaire">
+                            <field name="street" string="Rue"/>
+                            <field name="city" string="Ville"/>
+                            <field name="zip" string="Code postal"/>
+                        </group>
+                    </group>
+
+                    <h3 class="mt-4">2. Volontés <small class="text-muted">· 15 min</small></h3>
+                    <p class="text-muted">Même ce qui n'est pas acheté se note : la famille saura quoi faire. La sépulture (terrain, niche) se règle avec le cimetière.</p>
+                    <group>
+                        <group>
+                            <field name="disposition_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="cemetery_id" invisible="disposition_type not in ('burial', 'cremation')"
+                                   options="{'no_create': True}"/>
+                            <field name="plot_status" widget="radio" options="{'horizontal': true}"
+                                   invisible="disposition_type not in ('burial', 'cremation')"/>
+                            <field name="ashes_destination" widget="radio"
+                                   invisible="disposition_type != 'cremation'"/>
+                        </group>
+                        <group>
+                            <field name="exposition_kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="embalming" widget="radio" options="{'horizontal': true}"
+                                   invisible="exposition_kind != 'body'"/>
+                            <field name="ceremony_kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="donation_charity"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="prearrangement_wishes" placeholder="Musique, lectures, texte de l'avis, photo, objets personnels…"/>
+                    </group>
+
+                    <div groups="sales_team.group_sale_salesman">
+                        <h3 class="mt-4">3. Forfait et options <small class="text-muted">· 10 min</small></h3>
+                        <p class="text-muted">Partez d'un forfait (modèle de devis), puis ajoutez ou retirez des options. Montrez séparément services, biens et débours de tiers.</p>
+                        <group>
+                            <group>
+                                <field name="meeting_order_id" string="Devis" readonly="1"/>
+                                <field name="meeting_amount_total" string="Total" invisible="not meeting_order_id"/>
+                            </group>
+                            <group>
+                                <button name="action_open_meeting_contract" type="object" icon="fa-file-o"
+                                        string="Ouvrir ou créer le devis" class="btn-secondary"/>
+                            </group>
+                        </group>
+
+                        <div invisible="meeting_order_id" class="alert alert-info" role="status">
+                            Créez le devis à l'étape 3 : les étapes 4 à 7 s'y rattachent.
+                        </div>
+                        <div invisible="not meeting_order_id">
+                            <h3 class="mt-4">4. Registre des préarrangements <small class="text-muted">· 5 min</small></h3>
+                            <p class="text-muted">Obligatoire avant de conclure : consultez le registre de l'Office de la protection du consommateur et remettez la preuve. Si un contrat existe ailleurs, parlez-en avant d'aller plus loin.</p>
+                            <group>
+                                <group>
+                                    <field name="meeting_registry_consulted_date" string="Registre consulté le"/>
+                                </group>
+                            </group>
+
+                            <h3 class="mt-4">5. Lieu de signature <small class="text-muted">· 2 min</small></h3>
+                            <p class="text-muted">Hors du salon (domicile, en ligne), la personne peut annuler sans frais pendant 30 jours après avoir reçu son double. Aucun paiement ni bien fourni avant la fin de ce délai ; la formule de résolution est jointe au contrat.</p>
+                            <group>
+                                <group>
+                                    <field name="meeting_signature_place" string="Lieu de signature"
+                                           placeholder="Ex. au salon, au domicile, en ligne"/>
+                                    <field name="meeting_concluded_off_premises" string="Hors du salon"/>
+                                </group>
+                                <group>
+                                    <field name="meeting_cancellation_free_until" string="Annulation sans frais jusqu'au"
+                                           invisible="not meeting_concluded_off_premises"/>
+                                </group>
+                            </group>
+                            <div class="alert alert-danger" role="alert" invisible="not meeting_concluded_off_premises">
+                                Contrat hors du salon : ne percevez aucun paiement avant la fin du délai de 30 jours.
+                            </div>
+
+                            <h3 class="mt-4">6. Paiement et fidéicommis <small class="text-muted">· 10 min</small></h3>
+                            <p class="text-muted">Fidéicommis : compte protégé chez un dépositaire. Au moins 90 % de chaque somme y est déposé dans les 45 jours et y reste jusqu'au décès. L'annulation est possible en tout temps, avec une pénalité d'au plus les 10 % non déposés.</p>
+                            <group>
+                                <group>
+                                    <field name="meeting_amount_trust" string="À déposer en fidéicommis"/>
+                                </group>
+                            </group>
+
+                            <h3 class="mt-4">7. Copie à un tiers <small class="text-muted">· 2 min</small></h3>
+                            <p class="text-muted">Une personne désignée (un enfant, un proche) reçoit une copie du contrat dans les 10 jours, sauf si l'acheteur signe une renonciation.</p>
+                            <group>
+                                <group>
+                                    <field name="meeting_copy_recipient_id" string="Tiers qui reçoit la copie"
+                                           invisible="meeting_copy_waived"/>
+                                    <field name="meeting_copy_waived" string="Renonciation signée"/>
+                                </group>
+                            </group>
+                        </div>
+                    </div>
+
+                    <h3 class="mt-4">8. Signature et suite <small class="text-muted">· 5 min</small></h3>
+                    <p class="text-muted">Cochez ce qui est fait. Le salon inscrit ensuite le contrat au registre dans les 45 jours (une activité le rappelle).</p>
+                    <field name="meeting_check_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="done" widget="boolean_toggle" nolabel="1"/>
+                            <field name="name" readonly="1" width="320px"/>
+                            <field name="description" readonly="1"/>
+                            <field name="priority" widget="badge" readonly="1" width="120px"
+                                   decoration-warning="priority == '1'" decoration-info="priority == '2'"/>
+                            <field name="meeting_type" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

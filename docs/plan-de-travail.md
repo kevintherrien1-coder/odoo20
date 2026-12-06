@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_website_demo`.
 
 ### Fait
 
@@ -108,6 +108,12 @@ On commite après chaque étape. Tests :
   Pas fait : présentation matérielle du contrat (r. 1, art. 1-3 : Times 12 points, papier blanc,
   « VOIR VERSO »), inscription au registre de l'OPC (manuelle, aucune API connue), contrats de
   sépulture, validation par un juriste (défaut de paiement, solde au décès, transfert).
+- **Rencontre avec la famille** (6 décembre, `funeral_meeting` 20.0.1.0.0, plan validé par Kevin
+  à partir du doc « Rencontres famille : scénarios et questions » et de sa maquette) : bouton
+  « Rencontre avec la famille » sur le dossier, deux écrans guidés (au décès en 8 sections,
+  préarrangement en 8), obligatoire manquant affiché en haut, liste « à ne pas oublier »
+  configurable, « Terminer la rencontre » (étape Arrangements, une activité avec ce qui reste).
+  Pas fait : règles des cendres et délais de la Loi sur les activités funéraires (A-5.02, non lue).
 
 ### Reste à faire
 

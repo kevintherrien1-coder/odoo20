@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Starting list, from the meeting guide validated by Kevin on 6 December 2026. The funeral home keeps it up to date. -->
+<odoo noupdate="1">
+    <record id="item_declaration_signed" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">10</field>
+        <field name="priority">1</field>
+        <field name="name">Déclaration de décès signée par le déclarant et le directeur</field>
+        <field name="description">Les deux signent et datent (Code civil, art. 110). L'original part au Directeur de l'état civil.</field>
+    </record>
+    <record id="item_declaration_copy" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">20</field>
+        <field name="priority">1</field>
+        <field name="name">Copie de la déclaration remise au déclarant</field>
+        <field name="description">Le salon garde sa copie ; le déclarant reçoit la sienne.</field>
+    </record>
+    <record id="item_health_card" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">30</field>
+        <field name="priority">1</field>
+        <field name="name">Carte d'assurance maladie reçue</field>
+        <field name="description">Le salon la renvoie à la RAMQ.</field>
+    </record>
+    <record id="item_contract_copy" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">40</field>
+        <field name="priority">1</field>
+        <field name="name">Copie du contrat remise au répondant</field>
+    </record>
+    <record id="item_next_dates" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">50</field>
+        <field name="priority">1</field>
+        <field name="name">Prochaines dates confirmées avec la famille</field>
+        <field name="description">Exposition, cérémonie, disposition, et quand on se reparle.</field>
+    </record>
+    <record id="item_simplified_transmission" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">60</field>
+        <field name="priority">2</field>
+        <field name="name">Demande de transmission simplifiée remplie</field>
+        <field name="description">Le Directeur de l'état civil avise alors la RAMQ, Retraite Québec, Revenu Québec, l'Agence du revenu du Canada et Service Canada.</field>
+    </record>
+    <record id="item_rrq" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">70</field>
+        <field name="priority">2</field>
+        <field name="name">Prestation de décès de la RRQ expliquée</field>
+        <field name="description">Jusqu'à 2 500 $ si le défunt a assez cotisé, versée d'abord à la personne qui a payé les funérailles, sur preuve de paiement.</field>
+    </record>
+    <record id="item_clothes_photo" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">80</field>
+        <field name="priority">2</field>
+        <field name="name">Vêtements et photo reçus</field>
+        <field name="description">La photo sert à l'avis et à la préparation.</field>
+    </record>
+    <record id="item_family_space" model="ofunero.meeting.item">
+        <field name="meeting_type">at_need</field>
+        <field name="sequence">90</field>
+        <field name="priority">2</field>
+        <field name="name">Responsable de l'espace famille invité</field>
+        <field name="description">Il relit l'avis, ajoute des photos et suit les démarches en ligne.</field>
+    </record>
+    <record id="item_registry_proof" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">10</field>
+        <field name="priority">1</field>
+        <field name="name">Preuve de consultation du registre remise à la personne</field>
+        <field name="description">Le registre des préarrangements de l'OPC se consulte avant de conclure (règlement r. 2).</field>
+    </record>
+    <record id="item_trust_explained" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">20</field>
+        <field name="priority">1</field>
+        <field name="name">Fidéicommis expliqué</field>
+        <field name="description">Au moins 90 % de chaque somme est déposé chez un dépositaire dans les 45 jours (art. 21) et y reste jusqu'au décès.</field>
+    </record>
+    <record id="item_cancellation_explained" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">30</field>
+        <field name="priority">1</field>
+        <field name="name">Annulation expliquée</field>
+        <field name="description">Possible en tout temps ; pénalité d'au plus les 10 % non déposés, remboursement dans les 45 jours. Hors du salon : 30 jours sans frais, aucun paiement avant.</field>
+    </record>
+    <record id="item_mentions_read" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">40</field>
+        <field name="priority">1</field>
+        <field name="name">Mentions obligatoires relues avec la personne</field>
+        <field name="description">Elles sont déjà imprimées dans le contrat (règlement r. 1, art. 4 et 5.1).</field>
+    </record>
+    <record id="item_signed" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">50</field>
+        <field name="priority">1</field>
+        <field name="name">Contrat signé et double remis</field>
+    </record>
+    <record id="item_family_informed" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">60</field>
+        <field name="priority">2</field>
+        <field name="name">Famille informée que le contrat existe</field>
+        <field name="description">Sinon, elle risque de tout racheter au décès.</field>
+    </record>
+    <record id="item_wallet_card" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">70</field>
+        <field name="priority">2</field>
+        <field name="name">Carte portefeuille remise</field>
+        <field name="description">Avec le nom du salon et le numéro du contrat.</field>
+    </record>
+    <record id="item_rrq_prepaid" model="ofunero.meeting.item">
+        <field name="meeting_type">prearrangement</field>
+        <field name="sequence">80</field>
+        <field name="priority">2</field>
+        <field name="name">RRQ expliquée</field>
+        <field name="description">La prestation de décès ne rembourse pas ce qui est payé d'avance ; seulement les frais payés après le décès.</field>
+    </record>
+</odoo>

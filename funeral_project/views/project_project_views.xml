@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_inherit_funeral" model="ir.ui.view">
+        <field name="name">project.project.view.form.inherit.funeral</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']/.." position="after">
+                <label for="case_id" class="d-md-none" invisible="not case_id"/>
+                <div class="d-flex align-items-baseline" invisible="not case_id">
+                    <i class="d-none d-md-inline oi oi-fw me-2" data-icon="folder" title="Dossier funéraire"/>
+                    <field name="case_id" nolabel="1" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

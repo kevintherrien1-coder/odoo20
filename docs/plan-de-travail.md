@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_website_demo`.
 
 ### Fait
 
@@ -114,6 +114,12 @@ On commite après chaque étape. Tests :
   préarrangement en 8), obligatoire manquant affiché en haut, liste « à ne pas oublier »
   configurable, « Terminer la rencontre » (étape Arrangements, une activité avec ce qui reste).
   Pas fait : règles des cendres et délais de la Loi sur les activités funéraires (A-5.02, non lue).
+
+- **Tâches des items du contrat** (`funeral_project`, 6 décembre, plan validé par Kevin) : app Projet
+  installée (avec `sale_project`, `project_account`), un projet par dossier, une tâche avec sa liste à
+  cocher par item de service, rien avant « Convertir au décès » pour un préarrangement, « Planifier la
+  réservation » depuis la tâche. Démo : 20 modèles de tâche. Contrat de test S00496 confirmé sur
+  DF-2026-0086 pour montrer le résultat. Pas fait : tâches pour les biens, échéances automatiques.
 
 ### Reste à faire
 

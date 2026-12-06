@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- One project per contract, from this template: only its stages are copied. -->
+    <record id="project_template_funeral_case" model="project.project">
+        <field name="name">Dossier funéraire</field>
+        <field name="is_template" eval="True"/>
+        <field name="label_tasks">Tâches</field>
+        <!-- Without this, the 4 default stages of a new project are added to ours. -->
+        <field name="type_ids" eval="[Command.clear()]"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="task_stage_todo" model="project.task.type">
+        <field name="name">À faire</field>
+        <field name="sequence">10</field>
+        <field name="fold" eval="False"/>
+        <field name="project_ids" eval="[Command.link(ref('project_template_funeral_case'))]"/>
+    </record>
+    <record id="task_stage_doing" model="project.task.type">
+        <field name="name">En cours</field>
+        <field name="sequence">20</field>
+        <field name="fold" eval="False"/>
+        <field name="project_ids" eval="[Command.link(ref('project_template_funeral_case'))]"/>
+    </record>
+    <record id="task_stage_done" model="project.task.type">
+        <field name="name">Fait</field>
+        <field name="sequence">30</field>
+        <field name="fold" eval="True"/>
+        <field name="project_ids" eval="[Command.link(ref('project_template_funeral_case'))]"/>
+    </record>
+
+    <!-- Task templates of the funeral items: sub-tasks are the checklist. -->
+    <record id="task_template_transfer" model="project.task">
+        <field name="name">Transfert du défunt</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">transfer</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Confirmer l'adresse et l'heure avec la famille&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Assigner l'équipe et le véhicule&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Remplir le registre de prise en charge', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_paperwork" model="project.task">
+        <field name="name">Démarches administratives</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Remplir la déclaration de décès avec la famille', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Transmettre la déclaration et le constat au Directeur de l'état civil&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Remettre à la famille la liste des organismes à aviser', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_coordination" model="project.task">
+        <field name="name">Coordination du dossier</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Fixer la rencontre avec la famille', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Inviter le responsable à l'espace famille&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Envoyer le récapitulatif des services à la famille', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_embalming" model="project.task">
+        <field name="name">Thanatopraxie</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">preparation</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Obtenir l'autorisation écrite de la famille&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Planifier la préparation', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Noter les consignes (vêtements, bijoux)', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_presentation" model="project.task">
+        <field name="name">Soins de présentation</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Recevoir les vêtements', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Coiffure et maquillage', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Faire valider par la famille', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_visitation" model="project.task">
+        <field name="name">Exposition au salon</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">visitation</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Réserver la salle d'exposition&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Installer le registre et les signets', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': &quot;Vérifier les heures sur l'avis de décès&quot;, 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_visitation_extra" model="project.task">
+        <field name="name">Journée d'exposition supplémentaire</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">visitation</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Réserver la salle pour la journée supplémentaire', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Ajouter les heures sur l'avis de décès&quot;, 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_ceremony_room" model="project.task">
+        <field name="name">Cérémonie en salle</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">funeral</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Réserver la salle de cérémonie', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Confirmer le célébrant', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Choisir la musique et les textes avec la famille', 'is_template': True, 'sequence': 3}),
+            Command.create({'name': 'Préparer le programme', 'is_template': True, 'sequence': 4}),
+        ]"/>
+    </record>
+    <record id="task_template_ceremony_church" model="project.task">
+        <field name="name">Cérémonie à l'église</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">funeral</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Réserver l'église auprès de la paroisse&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Coordonner avec l'officiant&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Prévoir les porteurs', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_cremation" model="project.task">
+        <field name="name">Crémation</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">burial</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Faire signer l'autorisation de crémation par le répondant&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Vérifier l'absence de stimulateur cardiaque&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Réserver le crématorium', 'is_template': True, 'sequence': 3}),
+            Command.create({'name': 'Remettre les cendres à la famille (reçu signé)', 'is_template': True, 'sequence': 4}),
+        ]"/>
+    </record>
+    <record id="task_template_hearse" model="project.task">
+        <field name="name">Corbillard</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Réserver le corbillard et le chauffeur', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Confirmer l'itinéraire&quot;, 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_family_car" model="project.task">
+        <field name="name">Voiture de famille</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Réserver la voiture et le chauffeur', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Confirmer l'adresse de départ et le nombre de passagers&quot;, 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_online_notice" model="project.task">
+        <field name="name">Avis de décès en ligne</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Rédiger le brouillon avec les proches', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Demander l'approbation du responsable&quot;, 'is_template': True, 'sequence': 2}),
+            Command.create({'name': &quot;Vérifier l'avis publié&quot;, 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_tribute_video" model="project.task">
+        <field name="name">Vidéo hommage</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Recueillir les photos (album de l'espace famille)&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Monter la vidéo', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Faire approuver par la famille', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_webcast" model="project.task">
+        <field name="name">Webdiffusion</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Tester la caméra et la connexion dans la salle', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Envoyer le lien à la famille', 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_reception" model="project.task">
+        <field name="name">Réception</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">reception</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Réserver la salle de réception', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Commander le traiteur (nombre de personnes)', 'is_template': True, 'sequence': 2}),
+            Command.create({'name': 'Confirmer les allergies', 'is_template': True, 'sequence': 3}),
+        ]"/>
+    </record>
+    <record id="task_template_death_certificate" model="project.task">
+        <field name="name">Copies de l'acte de décès</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Commander les copies au Directeur de l'état civil&quot;, 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Remettre les copies à la famille', 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_newspaper_notice" model="project.task">
+        <field name="name">Avis dans le journal</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Envoyer le texte au journal', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': 'Vérifier la parution', 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_cemetery_fees" model="project.task">
+        <field name="name">Cimetière</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="booking_event_type">burial</field>
+        <field name="child_ids" eval="[
+            Command.create({'name': 'Confirmer le lot et la concession', 'is_template': True, 'sequence': 1}),
+            Command.create({'name': &quot;Réserver l'ouverture et la fermeture de la fosse&quot;, 'is_template': True, 'sequence': 2}),
+        ]"/>
+    </record>
+    <record id="task_template_parish_fees" model="project.task">
+        <field name="name">Offrande à la paroisse</field>
+        <field name="is_template" eval="True"/>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="child_ids" eval="[
+            Command.create({'name': &quot;Remettre l'offrande à la paroisse&quot;, 'is_template': True, 'sequence': 1}),
+        ]"/>
+    </record>
+
+    <function model="product.template" name="_funeral_demo_link_task_templates"/>
+</odoo>

@@ -81,6 +81,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_trust` | Fidéicommis (loi A-23.001) | `funeral_prearrangement`, `account` |
 | `funeral_meeting` | Écrans guidés de la rencontre famille | `funeral_family`, `funeral_room`, `funeral_trust` |
 | `funeral_contract_sign` | Signature du contrat dans l'espace famille | `funeral_portal`, `funeral_trust` |
+| `funeral_forms` | Formulaires et rapports du dossier (signés ou non) | `funeral_portal`, `account` |
 | `funeral_project` | Tâches des items du contrat | `funeral_prearrangement`, `funeral_room`, `sale_project` |
 | `funeral_staffing` | Personnel, véhicules, transports (app Opérations) | `funeral_project`, `hr`, `fleet` |
 | `funeral_timeline` | **AGPL** : ligne du temps OCA | `project_timeline`, `funeral_staffing` |

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_form_view_list" model="ir.ui.view">
+        <field name="name">ofunero.form.view.list</field>
+        <field name="model">ofunero.form</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('done', 'not_needed')" decoration-warning="state == 'to_sign'">
+                <field name="name"/>
+                <field name="kind" optional="hide"/>
+                <field name="organization" optional="show"/>
+                <field name="signed_by" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'todo'"
+                       decoration-warning="state == 'to_sign'" decoration-success="state in ('ready', 'done')"/>
+                <field name="done_date" optional="show"/>
+                <field name="document_name" string="Document" optional="show"/>
+                <button name="action_print" type="object" icon="fa-print" title="Imprimer"
+                        invisible="kind == 'received' or not layout"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_form_view_form" model="ir.ui.view">
+        <field name="name">ofunero.form.view.form</field>
+        <field name="model">ofunero.form</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sign_family_on_site" type="object" string="Faire signer sur place"
+                            class="btn-primary" invisible="kind != 'ofunero' or not family_signs or family_signature or state in ('done', 'not_needed')"/>
+                    <button name="action_sign_director" type="object" string="Signer pour le salon"
+                            class="btn-primary" invisible="kind != 'ofunero' or not director_signs or director_signature or state in ('done', 'not_needed')"/>
+                    <button name="action_print" type="object" string="Imprimer le document" icon="fa-print"
+                            invisible="kind != 'ofunero' or not layout"/>
+                    <button name="action_print" type="object" string="Fiche pré-remplie" icon="fa-print"
+                            invisible="kind != 'government' or not layout"/>
+                    <button name="action_open_url" type="object" string="Formulaire officiel" icon="fa-external-link"
+                            invisible="not url"/>
+                    <button name="action_mark_done" type="object" string="Marquer remis ou transmis"
+                            invisible="state not in ('todo', 'ready')"/>
+                    <button name="action_reset_done" type="object" string="Pas encore remis" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="todo,to_sign,ready,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="type_id" options="{'no_create': True}" readonly="id"/></h1>
+                        <div class="text-muted" invisible="not organization"><field name="organization"/></div>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not description">
+                        <field name="description"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="case_id" readonly="id"/>
+                            <field name="kind"/>
+                            <field name="signed_by"/>
+                            <field name="family_visible"/>
+                            <field name="not_needed"/>
+                        </group>
+                        <group>
+                            <field name="document" filename="document_name"/>
+                            <field name="document_name" invisible="1"/>
+                            <field name="document_checksum" invisible="not document_checksum" groups="base.group_system"/>
+                            <field name="done_date"/>
+                            <field name="done_to" invisible="not done_date"/>
+                            <field name="done_by_id" invisible="not done_date"/>
+                        </group>
+                    </group>
+                    <group invisible="kind != 'ofunero'">
+                        <field name="details" placeholder="Une ligne par effet, l'urne, un stimulateur cardiaque retiré…"/>
+                    </group>
+                    <group invisible="kind != 'ofunero'">
+                        <group string="Répondant" invisible="not family_signs">
+                            <field name="family_signer_name" readonly="1"/>
+                            <field name="family_signer_relation" readonly="1"/>
+                            <field name="family_signed_on" readonly="1"/>
+                            <field name="family_signed_on_site_by" invisible="not family_signed_on_site_by"/>
+                            <field name="family_signature" widget="image" readonly="1"
+                                   invisible="not family_signature" options="{'size': [0, 90]}"/>
+                        </group>
+                        <group string="Salon" invisible="not director_signs">
+                            <field name="director_signer_name" readonly="1"/>
+                            <field name="director_signed_on" readonly="1"/>
+                            <field name="director_signature" widget="image" readonly="1"
+                                   invisible="not director_signature" options="{'size': [0, 90]}"/>
+                        </group>
+                    </group>
+                    <field name="layout" invisible="1"/>
+                    <field name="url" invisible="1"/>
+                    <field name="family_signs" invisible="1"/>
+                    <field name="director_signs" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_form_document" model="ir.actions.report">
+        <field name="name">Document du salon</field>
+        <field name="model">ofunero.form</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_forms.report_form_document</field>
+        <field name="print_report_name">'%s - %s' % (object.name, object.case_id.deceased_name or object.case_id.name)</field>
+    </record>
+
+    <record id="action_report_form_sheet" model="ir.actions.report">
+        <field name="name">Fiche pré-remplie</field>
+        <field name="model">ofunero.form</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_forms.report_form_sheet</field>
+        <field name="print_report_name">'Fiche - %s - %s' % (object.name, object.case_id.deceased_name or object.case_id.name)</field>
+    </record>
+
+    <!-- The text of the funeral home's documents: printed in the PDF and shown in the
+         family space before the respondent signs. Takes ``form`` and ``values``
+         (_get_document_values). -->
+    <template id="form_document_text" name="Formulaire du salon : texte">
+        <div class="o_funeral_form_text">
+            <p>
+                Personne décédée : <strong t-out="values['deceased_name']"/>
+                <t t-if="values['birth_date']"> ; naissance : <t t-out="values['birth_date']"/></t>
+                <t t-if="values['death_date']"> ; décès : <t t-out="values['death_date']"/></t>
+                <t t-if="values['death_place']">, <t t-out="values['death_place']"/></t>.
+            </p>
+            <t t-set="signer">
+                <strong t-out="values['signer_name'] or '______________________________'"/>
+                <t t-if="values['signer_relation']"> (<t t-out="values['signer_relation']"/>)</t>
+            </t>
+            <t t-if="form.layout == 'cremation_authorization'">
+                <p>
+                    Je, <t t-out="signer"/>, déclare avoir la qualité pour pourvoir aux funérailles de la
+                    personne décédée et j'autorise <strong t-out="values['funeral_home']"/> à faire procéder à
+                    sa crémation.
+                </p>
+                <p>À ma connaissance :</p>
+                <ul>
+                    <li>la personne décédée n'a pas exprimé de volontés contraires à la crémation ;</li>
+                    <li>aucune autre personne ayant la même qualité ne s'y oppose.</li>
+                </ul>
+                <p>Je comprends que la crémation est irréversible.</p>
+            </t>
+            <t t-elif="form.layout == 'ashes_release'">
+                <p>
+                    Je, <t t-out="signer"/>, reconnais avoir reçu de <strong t-out="values['funeral_home']"/>
+                    les cendres de la personne décédée.
+                </p>
+            </t>
+            <t t-elif="form.layout == 'personal_effects'">
+                <p>
+                    Je, <t t-out="signer"/>, reconnais avoir reçu de <strong t-out="values['funeral_home']"/>
+                    les effets personnels de la personne décédée inscrits ci-dessous.
+                </p>
+            </t>
+            <t t-elif="form.layout == 'embalming_authorization'">
+                <p>
+                    Je, <t t-out="signer"/>, déclare avoir la qualité pour pourvoir aux funérailles de la
+                    personne décédée et j'autorise <strong t-out="values['funeral_home']"/> à procéder à la
+                    thanatopraxie (embaumement) de son corps.
+                </p>
+            </t>
+            <div t-if="values['details']">
+                <p class="mb-1"><strong t-if="form.layout == 'personal_effects'">Effets remis :</strong><strong t-else="">Précisions :</strong></p>
+                <p style="white-space: pre-line;" t-out="values['details']"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="form_document_signatures" name="Formulaire du salon : signatures">
+        <div class="row mt-4" style="page-break-inside: avoid;">
+            <div t-if="form.family_signs" class="col-6">
+                <strong>Le répondant</strong>
+                <div t-if="form.family_signature">
+                    <img t-att-src="image_data_uri(form.family_signature)" style="max-height: 3cm; max-width: 7cm;" alt="Signature du répondant"/>
+                </div>
+                <div t-else="" style="height: 2cm;"/>
+                <div><span t-out="form.family_signer_name or '______________________________'"/></div>
+                <div t-if="form.family_signed_on">
+                    Le <span t-field="form.family_signed_on" t-options="{'widget': 'date'}"/>
+                    <t t-if="form.family_signed_on_site_by">, sur place</t>
+                    <t t-else="">, dans l'espace famille</t>
+                </div>
+            </div>
+            <div t-if="form.director_signs" class="col-6">
+                <strong>Pour le salon</strong>
+                <div t-if="form.director_signature">
+                    <img t-att-src="image_data_uri(form.director_signature)" style="max-height: 3cm; max-width: 7cm;" alt="Signature du salon"/>
+                </div>
+                <div t-else="" style="height: 2cm;"/>
+                <div><span t-out="form.director_signer_name or '______________________________'"/></div>
+                <div t-if="form.director_signed_on">Le <span t-field="form.director_signed_on" t-options="{'widget': 'date'}"/></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_form_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="form">
+                <t t-call="web.external_layout">
+                    <t t-set="values" t-value="form._get_document_values()"/>
+                    <div class="page">
+                        <h3 t-out="form.name"/>
+                        <p class="text-muted">Dossier <span t-out="form.case_id.name"/></p>
+                        <t t-call="funeral_forms.form_document_text"/>
+                        <t t-call="funeral_forms.form_document_signatures"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- What to copy into the government's form: never the form itself. -->
+    <template id="report_form_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="form">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Fiche pré-remplie : <span t-out="form.name"/></h3>
+                        <p>
+                            À reporter dans le formulaire officiel
+                            <t t-if="form.organization"> (<span t-out="form.organization"/>)</t>.
+                            Cette fiche ne remplace pas le formulaire.
+                            <t t-if="form.signed_by"> Qui signe : <span t-out="form.signed_by"/>.</t>
+                        </p>
+                        <p t-if="form.url" class="small">Formulaire officiel : <span t-out="form.url"/></p>
+                        <p class="small">Document de travail interne : renseignements personnels, à ne pas remettre.</p>
+                        <t t-foreach="form._get_sheet_sections()" t-as="section">
+                            <h5 class="mt-3" t-out="section[0]"/>
+                            <table class="table table-sm table-bordered">
+                                <tbody>
+                                    <tr t-foreach="section[1]" t-as="row">
+                                        <td style="width: 45%;" t-out="row[0]"/>
+                                        <td><strong t-out="row[1]"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

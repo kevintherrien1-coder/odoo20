@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_family_more_forms" inherit_id="funeral_portal.portal_family_more"
+              name="Espace famille : documents">
+        <xpath expr="//div[@id='o_funeral_portal_more']" position="inside">
+            <t t-if="forms_summary" t-call="funeral_portal.portal_family_action"
+               action_id.f="o_funeral_portal_more_forms" url="forms_summary['url']" icon.f="doc"
+               label.f="Les documents du salon"
+               hint="'%s document(s)' % forms_summary['count'] if forms_summary['count'] else 'Aucun document pour l’instant'"/>
+        </xpath>
+    </template>
+
+    <template id="portal_family_forms" name="Espace famille : documents du salon">
+        <t t-call="funeral_portal.portal_family_screen">
+            <h1 class="o_funeral_portal_title">Les documents du salon</h1>
+            <t t-if="forms">
+                <p class="o_funeral_portal_text">Les documents que le salon vous remet. Vous pouvez les garder ou les imprimer.</p>
+                <article t-foreach="forms" t-as="form" t-attf-id="o_funeral_form_#{form['id']}"
+                         class="o_funeral_portal_card">
+                    <h2 class="o_funeral_portal_subtitle mb-0">
+                        <t t-out="form['name']"/>
+                        <span t-if="form['can_sign']" class="badge text-bg-warning ms-1">À signer</span>
+                    </h2>
+                    <p t-if="form['description']" class="o_funeral_portal_message mb-0" t-out="form['description']"/>
+                    <p t-if="form['waits_for_funeral_home']" class="o_funeral_portal_message mb-0">
+                        Le salon le terminera bientôt.
+                    </p>
+                    <a t-if="form['can_sign']" t-att-href="form['url']" class="o_funeral_portal_primary">
+                        <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Lire et signer
+                    </a>
+                    <a t-if="form['pdf_url']" t-att-href="form['pdf_url']" class="o_funeral_portal_secondary">
+                        <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Télécharger
+                    </a>
+                </article>
+            </t>
+            <p t-else="" class="o_funeral_portal_text">
+                Aucun document pour l'instant. Le salon les ajoutera ici quand ils seront prêts.
+            </p>
+        </t>
+    </template>
+
+    <template id="portal_family_form" name="Espace famille : document à lire et signer">
+        <t t-call="funeral_portal.portal_family_screen">
+            <h1 class="o_funeral_portal_title" t-out="form_values['name']"/>
+            <div t-if="form.kind == 'ofunero'" class="o_funeral_portal_card">
+                <t t-call="funeral_forms.form_document_text"/>
+            </div>
+            <t t-if="form_values['can_sign']">
+                <p class="o_funeral_portal_text">
+                    Écrivez votre nom, puis signez dans le cadre avec le doigt ou la souris.
+                </p>
+                <div class="o_funeral_portal_card">
+                    <t t-call="portal.signature_form"
+                       call_url="'%s/formulaires/%d/signer' % (family_url, form_values['id'])"
+                       default_name="signer_name" mode="'draw'" signature_ratio="1.6"
+                       send_label="'Je signe'"/>
+                </div>
+                <p class="o_funeral_portal_text">
+                    Une question avant de signer ? Appelez le salon<t t-if="funeral_home['phone']"> au
+                    <t t-out="funeral_home['phone']"/></t>.
+                </p>
+            </t>
+            <a t-elif="form_values['pdf_url']" t-att-href="form_values['pdf_url']" class="o_funeral_portal_primary">
+                <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Télécharger
+            </a>
+        </t>
+    </template>
+</odoo>

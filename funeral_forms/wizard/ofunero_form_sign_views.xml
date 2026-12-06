@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_form_sign_view_form" model="ir.ui.view">
+        <field name="name">ofunero.form.sign.view.form</field>
+        <field name="model">ofunero.form.sign</field>
+        <field name="arch" type="xml">
+            <form>
+                <p invisible="role != 'family'">
+                    Remettez l'appareil au répondant. Il relit le document imprimé ou à l'écran, écrit son nom
+                    et signe dans le cadre.
+                </p>
+                <group>
+                    <field name="form_id"/>
+                    <field name="role" invisible="1"/>
+                    <field name="name"/>
+                    <field name="relation" invisible="role != 'family'" placeholder="Par exemple : fille"/>
+                    <field name="signature" widget="signature"/>
+                </group>
+                <footer>
+                    <button string="Signer" name="action_sign" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.inherit.funeral.forms</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_family.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <page name="steps" position="after">
+                <page name="forms" string="Formulaires">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <button name="action_add_forms" type="object" string="Ajouter les formulaires du dossier"
+                                class="btn-secondary" icon="fa-plus" invisible="not id"/>
+                        <span class="text-muted">
+                            Ceux de la liste du salon qui concernent ce dossier (selon la disposition). Les autres
+                            s'ajoutent au besoin.
+                        </span>
+                    </div>
+                    <field name="form_ids" context="{'default_case_id': id}">
+                        <list decoration-muted="state in ('done', 'not_needed')">
+                            <field name="name"/>
+                            <field name="organization" optional="show"/>
+                            <field name="signed_by" optional="show"/>
+                            <field name="state" widget="badge" decoration-info="state == 'todo'"
+                                   decoration-warning="state == 'to_sign'" decoration-success="state in ('ready', 'done')"/>
+                            <field name="done_date" optional="show"/>
+                            <field name="document_name" string="Document" optional="show"/>
+                            <field name="kind" column_invisible="1"/>
+                            <field name="layout" column_invisible="1"/>
+                            <button name="action_print" type="object" icon="fa-print" title="Imprimer"
+                                    invisible="kind == 'received' or not layout"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

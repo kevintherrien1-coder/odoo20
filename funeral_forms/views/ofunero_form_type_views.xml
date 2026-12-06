@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_form_type_view_list" model="ir.ui.view">
+        <field name="name">ofunero.form.type.view.list</field>
+        <field name="model">ofunero.form.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="organization" optional="show"/>
+                <field name="recipient"/>
+                <field name="signed_by" optional="show"/>
+                <field name="applies_to"/>
+                <field name="family_visible" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_form_type_view_form" model="ir.ui.view">
+        <field name="name">ofunero.form.type.view.form</field>
+        <field name="model">ofunero.form.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Par exemple : Remise des cendres"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="layout" invisible="kind == 'received'"/>
+                            <field name="organization"/>
+                            <field name="recipient"/>
+                            <field name="applies_to"/>
+                        </group>
+                        <group>
+                            <field name="signed_by"/>
+                            <field name="family_signs"/>
+                            <field name="director_signs"/>
+                            <field name="family_visible"/>
+                            <field name="url" widget="url"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="family_description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_form_type_action" model="ir.actions.act_window">
+        <field name="name">Formulaires du salon</field>
+        <field name="res_model">ofunero.form.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajouter un formulaire à la liste</p>
+            <p>Chaque dossier reçoit les formulaires de cette liste qui le concernent.</p>
+        </field>
+    </record>
+
+    <menuitem id="ofunero_form_type_menu" name="Formulaires du salon"
+              action="ofunero_form_type_action" sequence="37"/>
+</odoo>

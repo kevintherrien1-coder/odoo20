@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_form_type_internal,ofunero.form.type.internal,ofunero.form.type,base.group_user,crud,
+access_ofunero_form_internal,ofunero.form.internal,ofunero.form,base.group_user,crud,
+access_ofunero_form_sign_internal,ofunero.form.sign.internal,ofunero.form.sign,base.group_user,cru,

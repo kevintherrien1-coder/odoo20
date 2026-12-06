@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Received from a third party -->
+    <record id="form_type_death_record" model="ofunero.form.type">
+        <field name="name">Constat de décès</field>
+        <field name="sequence">10</field>
+        <field name="kind">received</field>
+        <field name="organization">Directeur de l'état civil</field>
+        <field name="recipient">family</field>
+        <field name="signed_by">Médecin, infirmière ou coroner</field>
+        <field name="family_visible" eval="False"/>
+        <field name="url">https://www.etatcivil.gouv.qc.ca/fr/deces/constat_deces.html</field>
+        <field name="description">Le médecin, l'infirmière ou le coroner envoie un exemplaire au Directeur de l'état civil. Le salon remet le second exemplaire au déclarant : joignez-en une copie ici. Il peut indiquer la cause du décès : il n'est pas offert dans l'espace famille.</field>
+    </record>
+
+    <!-- Government forms: a sheet to copy, never the form itself -->
+    <record id="form_type_death_declaration" model="ofunero.form.type">
+        <field name="name">Déclaration de décès</field>
+        <field name="sequence">20</field>
+        <field name="kind">government</field>
+        <field name="layout">death_declaration</field>
+        <field name="organization">Directeur de l'état civil</field>
+        <field name="recipient">government</field>
+        <field name="signed_by">Le déclarant et le directeur funéraire</field>
+        <field name="family_signs" eval="True"/>
+        <field name="director_signs" eval="True"/>
+        <field name="url">https://www.etatcivil.gouv.qc.ca/fr/deces/documents_deces.html</field>
+        <field name="description">Le salon la transmet sans délai au Directeur de l'état civil, par l'extranet ou en original par courrier prioritaire (pas de télécopie). La fiche reprend la déclaration remplie avec la famille.</field>
+    </record>
+    <record id="form_type_death_attestation" model="ofunero.form.type">
+        <field name="name">Attestation de décès</field>
+        <field name="sequence">30</field>
+        <field name="kind">government</field>
+        <field name="layout">death_attestation</field>
+        <field name="organization">Directeur de l'état civil</field>
+        <field name="recipient">family</field>
+        <field name="signed_by">Le directeur funéraire</field>
+        <field name="director_signs" eval="True"/>
+        <field name="family_visible" eval="True"/>
+        <field name="url">https://www.etatcivil.gouv.qc.ca/fr/deces/documents_deces.html</field>
+        <field name="description">Remise à la famille pour ses premières démarches, en attendant le certificat de décès. Elle n'inscrit pas le décès au registre.</field>
+        <field name="family_description">Elle sert à vos premières démarches, en attendant le certificat de décès.</field>
+    </record>
+    <record id="form_type_simplified_transmission" model="ofunero.form.type">
+        <field name="name">Transmission simplifiée des renseignements sur le décès</field>
+        <field name="sequence">40</field>
+        <field name="kind">government</field>
+        <field name="layout">simplified_transmission</field>
+        <field name="organization">Directeur de l'état civil</field>
+        <field name="recipient">government</field>
+        <field name="signed_by">Le déclarant</field>
+        <field name="family_signs" eval="True"/>
+        <field name="url">https://www.etatcivil.gouv.qc.ca/fr/deces/documents_deces.html</field>
+        <field name="description">Signée par le déclarant et envoyée avec la déclaration : elle avise d'un coup plusieurs ministères et organismes, au Québec et au fédéral.</field>
+    </record>
+    <record id="form_type_funeral_expenses_receipt" model="ofunero.form.type">
+        <field name="name">Reçu pour frais funéraires acquittés (RRQ-062)</field>
+        <field name="sequence">50</field>
+        <field name="kind">government</field>
+        <field name="layout">funeral_expenses_receipt</field>
+        <field name="organization">Retraite Québec</field>
+        <field name="recipient">family</field>
+        <field name="signed_by">Une personne autorisée du salon</field>
+        <field name="director_signs" eval="True"/>
+        <field name="family_visible" eval="True"/>
+        <field name="url">https://www.retraitequebec.gouv.qc.ca/en/forms/quebec-pension-plan/death/recu-frais-funeraires-acquittes-reserve-entreprises-funeraires</field>
+        <field name="description">Réservé aux entreprises funéraires : la preuve que la personne qui demande la prestation de décès a payé les frais. La fiche reprend les factures payées du contrat.</field>
+        <field name="family_description">La personne qui a payé les funérailles le joint à sa demande de prestation de décès à Retraite Québec.</field>
+    </record>
+    <record id="form_type_survivors_benefits" model="ofunero.form.type">
+        <field name="name">Demande de prestations de survivants (RRQ)</field>
+        <field name="sequence">60</field>
+        <field name="kind">government</field>
+        <field name="layout">survivors_benefits</field>
+        <field name="organization">Retraite Québec</field>
+        <field name="recipient">government</field>
+        <field name="signed_by">La personne qui fait la demande</field>
+        <field name="family_signs" eval="True"/>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/deces/que-faire/reclamer-montant</field>
+        <field name="description">Prestation de décès, rente de conjoint survivant, rente d'orphelin. Le salon peut aider la famille à la faire en ligne.</field>
+    </record>
+    <record id="form_type_social_assistance" model="ofunero.form.type">
+        <field name="name">Frais funéraires de l'aide sociale</field>
+        <field name="sequence">70</field>
+        <field name="kind">government</field>
+        <field name="layout">generic</field>
+        <field name="organization">Ministère de l'Emploi et de la Solidarité sociale</field>
+        <field name="recipient">government</field>
+        <field name="signed_by">La personne qui a payé les frais</field>
+        <field name="family_signs" eval="True"/>
+        <field name="applies_to">on_request</field>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/aide-sociale-et-solidarite-sociale/prestations-de-base/frais-funeraires</field>
+        <field name="description">Si la prestation de décès de Retraite Québec ne suffit pas ou n'est pas offerte. Vérifier d'abord le droit à la prestation de décès.</field>
+    </record>
+    <record id="form_type_last_post_fund" model="ofunero.form.type">
+        <field name="name">Funérailles d'un ancien combattant (Fonds du Souvenir)</field>
+        <field name="sequence">80</field>
+        <field name="kind">government</field>
+        <field name="layout">generic</field>
+        <field name="organization">Fonds du Souvenir, pour Anciens Combattants Canada</field>
+        <field name="recipient">government</field>
+        <field name="signed_by">La famille ou le salon</field>
+        <field name="applies_to">on_request</field>
+        <field name="url">https://www.lastpostfund.ca/</field>
+        <field name="description">Programme fédéral de funérailles et d'inhumation pour les anciens combattants admissibles.</field>
+    </record>
+    <record id="form_type_coroner_transport" model="ofunero.form.type">
+        <field name="name">Autorisation du coroner pour un transport hors Québec</field>
+        <field name="sequence">90</field>
+        <field name="kind">received</field>
+        <field name="organization">Bureau du coroner</field>
+        <field name="recipient">funeral_home</field>
+        <field name="signed_by">Le coroner</field>
+        <field name="applies_to">on_request</field>
+        <field name="url">https://www.quebec.ca/famille-et-soutien-aux-personnes/deces/que-faire/demarches-prioritaires/situation-particuliere/deces-hors-quebec-transport-dun-corps</field>
+        <field name="description">Le salon la demande avant de transporter le corps à l'extérieur du Québec. Joignez la copie reçue.</field>
+    </record>
+
+    <!-- The funeral home's own documents, signed in Ofunero -->
+    <record id="form_type_cremation_authorization" model="ofunero.form.type">
+        <field name="name">Autorisation de crémation</field>
+        <field name="sequence">100</field>
+        <field name="kind">ofunero</field>
+        <field name="layout">cremation_authorization</field>
+        <field name="recipient">funeral_home</field>
+        <field name="signed_by">Le répondant et le salon</field>
+        <field name="family_signs" eval="True"/>
+        <field name="director_signs" eval="True"/>
+        <field name="applies_to">cremation</field>
+        <field name="family_visible" eval="True"/>
+        <field name="description">Inscrire dans les précisions un stimulateur cardiaque ou un autre appareil retiré du corps.</field>
+        <field name="family_description">Votre accord écrit pour la crémation.</field>
+    </record>
+    <record id="form_type_ashes_release" model="ofunero.form.type">
+        <field name="name">Remise des cendres</field>
+        <field name="sequence">110</field>
+        <field name="kind">ofunero</field>
+        <field name="layout">ashes_release</field>
+        <field name="recipient">family</field>
+        <field name="signed_by">La personne qui reçoit les cendres et le salon</field>
+        <field name="family_signs" eval="True"/>
+        <field name="director_signs" eval="True"/>
+        <field name="applies_to">cremation</field>
+        <field name="family_visible" eval="True"/>
+        <field name="description">Signé à la remise. Inscrire l'urne ou le contenant dans les précisions.</field>
+        <field name="family_description">La preuve que vous avez reçu les cendres.</field>
+    </record>
+    <record id="form_type_personal_effects" model="ofunero.form.type">
+        <field name="name">Inventaire des effets personnels</field>
+        <field name="sequence">120</field>
+        <field name="kind">ofunero</field>
+        <field name="layout">personal_effects</field>
+        <field name="recipient">family</field>
+        <field name="signed_by">La personne qui reçoit les effets et le salon</field>
+        <field name="family_signs" eval="True"/>
+        <field name="director_signs" eval="True"/>
+        <field name="family_visible" eval="True"/>
+        <field name="description">Inscrire chaque effet dans les précisions, une ligne par effet (bijoux, lunettes, vêtements…).</field>
+        <field name="family_description">La liste des effets personnels qui vous ont été remis.</field>
+    </record>
+    <record id="form_type_embalming_authorization" model="ofunero.form.type">
+        <field name="name">Autorisation de thanatopraxie</field>
+        <field name="sequence">130</field>
+        <field name="kind">ofunero</field>
+        <field name="layout">embalming_authorization</field>
+        <field name="recipient">funeral_home</field>
+        <field name="signed_by">Le répondant</field>
+        <field name="family_signs" eval="True"/>
+        <field name="applies_to">on_request</field>
+        <field name="family_visible" eval="True"/>
+        <field name="description">Avant l'embaumement, si le corps est exposé.</field>
+        <field name="family_description">Votre accord écrit pour l'embaumement.</field>
+    </record>
+</odoo>

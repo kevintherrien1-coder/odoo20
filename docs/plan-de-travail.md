@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
 
 ### Fait
 
@@ -153,6 +153,14 @@ On commite après chaque étape. Tests :
   électronique vs « papier blanc » du règlement, signature dessinée), conditions de la société écrites
   au long (pas de lien `/terms`). Ajouté ensuite : « Faire signer sur place » (tablette pendant la
   rencontre, mêmes étapes), essayé sur S00612.
+
+- **Formulaires et rapports** (`funeral_forms`, 6 décembre, plan validé par Kevin : modèles simples,
+  formulaires du gouvernement pré-remplis) : liste du salon `ofunero.form.type` (13 formulaires
+  québécois en données `noupdate`), onglet « Formulaires » du dossier (`ofunero.form` : qui signe, état
+  calculé, PDF, remis ou transmis). Documents du salon (crémation, cendres, effets personnels,
+  thanatopraxie) signés sur place ou par le répondant dans l'espace famille, PDF gardé avec empreinte.
+  Formulaires du gouvernement jamais recopiés : fiche pré-remplie + lien officiel + copie numérisée.
+  Pas fait : avis d'un juriste sur le texte des modèles du salon.
 
 ### Reste à faire
 

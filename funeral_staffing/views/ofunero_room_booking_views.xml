@@ -63,4 +63,15 @@
             </filter>
         </field>
     </record>
+
+    <record id="ofunero_room_booking_action_transfer" model="ir.actions.act_window">
+        <field name="name">Transferts</field>
+        <field name="res_model">ofunero.room.booking</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_filter_confirmed': 1, 'search_default_filter_transfer': 1, 'search_default_filter_upcoming': 1, 'default_event_type': 'transfer'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun transfert à venir.</p>
+            <p>Le lieu d'un transfert est le lieu de prise en charge : hôpital, résidence ou domicile.</p>
+        </field>
+    </record>
 </odoo>

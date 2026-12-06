@@ -141,7 +141,7 @@ On commite après chaque étape. Tests :
 - **Carte des transports** (6 décembre, plan validé par Kevin) : `oca/web_leaflet_lib` (porté de
   19.0) et `oca/web_view_leaflet_map` (PR OCA 19.0 #485, refait en Owl 3), `base_geolocalize` ;
   `funeral_staffing` : types de lieu Hôpital, Résidence / CHSLD, Domicile, position GPS des lieux en
-  arrière-plan, bouton « Itinéraire » ; pont AGPL `funeral_map` (Salles > Horaire > Transports, carte
+  arrière-plan, bouton « Itinéraire » ; pont AGPL `funeral_map` (Opérations > Transports > Carte du jour, carte
   des transferts du jour). Vérifié à l'écran (Chrome sans tête, compte [TEST]). En production :
   fournisseur de fonds de carte dans `leaflet.tile_url`.
 

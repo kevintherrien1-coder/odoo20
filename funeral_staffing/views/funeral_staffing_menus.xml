@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="ofunero_shift_menu_root" name="Horaire" parent="funeral_room.ofunero_room_menu_root" sequence="15"/>
+    <!-- One app for the daily operations: transports, staff schedule, rooms.
+         The root of funeral_room becomes "Opérations" and its menus go under "Salles". -->
+    <menuitem id="funeral_room.ofunero_room_menu_root" name="Opérations" sequence="45"/>
+
+    <menuitem id="ofunero_transport_menu_root" name="Transports" parent="funeral_room.ofunero_room_menu_root" sequence="10"/>
+    <menuitem id="ofunero_transfer_menu" name="Transferts" parent="ofunero_transport_menu_root"
+              action="ofunero_room_booking_action_transfer" sequence="20"/>
+    <menuitem id="ofunero_vehicle_menu" name="Véhicules" parent="ofunero_transport_menu_root"
+              action="fleet.fleet_vehicle_action" sequence="30" groups="fleet.fleet_group_user"/>
+
+    <menuitem id="ofunero_shift_menu_root" name="Horaire" parent="funeral_room.ofunero_room_menu_root" sequence="20"/>
     <menuitem id="ofunero_shift_menu_mine" name="Mon horaire" parent="ofunero_shift_menu_root"
               action="ofunero_shift_action_mine" sequence="10"/>
     <menuitem id="ofunero_shift_menu_all" name="Tout le personnel" parent="ofunero_shift_menu_root"
@@ -9,4 +19,10 @@
               action="ofunero_shift_action_open" sequence="30"/>
     <menuitem id="ofunero_staff_role_menu" name="Rôles du personnel" parent="ofunero_shift_menu_root"
               action="ofunero_staff_role_action" sequence="90" groups="hr.group_hr_user"/>
+
+    <menuitem id="ofunero_room_menu_group" name="Salles" parent="funeral_room.ofunero_room_menu_root" sequence="30"/>
+    <menuitem id="funeral_room.ofunero_room_booking_menu" name="Réservations" action="funeral_room.ofunero_room_booking_action" parent="ofunero_room_menu_group" sequence="10"/>
+    <menuitem id="funeral_room.ofunero_room_menu" name="Salles" action="funeral_room.ofunero_room_action" parent="ofunero_room_menu_group" sequence="20"/>
+    <menuitem id="funeral_room.res_partner_menu_location" name="Lieux" action="funeral_room.res_partner_action_location" parent="ofunero_room_menu_group" sequence="30"/>
+    <menuitem id="funeral_room.ofunero_delivery_service_menu" name="Dessertes" action="funeral_room.ofunero_delivery_service_action" parent="ofunero_room_menu_group" sequence="40"/>
 </odoo>

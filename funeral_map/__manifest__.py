@@ -10,8 +10,8 @@ Carte des transports
 Pont vers la vue carte de l'OCA (``web_view_leaflet_map``, dans ``oca/``), à la
 place de la vue Map d'Enterprise :
 
-- menu Salles > Horaire > Transports : les transferts du jour sur la carte, au
-  lieu de prise en charge ;
+- menu Opérations > Transports > Carte du jour : les transferts du jour sur la
+  carte, au lieu de prise en charge ;
 - la bulle d'un point montre le défunt, l'heure, le lieu, le véhicule et
   l'équipe, avec le lien « Itinéraire » (Google Maps).
 

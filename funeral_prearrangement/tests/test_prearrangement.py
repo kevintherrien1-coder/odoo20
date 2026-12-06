@@ -54,7 +54,7 @@ class TestPrearrangement(PrearrangementCommon):
         self.assertAlmostEqual(order.amount_services_total, 1100)
         self.assertAlmostEqual(order.amount_goods_total, 550)
         self.assertAlmostEqual(order.amount_disbursements_total, 100)
-        self.assertAlmostEqual(order.amount_trust, 1485)  # 90 % of 1650, disbursements excluded
+        self.assertAlmostEqual(order.amount_trust, 1575)  # 90 % of every sum, disbursements included
         self.assertTrue(order.cancellation_free_until)
 
     def test_convert_to_at_need_keeps_signed_contract(self):

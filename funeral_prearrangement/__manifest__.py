@@ -1,6 +1,6 @@
 {
     'name': 'Préarrangements funéraires',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Sales/Sales',
     'summary': "Forfaits, contrats d'arrangements préalables et demande en ligne",
     'description': """
@@ -11,9 +11,9 @@ Préarrangements funéraires
 - Dossier funéraire de type « Préarrangement », converti au décès dans le même
   dossier (le contrat signé est joint au dossier en PDF).
 - Contrat : totaux des services, des biens et des débours, montant à déposer en
-  fidéicommis (90 % des sommes versées pour les biens et services, taxes
-  incluses) et droit d'annulation (Loi sur les arrangements préalables de
-  services funéraires et de sépulture, Québec).
+  fidéicommis (au moins 90 % de toute somme perçue, taxes incluses), mentions
+  obligatoires et formule de résolution (Loi sur les arrangements de services
+  funéraires et de sépulture, RLRQ c. A-23.001, et son règlement d'application).
 - Page publique ``/prearrangement`` : choix du forfait et des options, demande
   enregistrée en devis brouillon pour le conseiller.
     """,

@@ -13,7 +13,8 @@ class ProductTemplate(models.Model):
     funeral_item_type = fields.Selection(
         selection=FUNERAL_ITEM_TYPES,
         string="Type d'item funéraire",
-        help="Service ou bien : compté dans le montant à déposer en fidéicommis d'un "
-             "préarrangement. Débours de tiers : somme payée à un tiers pour le client "
-             "(cimetière, certificats), sans taxes de la maison et hors fidéicommis.",
+        help="Totaux séparés des biens et des services exigés au contrat. Débours de tiers : "
+             "somme payée à un tiers pour le client (cimetière, certificats), sans taxes de la "
+             "maison. Toutes les sommes perçues en préarrangement, débours compris, vont en "
+             "fidéicommis (art. 21).",
     )

@@ -2,8 +2,9 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
-# Share of the sums paid for goods and services that goes in trust
-# (Loi sur les arrangements préalables de services funéraires et de sépulture).
+# Minimum share of every sum collected under a pre-arrangement contract that goes
+# in trust: the seller may keep at most 10 % (Loi sur les arrangements de services
+# funéraires et de sépulture, art. 21).
 TRUST_RATE = 0.90
 # Days to cancel without penalty a contract concluded outside the establishment.
 OFF_PREMISES_CANCELLATION_DAYS = 30
@@ -31,8 +32,9 @@ class SaleOrder(models.Model):
         string='Total des débours de tiers', compute='_compute_funeral_totals')
     amount_trust = fields.Monetary(
         string='À déposer en fidéicommis', compute='_compute_funeral_totals',
-        help="90 % des sommes versées pour les biens et services, taxes incluses, à déposer "
-             "dans les 45 jours de leur perception. Montant indiqué pour un contrat payé en entier.")
+        help="Au moins 90 % de toute somme perçue en vertu du contrat (biens, services et débours, "
+             "taxes incluses), à déposer dans les 45 jours de chaque perception (art. 21). "
+             "Montant indiqué pour un contrat payé en entier.")
     cancellation_free_until = fields.Date(
         string='Annulation sans pénalité jusqu’au', compute='_compute_cancellation_free_until')
 
@@ -46,7 +48,11 @@ class SaleOrder(models.Model):
             order.amount_goods_total = totals['good']
             order.amount_disbursements_total = totals['disbursement']
             order.amount_trust = order.currency_id.round(
-                (totals['service'] + totals['good']) * TRUST_RATE) if order.currency_id else 0.0
+                sum(totals.values()) * order._get_trust_rate()) if order.currency_id else 0.0
+
+    def _get_trust_rate(self):
+        """Share of the sums collected that must be deposited in trust (hook)."""
+        return TRUST_RATE
 
     @api.depends('is_prearrangement', 'concluded_off_premises', 'signed_on', 'date_order')
     def _compute_cancellation_free_until(self):

@@ -76,3 +76,7 @@ class TestFuneralProject(PrearrangementCommon):
         self.assertEqual(booking.case_id, order.case_id)
         self.assertEqual(booking.name, 'Exposition')
         self.assertEqual(task.booking_count, 1)
+
+    def test_new_employee_gets_project_access(self):
+        employee = self.env['res.users'].create({'name': 'Nouvel employé', 'login': 'nouvel.employe.test'})
+        self.assertTrue(employee.has_group('project.group_project_user'))

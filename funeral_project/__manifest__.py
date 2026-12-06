@@ -1,6 +1,6 @@
 {
     'name': 'Tâches du dossier funéraire',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.1',
     'category': 'Services/Project',
     'summary': "Tâches créées par les items du contrat, liées au dossier, et réservations à planifier",
     'description': """
@@ -22,6 +22,7 @@ Repose sur l'app Projet (Community) et ``sale_project`` :
     'author': 'Ofunero',
     'depends': ['funeral_prearrangement', 'funeral_room', 'sale_project'],
     'data': [
+        'security/res_groups_data.xml',
         'views/project_task_views.xml',
         'views/project_project_views.xml',
         'views/ofunero_funeral_case_views.xml',

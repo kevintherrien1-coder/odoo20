@@ -49,7 +49,8 @@ def one(model, domain, values):
 
 def user(login, name, password, groups):
     record = env['res.users'].with_context(active_test=False).search([('login', '=', login)])  # noqa: F821
-    values = {'password': password, 'active': True}
+    values = {'password': password, 'active': True,
+              'group_ids': [Command.link(env.ref(group).id) for group in groups]}  # noqa: F821
     if not record:
         record = env['res.users'].with_context(no_reset_password=True).create({  # noqa: F821
             'name': name, 'login': login, 'email': login, 'lang': 'fr_CA' if env.ref(  # noqa: F821
@@ -69,7 +70,7 @@ def seed():
         'image_1920': picture('#7A5C2E', 'Portrait', (600, 720)),
     })
     user(STAFF_LOGIN, '[TEST] Employé du salon', keys['STAFF_PASSWORD'],
-         ['base.group_user', 'base.group_partner_manager'])
+         ['base.group_user', 'base.group_partner_manager', 'project.group_project_user'])
     family = user(FAMILY_LOGIN, '[TEST] Responsable famille', keys['FAMILY_PASSWORD'], ['base.group_portal'])
     one('ofunero.family.member',
         [('case_id', '=', deceased.id), ('partner_id', '=', family.partner_id.id)],

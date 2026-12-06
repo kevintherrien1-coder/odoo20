@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_funeral_trust" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.funeral.trust</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="funeral_prearrangement.view_order_form_inherit_funeral_prearrangement"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_trust_account" type="object" class="oe_stat_button" icon="account_balance"
+                        string="Fidéicommis" invisible="not is_prearrangement or state != 'sale'"
+                        groups="funeral_trust.group_trust_user"/>
+            </xpath>
+            <xpath expr="//page[@name='prearrangement']/group" position="after">
+                <group invisible="not is_prearrangement">
+                    <group string="Copie du contrat (art. 6)">
+                        <field name="copy_waived"/>
+                        <field name="copy_recipient_id" invisible="copy_waived"/>
+                    </group>
+                    <group string="Registre des contrats (r. 2, art. 7)">
+                        <field name="registry_consulted_date"/>
+                        <field name="registry_proof" filename="registry_proof_filename"/>
+                        <field name="registry_proof_filename" invisible="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_inherit_funeral_trust" model="ir.ui.view">
+        <field name="name">account.payment.form.inherit.funeral.trust</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='memo']" position="after">
+                <field name="trust_account_id" invisible="payment_type != 'inbound' or partner_type != 'customer'"
+                       readonly="state != 'draft'" groups="funeral_trust.group_trust_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_company_form_inherit_funeral_trust" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.funeral.trust</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_info']" position="after">
+                <page string="Fidéicommis" name="funeral_trust" groups="funeral_trust.group_trust_manager">
+                    <group>
+                        <group>
+                            <field name="trust_retention_rate"/>
+                            <field name="trust_default_days"/>
+                            <field name="trust_depositary_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_form_inherit_funeral_trust" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.form.inherit.funeral.trust</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_trust_accounts" type="object" class="oe_stat_button" icon="account_balance"
+                        string="Fidéicommis" invisible="not trust_account_ids"
+                        groups="funeral_trust.group_trust_user"/>
+                <field name="trust_account_ids" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

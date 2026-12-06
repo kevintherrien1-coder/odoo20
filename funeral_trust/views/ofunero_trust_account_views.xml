@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_trust_account_view_list" model="ir.ui.view">
+        <field name="name">ofunero.trust.account.view.list</field>
+        <field name="model">ofunero.trust.account</field>
+        <field name="arch" type="xml">
+            <list string="Registres de fidéicommis" decoration-danger="deposit_late"
+                  decoration-warning="state == 'default'" decoration-muted="state == 'closed'">
+                <field name="name"/>
+                <field name="conclusion_date"/>
+                <field name="buyer_id"/>
+                <field name="beneficiary_id" optional="show"/>
+                <field name="depositary_id" optional="hide"/>
+                <field name="contract_total" sum="Total"/>
+                <field name="amount_collected" sum="Total"/>
+                <field name="amount_to_deposit" sum="Total"/>
+                <field name="next_deposit_due" optional="show"/>
+                <field name="balance_total" sum="Total"/>
+                <field name="deposit_late" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'cooling_off'"
+                       decoration-success="state == 'active'" decoration-warning="state == 'default'"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_account_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.account.view.form</field>
+        <field name="model">ofunero.trust.account</field>
+        <field name="arch" type="xml">
+            <form string="Registre de fidéicommis">
+                <header>
+                    <button name="action_record_collection" type="object" string="Enregistrer un paiement"
+                            class="btn-primary" invisible="state not in ('active', 'default', 'executed')"/>
+                    <button name="action_plan_installments" type="object" string="Planifier les versements"
+                            invisible="state not in ('cooling_off', 'active', 'default')"/>
+                    <button name="action_open_furnished" type="object" string="Bien fourni avant le décès"
+                            invisible="state not in ('active', 'default')"/>
+                    <button name="action_open_modification" type="object" string="Modifier le prix"
+                            invisible="state not in ('cooling_off', 'active', 'default')"/>
+                    <button name="action_open_execution" type="object" string="Exécution au décès"
+                            invisible="state not in ('cooling_off', 'active', 'default')"/>
+                    <button name="action_open_resolution" type="object" string="Résoudre"
+                            invisible="state not in ('cooling_off', 'active', 'default')"/>
+                    <button name="action_mark_refund_paid" type="object" string="Remboursement versé"
+                            invisible="state != 'resolved' or refund_paid_date"/>
+                    <button name="action_mark_default" type="object" string="Mettre en défaut"
+                            invisible="state != 'active'"/>
+                    <button name="action_clear_default" type="object" string="Lever le défaut"
+                            invisible="state != 'default'"/>
+                    <button name="action_open_judgment" type="object" string="Retrait par jugement"
+                            groups="funeral_trust.group_trust_manager"
+                            invisible="state in ('closed', 'cooling_off')"/>
+                    <button name="action_close" type="object" string="Fermer"
+                            invisible="state not in ('resolved', 'executed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="cooling_off,active,executed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_order" type="object" class="oe_stat_button" icon="description"
+                                string="Contrat"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'cooling_off'">
+                        Conclu hors de l'établissement : aucun paiement ni bien fourni avant le
+                        <field name="cooling_off_end" class="fw-bold" readonly="1"/> inclus (art. 10 et 12).
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not deposit_late">
+                        Dépôt en retard : la somme devait être déposée dans les 45 jours de la perception
+                        (art. 21 ; amende de l'art. 61).
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="registry_consulted_date">
+                        Le registre des contrats n'a pas été consulté avant la conclusion (Règlement sur
+                        le registre, art. 7).
+                    </div>
+                    <group>
+                        <group string="Contrat">
+                            <field name="order_id" readonly="1"/>
+                            <field name="buyer_id"/>
+                            <field name="beneficiary_id"/>
+                            <field name="case_id"/>
+                            <field name="conclusion_date"/>
+                            <field name="off_premises"/>
+                            <field name="copy_received_date" invisible="not off_premises"/>
+                            <field name="cooling_off_end" invisible="not off_premises"/>
+                            <field name="cooling_off_waived_date" invisible="not off_premises"/>
+                            <field name="contract_total" readonly="1"/>
+                            <field name="retention_rate" groups="funeral_trust.group_trust_manager"/>
+                            <field name="depositary_id"/>
+                            <field name="lang"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Sommes">
+                            <field name="amount_collected"/>
+                            <field name="amount_refunded" invisible="not amount_refunded"/>
+                            <field name="amount_remaining"/>
+                            <field name="amount_deposit_required"/>
+                            <field name="amount_deposited"/>
+                            <field name="amount_to_deposit"/>
+                            <field name="next_deposit_due" invisible="not next_deposit_due"/>
+                            <field name="deposit_late" invisible="1"/>
+                            <field name="amount_withdrawn"/>
+                            <field name="balance_principal"/>
+                            <field name="balance_revenue"/>
+                            <field name="balance_total" class="fw-bold"/>
+                            <field name="furnished_amount" invisible="not furnished_amount"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Mouvements" name="movements">
+                            <field name="movement_ids" readonly="1">
+                                <list decoration-muted="state == 'draft'">
+                                    <field name="date"/>
+                                    <field name="movement_type"/>
+                                    <field name="name"/>
+                                    <field name="withdrawal_reason" optional="show"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="revenue_amount" optional="hide"/>
+                                    <field name="deposit_required" optional="show"/>
+                                    <field name="deposit_due_date" optional="show"/>
+                                    <field name="deposit_remaining" optional="show"/>
+                                    <field name="batch_id" optional="show"/>
+                                    <field name="state" widget="badge" decoration-warning="state == 'draft'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Versements" name="installments">
+                            <field name="installment_ids">
+                                <list editable="bottom" decoration-danger="state == 'late'"
+                                      decoration-success="state == 'paid'">
+                                    <field name="date_due"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="amount_paid" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Obligations légales" name="obligations">
+                            <group>
+                                <group string="Copie au tiers désigné (art. 6)">
+                                    <field name="copy_waived"/>
+                                    <field name="copy_recipient_id" invisible="copy_waived"/>
+                                    <field name="copy_due_date" invisible="copy_waived"/>
+                                    <field name="copy_sent_date" invisible="copy_waived"/>
+                                    <button name="action_mark_copy_sent" type="object" string="Copie transmise aujourd'hui"
+                                            class="btn-link" colspan="2" invisible="copy_waived or copy_sent_date"/>
+                                </group>
+                                <group string="Avis du dépositaire (art. 36)">
+                                    <field name="first_deposit_date"/>
+                                    <field name="depositary_notice_due"/>
+                                    <field name="depositary_notice_date"/>
+                                </group>
+                                <group string="Registre des contrats (r. 2)">
+                                    <field name="registry_consulted_date"/>
+                                    <field name="registry_proof" filename="registry_proof_filename"/>
+                                    <field name="registry_proof_filename" invisible="1"/>
+                                    <field name="registry_due_date"/>
+                                    <field name="registry_inscription_date"/>
+                                    <field name="registry_reference"/>
+                                    <field name="registry_fee"/>
+                                    <field name="registry_update_due" invisible="not registry_update_due"/>
+                                    <field name="registry_update_date" invisible="not registry_update_due"/>
+                                    <field name="registry_fee_refundable" invisible="not registry_fee_refundable"/>
+                                    <button name="action_mark_registry_updated" type="object"
+                                            string="Registre mis à jour aujourd'hui" class="btn-link" colspan="2"
+                                            invisible="not registry_update_due or registry_update_date"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Fournis avant le décès" name="furnished" invisible="not furnished_ids">
+                            <field name="furnished_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="delivery_mode"/>
+                                    <field name="price" sum="Total"/>
+                                    <field name="movement_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Résolution" name="resolution" invisible="not resolution_date">
+                            <group>
+                                <group>
+                                    <field name="resolution_date"/>
+                                    <field name="resolution_type"/>
+                                    <field name="resolution_reason"/>
+                                    <field name="transfer_company" invisible="resolution_reason != 'transfer'"/>
+                                </group>
+                                <group>
+                                    <field name="refund_amount"/>
+                                    <field name="refund_due_date"/>
+                                    <field name="refund_receipt" filename="refund_receipt_filename"/>
+                                    <field name="refund_receipt_filename" invisible="1"/>
+                                    <field name="refund_paid_date"/>
+                                    <field name="retained_by_seller"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Exécution au décès" name="execution" invisible="not executed_date">
+                            <group>
+                                <group>
+                                    <field name="executed_date"/>
+                                    <field name="death_attestation_number"/>
+                                    <field name="death_declaration_mode"/>
+                                    <field name="death_declaration_signer" invisible="death_declaration_mode != 'liquidator'"/>
+                                </group>
+                                <group>
+                                    <field name="death_claimed_amount"/>
+                                    <field name="estate_balance"/>
+                                </group>
+                            </group>
+                            <field name="death_furnished_description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_account_view_search" model="ir.ui.view">
+        <field name="name">ofunero.trust.account.view.search</field>
+        <field name="model">ofunero.trust.account</field>
+        <field name="arch" type="xml">
+            <search string="Registres de fidéicommis">
+                <field name="name"/>
+                <field name="buyer_id"/>
+                <field name="beneficiary_id"/>
+                <field name="depositary_id"/>
+                <filter name="filter_open" string="En cours"
+                        domain="[('state', 'in', ('cooling_off', 'active', 'default'))]"/>
+                <filter name="filter_to_deposit" string="À déposer" domain="[('amount_to_deposit', '>', 0)]"/>
+                <filter name="filter_deposit_late" string="Dépôt en retard" domain="[('deposit_late', '=', True)]"/>
+                <filter name="filter_default" string="En défaut" domain="[('state', '=', 'default')]"/>
+                <filter name="filter_registry" string="Registre à inscrire"
+                        domain="[('registry_inscription_date', '=', False), ('state', '!=', 'closed')]"/>
+                <separator/>
+                <filter name="filter_closed" string="Fermés" domain="[('state', '=', 'closed')]"/>
+                <group>
+                    <filter name="groupby_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="groupby_depositary" string="Dépositaire" context="{'group_by': 'depositary_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_account_action" model="ir.actions.act_window">
+        <field name="name">Registres de fidéicommis</field>
+        <field name="res_model">ofunero.trust.account</field>
+        <field name="view_mode">list,form,activity</field>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun contrat de préarrangement confirmé</p>
+            <p>Le registre d'un contrat s'ouvre quand le contrat de préarrangement est confirmé.</p>
+        </field>
+    </record>
+
+    <!-- Movements -->
+    <record id="ofunero_trust_movement_view_list" model="ir.ui.view">
+        <field name="name">ofunero.trust.movement.view.list</field>
+        <field name="model">ofunero.trust.movement</field>
+        <field name="arch" type="xml">
+            <list string="Mouvements de fidéicommis" create="0" edit="0" decoration-muted="state == 'draft'">
+                <field name="date"/>
+                <field name="account_id"/>
+                <field name="buyer_id"/>
+                <field name="movement_type"/>
+                <field name="name"/>
+                <field name="withdrawal_reason" optional="hide"/>
+                <field name="amount" sum="Total"/>
+                <field name="revenue_amount" optional="hide" sum="Total"/>
+                <field name="deposit_due_date" optional="show"/>
+                <field name="deposit_remaining" optional="show" sum="Total"/>
+                <field name="depositary_id" optional="hide"/>
+                <field name="batch_id" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'draft'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_movement_view_search" model="ir.ui.view">
+        <field name="name">ofunero.trust.movement.view.search</field>
+        <field name="model">ofunero.trust.movement</field>
+        <field name="arch" type="xml">
+            <search string="Mouvements">
+                <field name="account_id"/>
+                <field name="buyer_id"/>
+                <field name="batch_id"/>
+                <filter name="filter_collection" string="Perceptions" domain="[('movement_type', '=', 'collection')]"/>
+                <filter name="filter_deposit" string="Dépôts" domain="[('movement_type', '=', 'deposit')]"/>
+                <filter name="filter_withdrawal" string="Retraits" domain="[('movement_type', '=', 'withdrawal')]"/>
+                <separator/>
+                <filter name="filter_pending" string="Dépôt à faire" domain="[('deposit_pending', '=', True)]"/>
+                <filter name="filter_draft" string="À transmettre" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="groupby_type" string="Type" context="{'group_by': 'movement_type'}"/>
+                    <filter name="groupby_month" string="Mois" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_movement_action" model="ir.actions.act_window">
+        <field name="name">Mouvements de fidéicommis</field>
+        <field name="res_model">ofunero.trust.movement</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+</odoo>

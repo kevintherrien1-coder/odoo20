@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_funeral_trust_root" name="Fidéicommis" sequence="38"
+              groups="funeral_trust.group_trust_user"/>
+    <menuitem id="menu_funeral_trust_account" name="Contrats" parent="menu_funeral_trust_root"
+              action="ofunero_trust_account_action" sequence="10"/>
+    <menuitem id="menu_funeral_trust_movement" name="Mouvements" parent="menu_funeral_trust_root"
+              action="ofunero_trust_movement_action" sequence="20"/>
+    <menuitem id="menu_funeral_trust_batch" name="Bordereaux" parent="menu_funeral_trust_root"
+              action="ofunero_trust_batch_action" sequence="30" groups="funeral_trust.group_trust_manager"/>
+    <menuitem id="menu_funeral_trust_revenue" name="Revenus retenus (IPC)" parent="menu_funeral_trust_root"
+              action="ofunero_trust_revenue_action" sequence="40" groups="funeral_trust.group_trust_manager"/>
+    <menuitem id="menu_funeral_trust_config" name="Configuration" parent="menu_funeral_trust_root"
+              sequence="90" groups="funeral_trust.group_trust_manager"/>
+    <menuitem id="menu_funeral_trust_depositary" name="Dépositaires" parent="menu_funeral_trust_config"
+              action="ofunero_trust_depositary_action" sequence="10"/>
+</odoo>

@@ -1,0 +1,27 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_trust_depositary_user,ofunero.trust.depositary.user,ofunero.trust.depositary,group_trust_user,r,
+access_ofunero_trust_depositary_manager,ofunero.trust.depositary.manager,ofunero.trust.depositary,group_trust_manager,crud,
+access_ofunero_trust_account_user,ofunero.trust.account.user,ofunero.trust.account,group_trust_user,cru,
+access_ofunero_trust_account_manager,ofunero.trust.account.manager,ofunero.trust.account,group_trust_manager,crud,
+access_ofunero_trust_movement_user,ofunero.trust.movement.user,ofunero.trust.movement,group_trust_user,crud,
+access_ofunero_trust_installment_user,ofunero.trust.installment.user,ofunero.trust.installment,group_trust_user,crud,
+access_ofunero_trust_batch_user,ofunero.trust.batch.user,ofunero.trust.batch,group_trust_user,r,
+access_ofunero_trust_batch_manager,ofunero.trust.batch.manager,ofunero.trust.batch,group_trust_manager,crud,
+access_ofunero_trust_collection_wizard_user,ofunero.trust.collection.wizard.user,ofunero.trust.collection.wizard,group_trust_user,crud,
+access_ofunero_trust_installment_wizard_user,ofunero.trust.installment.wizard.user,ofunero.trust.installment.wizard,group_trust_user,crud,
+restrict_ofunero_trust_depositary_company,ofunero.trust.depositary.company,ofunero.trust.depositary,,crud,"[('company_id', 'in', company_ids)]"
+restrict_ofunero_trust_account_company,ofunero.trust.account.company,ofunero.trust.account,,crud,"[('company_id', 'in', company_ids)]"
+restrict_ofunero_trust_movement_company,ofunero.trust.movement.company,ofunero.trust.movement,,crud,"[('company_id', 'in', company_ids)]"
+restrict_ofunero_trust_batch_company,ofunero.trust.batch.company,ofunero.trust.batch,,crud,"[('company_id', 'in', company_ids)]"
+access_ofunero_trust_furnished_user,ofunero.trust.furnished.user,ofunero.trust.furnished,group_trust_user,crud,
+access_ofunero_trust_revenue_user,ofunero.trust.revenue.user,ofunero.trust.revenue,group_trust_user,r,
+access_ofunero_trust_revenue_manager,ofunero.trust.revenue.manager,ofunero.trust.revenue,group_trust_manager,crud,
+access_ofunero_trust_revenue_line_user,ofunero.trust.revenue.line.user,ofunero.trust.revenue.line,group_trust_user,r,
+access_ofunero_trust_revenue_line_manager,ofunero.trust.revenue.line.manager,ofunero.trust.revenue.line,group_trust_manager,crud,
+access_ofunero_trust_resolution_wizard_user,ofunero.trust.resolution.wizard.user,ofunero.trust.resolution.wizard,group_trust_user,crud,
+access_ofunero_trust_modification_wizard_user,ofunero.trust.modification.wizard.user,ofunero.trust.modification.wizard,group_trust_user,crud,
+access_ofunero_trust_furnished_wizard_user,ofunero.trust.furnished.wizard.user,ofunero.trust.furnished.wizard,group_trust_user,crud,
+access_ofunero_trust_execution_wizard_user,ofunero.trust.execution.wizard.user,ofunero.trust.execution.wizard,group_trust_user,crud,
+access_ofunero_trust_judgment_wizard_manager,ofunero.trust.judgment.wizard.manager,ofunero.trust.judgment.wizard,group_trust_manager,crud,
+access_ofunero_trust_depositary_change_wizard_manager,ofunero.trust.depositary.change.wizard.manager,ofunero.trust.depositary.change.wizard,group_trust_manager,crud,
+restrict_ofunero_trust_revenue_company,ofunero.trust.revenue.company,ofunero.trust.revenue,,crud,"[('company_id', 'in', company_ids)]"

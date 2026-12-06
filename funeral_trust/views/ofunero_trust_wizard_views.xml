@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_trust_collection_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.collection.wizard.form</field>
+        <field name="model">ofunero.trust.collection.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Enregistrer un paiement">
+                <group>
+                    <group>
+                        <field name="account_id" readonly="1"/>
+                        <field name="amount"/>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="journal_id"/>
+                        <field name="reference"/>
+                        <field name="deposit_required"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <p class="text-muted">La part à déposer en fidéicommis est due dans les 45 jours (art. 21).</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Enregistrer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_installment_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.installment.wizard.form</field>
+        <field name="model">ofunero.trust.installment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Planifier les versements">
+                <group>
+                    <field name="account_id" readonly="1"/>
+                    <field name="amount_total"/>
+                    <field name="count"/>
+                    <field name="interval"/>
+                    <field name="first_date"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <p class="text-muted">Remplace l'échéancier actuel. Les paiements déjà reçus sont appliqués aux premiers versements.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Planifier" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_resolution_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.resolution.wizard.form</field>
+        <field name="model">ofunero.trust.resolution.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Résoudre le contrat">
+                <group>
+                    <group>
+                        <field name="account_id" readonly="1"/>
+                        <field name="date"/>
+                        <field name="reason"/>
+                        <field name="transfer_company" invisible="reason != 'transfer'" required="reason == 'transfer'"/>
+                    </group>
+                    <group>
+                        <field name="resolution_type"/>
+                        <field name="refund_amount"/>
+                        <field name="retained_by_seller"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="attachment_ids" widget="many2many_binary" string="Avis ou formule de résolution"/>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    Remboursement dans les 45 jours de l'avis (art. 18). Avec pénalité, le vendeur garde la
+                    part qu'il n'a pas déposée et ses revenus (art. 17).
+                    <span invisible="reason not in ('default', 'transfer')">
+                        La loi ne prévoit pas ce motif : le calcul de l'art. 13 est appliqué par prudence.
+                        À valider avec un juriste.
+                    </span>
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Résoudre" class="btn-primary"
+                            confirm="Résoudre ce contrat ? Cette action est définitive."/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_modification_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.modification.wizard.form</field>
+        <field name="model">ofunero.trust.modification.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Modifier le prix du contrat">
+                <group>
+                    <field name="account_id" readonly="1"/>
+                    <field name="date"/>
+                    <field name="old_total"/>
+                    <field name="new_total"/>
+                    <field name="attachment_ids" widget="many2many_binary" string="Écrit qui modifie le contrat"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <p class="text-muted">
+                    Modifiez aussi les lignes du contrat. Si le prix baisse, l'acheteur est remboursé de ce qu'il a
+                    payé en trop et la somme est retirée du fidéicommis sur reçu (art. 31, 5°).
+                </p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Enregistrer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_furnished_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.furnished.wizard.form</field>
+        <field name="model">ofunero.trust.furnished.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bien ou service fourni avant le décès">
+                <group>
+                    <field name="account_id" readonly="1"/>
+                    <field name="description"/>
+                    <field name="price"/>
+                    <field name="date"/>
+                    <field name="delivery_mode"/>
+                    <field name="location" invisible="delivery_mode != 'reserved'"/>
+                    <field name="attachment_ids" widget="many2many_binary" string="Accusé signé ou preuve de réception de l'avis"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <p class="text-muted">
+                    Le PDF de l'accusé de réception ou de l'avis (art. 37) s'imprime à l'enregistrement.
+                </p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Enregistrer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_execution_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.execution.wizard.form</field>
+        <field name="model">ofunero.trust.execution.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exécution au décès">
+                <group>
+                    <group>
+                        <field name="account_id" readonly="1"/>
+                        <field name="date"/>
+                        <field name="attestation_number"/>
+                        <field name="declaration_mode"/>
+                        <field name="signer" invisible="declaration_mode != 'liquidator'"
+                               required="declaration_mode == 'liquidator'"/>
+                    </group>
+                    <group>
+                        <field name="balance_principal"/>
+                        <field name="claimed"/>
+                        <field name="estate_balance"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="description"/>
+                <group>
+                    <field name="attachment_ids" widget="many2many_binary" string="Écrit signé ou déclaration"/>
+                </group>
+                <p class="text-muted">
+                    La déclaration de retrait (art. 31, 6°) s'imprime à l'enregistrement.
+                </p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Enregistrer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_judgment_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.judgment.wizard.form</field>
+        <field name="model">ofunero.trust.judgment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Retrait ordonné par jugement">
+                <group>
+                    <field name="account_id" readonly="1"/>
+                    <field name="date"/>
+                    <field name="reference"/>
+                    <field name="amount"/>
+                    <field name="attachment_ids" widget="many2many_binary" string="Copie conforme du jugement"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Préparer le retrait" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_depositary_change_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.depositary.change.wizard.form</field>
+        <field name="model">ofunero.trust.depositary.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Changer de dépositaire">
+                <group>
+                    <field name="depositary_id" readonly="1"/>
+                    <field name="new_depositary_id"/>
+                    <field name="date"/>
+                    <field name="company_id" invisible="1"/>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    Les fonds sont transférés en totalité, en une seule fois, directement entre les deux
+                    dépositaires (art. 35 ; r. 1, art. 8 à 10). Imprimez d'abord le registre des fonds : il donne
+                    la liste des acheteurs et le solde de chacun à remettre au nouveau dépositaire.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Transférer" class="btn-primary"
+                            confirm="Transférer tous les contrats au nouveau dépositaire ?"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

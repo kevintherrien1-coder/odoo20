@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_trust_depositary_view_list" model="ir.ui.view">
+        <field name="name">ofunero.trust.depositary.view.list</field>
+        <field name="model">ofunero.trust.depositary</field>
+        <field name="arch" type="xml">
+            <list string="Dépositaires">
+                <field name="name"/>
+                <field name="account_number"/>
+                <field name="engagement_date"/>
+                <field name="account_count"/>
+                <field name="amount_to_deposit"/>
+                <field name="balance_total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_depositary_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.depositary.view.form</field>
+        <field name="model">ofunero.trust.depositary</field>
+        <field name="arch" type="xml">
+            <form string="Dépositaire">
+                <header>
+                    <button name="action_create_deposit_batch" type="object" string="Bordereau de dépôt"
+                            class="btn-primary" invisible="not amount_to_deposit"/>
+                    <button name="action_create_withdrawal_batch" type="object" string="Bordereau de retrait"/>
+                    <button name="%(funeral_trust.action_report_trust_fund)d" type="action"
+                            string="Registre des fonds (PDF)"/>
+                    <button name="action_change_depositary" type="object" string="Changer de dépositaire"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_accounts" type="object" class="oe_stat_button" icon="folder_open">
+                            <field name="account_count" widget="statinfo" string="Contrats"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" text="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Caisse Desjardins de Magog"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="engagement_date">
+                        Aucun dépôt avant que l'institution signe l'engagement conforme à l'annexe 2 de la
+                        loi (art. 20).
+                    </div>
+                    <group>
+                        <group string="Institution">
+                            <field name="partner_id"/>
+                            <field name="account_number"/>
+                            <field name="engagement_date"/>
+                            <field name="engagement_file" filename="engagement_filename"/>
+                            <field name="engagement_filename" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Fonds">
+                            <field name="amount_to_deposit"/>
+                            <field name="balance_principal"/>
+                            <field name="balance_revenue"/>
+                            <field name="balance_total" class="fw-bold"/>
+                        </group>
+                        <group string="Rapprochement">
+                            <field name="statement_date"/>
+                            <field name="statement_balance"/>
+                            <field name="statement_difference" decoration-danger="statement_difference != 0"/>
+                        </group>
+                        <group string="Comptabilité">
+                            <field name="journal_id"/>
+                            <field name="source_journal_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Revenus annuels" name="revenues">
+                            <field name="revenue_ids" readonly="1">
+                                <list>
+                                    <field name="year"/>
+                                    <field name="rate"/>
+                                    <field name="average_balance"/>
+                                    <field name="amount_retained"/>
+                                    <field name="amount_seller"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_depositary_action" model="ir.actions.act_window">
+        <field name="name">Dépositaires</field>
+        <field name="res_model">ofunero.trust.depositary</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajoutez l'institution financière qui reçoit les dépôts en fidéicommis</p>
+            <p>Banque ou caisse autorisée, qui signe l'engagement de l'annexe 2 de la loi avant le premier dépôt.</p>
+        </field>
+    </record>
+
+    <!-- Batches -->
+    <record id="ofunero_trust_batch_view_list" model="ir.ui.view">
+        <field name="name">ofunero.trust.batch.view.list</field>
+        <field name="model">ofunero.trust.batch</field>
+        <field name="arch" type="xml">
+            <list string="Bordereaux" create="0">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="depositary_id"/>
+                <field name="batch_type"/>
+                <field name="line_count"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'sent'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_batch_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.batch.view.form</field>
+        <field name="model">ofunero.trust.batch</field>
+        <field name="arch" type="xml">
+            <form string="Bordereau" create="0">
+                <header>
+                    <button name="action_send" type="object" string="Marquer transmis" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object" string="Confirmé par le dépositaire"
+                            class="btn-primary" invisible="state != 'sent'"
+                            confirm="Le dépositaire a confirmé ce bordereau ? Les mouvements seront définitifs."/>
+                    <button name="%(funeral_trust.action_report_trust_batch)d" type="action" string="Imprimer"/>
+                    <button name="action_cancel" type="object" string="Annuler" invisible="state == 'done'"
+                            confirm="Annuler ce bordereau ?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="depositary_id" readonly="1"/>
+                            <field name="batch_type" readonly="1"/>
+                            <field name="date" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="amount_total"/>
+                            <field name="revenue_total" invisible="batch_type != 'withdrawal'"/>
+                            <field name="move_id" invisible="not move_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="movement_ids" readonly="state == 'done'">
+                        <list create="0" editable="bottom">
+                            <field name="account_id" readonly="1"/>
+                            <field name="buyer_id"/>
+                            <field name="name" readonly="1"/>
+                            <field name="withdrawal_reason" readonly="1" optional="show"
+                                   column_invisible="parent.batch_type != 'withdrawal'"/>
+                            <field name="amount" sum="Total" readonly="parent.batch_type == 'withdrawal'"/>
+                            <field name="revenue_amount" readonly="1" column_invisible="parent.batch_type != 'withdrawal'"/>
+                            <field name="attachment_ids" widget="many2many_binary" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_batch_action" model="ir.actions.act_window">
+        <field name="name">Bordereaux</field>
+        <field name="res_model">ofunero.trust.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun bordereau</p>
+            <p>Créez un bordereau de dépôt ou de retrait depuis la fiche du dépositaire.</p>
+        </field>
+    </record>
+
+    <!-- Yearly revenue -->
+    <record id="ofunero_trust_revenue_view_list" model="ir.ui.view">
+        <field name="name">ofunero.trust.revenue.view.list</field>
+        <field name="model">ofunero.trust.revenue</field>
+        <field name="arch" type="xml">
+            <list string="Revenus retenus">
+                <field name="year"/>
+                <field name="depositary_id"/>
+                <field name="rate"/>
+                <field name="average_balance"/>
+                <field name="amount_retained"/>
+                <field name="amount_seller"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_revenue_view_form" model="ir.ui.view">
+        <field name="name">ofunero.trust.revenue.view.form</field>
+        <field name="model">ofunero.trust.revenue</field>
+        <field name="arch" type="xml">
+            <form string="Revenus retenus">
+                <header>
+                    <button name="action_compute" type="object" string="Calculer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" type="object" string="Répartir" invisible="state != 'draft' or not line_ids"
+                            confirm="Ajouter la part retenue à chaque contrat ?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <p class="text-muted">
+                        Chaque année, entre le 15 et le 31 mars, le dépositaire retient en fidéicommis une
+                        part des revenus égale à la hausse de l'IPC appliquée au solde annuel moyen de
+                        l'année précédente (art. 27 et 28). Elle s'ajoute au prorata aux sommes de chaque
+                        acheteur (art. 29) ; le reste des revenus appartient au vendeur (art. 30).
+                    </p>
+                    <group>
+                        <group string="Indice des prix à la consommation">
+                            <field name="depositary_id" readonly="state == 'done'"/>
+                            <field name="year" readonly="state == 'done'"/>
+                            <field name="cpi_previous" readonly="state == 'done'"/>
+                            <field name="cpi_current" readonly="state == 'done'"/>
+                            <field name="rate"/>
+                            <field name="calculation_date" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Montants">
+                            <field name="average_balance" readonly="state == 'done'"/>
+                            <field name="amount_retained"/>
+                            <field name="revenue_earned" readonly="state == 'done'"/>
+                            <field name="amount_seller"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="account_id"/>
+                            <field name="buyer_id"/>
+                            <field name="balance" sum="Total"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_trust_revenue_action" model="ir.actions.act_window">
+        <field name="name">Revenus retenus (IPC)</field>
+        <field name="res_model">ofunero.trust.revenue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

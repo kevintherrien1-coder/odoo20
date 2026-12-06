@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Art. 7, 8° and art. 6: person who receives a copy, or the buyer's signed waiver. -->
+    <template id="prearrangement_contract_terms_inherit_funeral_trust"
+              inherit_id="funeral_prearrangement.prearrangement_contract_terms">
+        <xpath expr="//div[@name='copy_recipient']" position="inside">
+            <div class="mt-2" t-if="order.copy_waived">
+                L'acheteur préfère ne désigner personne pour recevoir une copie du contrat.
+                Signature de l'acheteur : ______________________________
+            </div>
+            <div class="mt-2" t-elif="order.copy_recipient_id">
+                <strong>Copie du contrat transmise à :</strong>
+                <span t-field="order.copy_recipient_id"
+                      t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True, 'separator': ', '}"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

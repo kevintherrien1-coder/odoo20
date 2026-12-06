@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_trust_batch_deposit" model="ir.sequence">
+        <field name="name">Bordereau de dépôt en fidéicommis</field>
+        <field name="code">ofunero.trust.batch.deposit</field>
+        <field name="prefix">FID-D/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_trust_batch_withdrawal" model="ir.sequence">
+        <field name="name">Bordereau de retrait en fidéicommis</field>
+        <field name="code">ofunero.trust.batch.withdrawal</field>
+        <field name="prefix">FID-R/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,9 +1,9 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 5 décembre 2026 (à lire en premier)
+## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_website_demo`.
 
 ### Fait
 
@@ -96,6 +96,18 @@ On commite après chaque étape. Tests :
   photos restent dans l'album (`/album`). Rôles affichés : « Tout faire (responsable) »,
   « Aider : voir et ajouter des photos », « Regarder seulement ». Police Inter (locale) plutôt
   qu'Atkinson Hyperlegible, faute de version locale.
+
+- **Fidéicommis des préarrangements** (6 décembre, `funeral_trust` 20.0.1.0.0, plan validé par
+  Kevin : [plan-fiducie.md](plan-fiducie.md)) : registre par contrat, perceptions (paiement Odoo
+  ou saisie), part à déposer et échéance de 45 jours, versements et défaut, bordereaux de dépôt
+  et de retrait (art. 24), délai de 30 jours sans paiement hors établissement, résolution,
+  modification, bien fourni avant le décès, exécution au décès, jugement, revenus IPC
+  (art. 27-30), changement de dépositaire, registre des fonds, activités des délais légaux.
+  `funeral_prearrangement` 20.0.1.1.0 : débours en fidéicommis (décision de Kevin du
+  6 décembre, art. 21), mentions obligatoires du règlement mot pour mot, formule de résolution.
+  Pas fait : présentation matérielle du contrat (r. 1, art. 1-3 : Times 12 points, papier blanc,
+  « VOIR VERSO »), inscription au registre de l'OPC (manuelle, aucune API connue), contrats de
+  sépulture, validation par un juriste (défaut de paiement, solde au décès, transfert).
 
 ### Reste à faire
 

@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_trust_batch" model="ir.actions.report">
+        <field name="name">Bordereau pour le dépositaire</field>
+        <field name="model">ofunero.trust.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_trust.report_trust_batch</field>
+        <field name="print_report_name">'Bordereau %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_ofunero_trust_batch"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_trust_statement" model="ir.actions.report">
+        <field name="name">Relevé du fidéicommis</field>
+        <field name="model">ofunero.trust.account</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_trust.report_trust_statement</field>
+        <field name="print_report_name">'Releve fideicommis %s' % object.name</field>
+        <field name="binding_model_id" ref="model_ofunero_trust_account"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_trust_death_declaration" model="ir.actions.report">
+        <field name="name">Déclaration de retrait au décès</field>
+        <field name="model">ofunero.trust.account</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_trust.report_trust_death_declaration</field>
+        <field name="print_report_name">'Declaration de retrait %s' % object.name</field>
+        <field name="binding_model_id" ref="model_ofunero_trust_account"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_trust_furnished" model="ir.actions.report">
+        <field name="name">Accusé de réception ou avis (art. 37)</field>
+        <field name="model">ofunero.trust.furnished</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_trust.report_trust_furnished</field>
+        <field name="print_report_name">'Bien fourni %s' % object.account_id.name</field>
+        <field name="binding_model_id" ref="model_ofunero_trust_furnished"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_trust_fund" model="ir.actions.report">
+        <field name="name">Registre des fonds en fidéicommis</field>
+        <field name="model">ofunero.trust.depositary</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_trust.report_trust_fund</field>
+        <field name="print_report_name">'Registre des fonds %s' % object.name</field>
+        <field name="binding_model_id" ref="model_ofunero_trust_depositary"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Bordereau, art. 24 -->
+    <template id="report_trust_batch">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="batch">
+                <t t-call="web.external_layout">
+                    <t t-set="first_accounts" t-value="batch._get_first_deposit_accounts()"/>
+                    <div class="page">
+                        <h3>
+                            <t t-if="batch.batch_type == 'deposit'">Bordereau de dépôt en fidéicommis</t>
+                            <t t-else="">Demande de retrait en fidéicommis</t>
+                            <span t-field="batch.name"/>
+                        </h3>
+                        <p>
+                            Dépositaire : <strong t-field="batch.depositary_id.name"/>
+                            <t t-if="batch.depositary_id.account_number">, compte <span t-field="batch.depositary_id.account_number"/></t><br/>
+                            Date : <span t-field="batch.date"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Contrat</th>
+                                    <th>Acheteur</th>
+                                    <th>Adresse</th>
+                                    <th t-if="batch.batch_type == 'withdrawal'">Motif</th>
+                                    <th t-if="batch.batch_type == 'deposit'">Langue du contrat</th>
+                                    <th class="text-end">Montant</th>
+                                    <th t-if="batch.batch_type == 'withdrawal'" class="text-end">Revenus libérés</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="batch.movement_ids" t-as="move">
+                                    <td t-out="move.account_id.name"/>
+                                    <td t-out="move.account_id.buyer_id.name"/>
+                                    <td>
+                                        <span t-field="move.account_id.buyer_id"
+                                              t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True, 'separator': ', '}"/>
+                                    </td>
+                                    <td t-if="batch.batch_type == 'withdrawal'"><span t-field="move.withdrawal_reason"/></td>
+                                    <td t-if="batch.batch_type == 'deposit'">
+                                        <span t-if="move.account_id in first_accounts" t-field="move.account_id.lang"/>
+                                    </td>
+                                    <td class="text-end"><span t-field="move.amount"/></td>
+                                    <td t-if="batch.batch_type == 'withdrawal'" class="text-end"><span t-field="move.revenue_amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td t-att-colspan="4">Total</td>
+                                    <td class="text-end"><span t-field="batch.amount_total"/></td>
+                                    <td t-if="batch.batch_type == 'withdrawal'" class="text-end"><span t-field="batch.revenue_total"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="small text-muted">
+                            Liste produite en vertu de l'article 24 de la Loi sur les arrangements de services
+                            funéraires et de sépulture. La langue du contrat est indiquée au premier dépôt fait pour
+                            un acheteur.
+                            <t t-if="batch.batch_type == 'withdrawal'">Les pièces exigées par l'article 31 sont jointes.</t>
+                        </p>
+                        <div class="row mt-5">
+                            <div class="col-6">Pour le vendeur : ______________________________</div>
+                            <div class="col-6">Reçu par le dépositaire : ______________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Statement of one contract -->
+    <template id="report_trust_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="account">
+                <t t-call="web.external_layout">
+                    <t t-set="address">
+                        <div t-field="account.buyer_id"
+                             t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                    </t>
+                    <div class="page">
+                        <h3>Relevé des sommes en fidéicommis</h3>
+                        <p>
+                            Contrat d'arrangements préalables n<sup>o</sup> <strong t-field="account.name"/>,
+                            conclu le <span t-field="account.conclusion_date"/>.<br/>
+                            Bénéficiaire : <span t-field="account.beneficiary_id.name"/><br/>
+                            Dépositaire : <span t-out="account.depositary_id.name or '-'"/><br/>
+                            En date du <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Date</th><th>Mouvement</th><th>Libellé</th><th class="text-end">Montant</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="account.movement_ids.filtered(lambda m: m.state == 'done').sorted('date')" t-as="move">
+                                    <td><span t-field="move.date"/></td>
+                                    <td><span t-field="move.movement_type"/></td>
+                                    <td t-out="move.name"/>
+                                    <td class="text-end"><span t-field="move.amount"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm w-50 ms-auto">
+                            <tr><td>Prix total du contrat</td><td class="text-end"><span t-field="account.contract_total"/></td></tr>
+                            <tr><td>Total perçu</td><td class="text-end"><span t-field="account.amount_collected"/></td></tr>
+                            <tr><td>Déposé en fidéicommis</td><td class="text-end"><span t-field="account.amount_deposited"/></td></tr>
+                            <tr><td>Revenus retenus (IPC)</td><td class="text-end"><span t-field="account.revenue_retained"/></td></tr>
+                            <tr><td>Retraits</td><td class="text-end"><span t-out="account.amount_withdrawn + account.revenue_released" t-options="{'widget': 'monetary', 'display_currency': account.currency_id}"/></td></tr>
+                            <tr class="fw-bold"><td>Solde en fidéicommis</td><td class="text-end"><span t-field="account.balance_total"/></td></tr>
+                            <tr><td>Reste à payer</td><td class="text-end"><span t-field="account.amount_remaining"/></td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Withdrawal at the death, art. 31, 6° and r. 1, art. 12 -->
+    <template id="report_trust_death_declaration">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="account">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Déclaration du vendeur pour un retrait au décès</h3>
+                        <p>
+                            Au dépositaire : <strong t-out="account.depositary_id.name or '-'"/>
+                            <t t-if="account.depositary_id.account_number">, compte <span t-field="account.depositary_id.account_number"/></t>
+                        </p>
+                        <p>
+                            Je, soussigné(e), représentant <strong t-field="account.company_id.name"/>, vendeur,
+                            déclare que :
+                        </p>
+                        <ol>
+                            <li>je détiens une attestation du bulletin de décès de
+                                <strong t-field="account.beneficiary_id.name"/>, visée à l'article 46 de la Loi sur la
+                                santé publique, portant le numéro <strong t-field="account.death_attestation_number"/> ;</li>
+                            <li>les biens et les services suivants, prévus au contrat n<sup>o</sup>
+                                <strong t-field="account.name"/> conclu le <span t-field="account.conclusion_date"/>
+                                avec <span t-field="account.buyer_id.name"/>, ont été fournis par suite du décès :
+                                <div class="mt-2 mb-2" style="white-space: pre-line;" t-out="account.death_furnished_description"/>
+                            </li>
+                            <li>je réclame la somme de <strong t-field="account.death_claimed_amount"/>, en vertu du
+                                paragraphe 6° de l'article 31 de la Loi sur les arrangements de services funéraires et
+                                de sépulture, avec les revenus retenus qui s'y rattachent (art. 32).</li>
+                        </ol>
+                        <t t-if="account.death_declaration_mode == 'sworn'">
+                            <div class="row mt-5">
+                                <div class="col-6">Signature du vendeur : ______________________</div>
+                                <div class="col-6">Date : ______________________</div>
+                            </div>
+                            <p class="mt-4">Déclaré solennellement devant moi, à ______________, le ______________.</p>
+                            <p class="mt-4">______________________________ Commissaire à l'assermentation</p>
+                        </t>
+                        <t t-else="">
+                            <div class="row mt-5">
+                                <div class="col-6">Signature du vendeur : ______________________</div>
+                                <div class="col-6">Date : ______________________</div>
+                            </div>
+                            <h4 class="mt-5">Écrit attestant que les biens et services ont été fournis</h4>
+                            <p>
+                                Je, <strong t-field="account.death_declaration_signer"/>, liquidateur de la succession ou
+                                proche de la personne décédée avec qui ont été réglés les détails d'exécution du contrat,
+                                atteste que les biens et les services décrits ci-dessus ont été fournis
+                                (Règlement d'application, art. 12).
+                            </p>
+                            <div class="row mt-5">
+                                <div class="col-6">Signature : ______________________</div>
+                                <div class="col-6">Date : ______________________</div>
+                            </div>
+                            <p class="small text-muted mt-3">Joindre une copie du contrat.</p>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Good or service furnished before the death, art. 37 -->
+    <template id="report_trust_furnished">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="item">
+                <t t-call="web.external_layout">
+                    <t t-set="address">
+                        <div t-field="item.account_id.buyer_id"
+                             t-options="{'widget': 'contact', 'fields': ['name', 'address'], 'no_marker': True}"/>
+                    </t>
+                    <div class="page">
+                        <h3 t-if="item.delivery_mode == 'possession'">Accusé de réception</h3>
+                        <h3 t-else="">Avis à l'acheteur</h3>
+                        <p>Contrat d'arrangements préalables n<sup>o</sup> <strong t-field="item.account_id.name"/></p>
+                        <table class="table table-sm">
+                            <tr><td><t t-if="item.delivery_mode == 'service'">Service</t><t t-else="">Bien</t> fourni</td><td t-out="item.name"/></tr>
+                            <tr><td>Prix au contrat</td><td><span t-field="item.price"/></td></tr>
+                            <tr><td>Fourni le</td><td><span t-field="item.date"/></td></tr>
+                            <tr t-if="item.delivery_mode == 'reserved'"><td>Identification et endroit où il est disponible</td><td t-out="item.location or ''"/></tr>
+                        </table>
+                        <t t-if="item.delivery_mode == 'possession'">
+                            <p>J'atteste avoir reçu le bien décrit ci-dessus.</p>
+                            <div class="row mt-5">
+                                <div class="col-6">Signature de l'acheteur : ______________________</div>
+                                <div class="col-6">Date : ______________________</div>
+                            </div>
+                        </t>
+                        <p t-else="">
+                            <t t-if="item.delivery_mode == 'reserved'">Ce bien est identifié et réservé pour vous ; vous
+                                pouvez en prendre possession sur demande.</t>
+                            <t t-else="">Ce service vous a été fourni.</t>
+                        </p>
+                        <p class="small text-muted mt-4">Article 37 de la Loi sur les arrangements de services
+                            funéraires et de sépulture.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Funds register, for the OPC (art. 84) or a transfer of depositary (r. 1, art. 9) -->
+    <template id="report_trust_fund">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="depositary">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Registre des fonds en fidéicommis</h3>
+                        <p>
+                            Dépositaire : <strong t-field="depositary.name"/>
+                            <t t-if="depositary.account_number">, compte <span t-field="depositary.account_number"/></t><br/>
+                            En date du <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/>
+                        </p>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Contrat</th><th>Acheteur</th><th>Adresse</th><th>État</th>
+                                    <th class="text-end">Perçu</th><th class="text-end">À déposer</th>
+                                    <th class="text-end">Capital</th><th class="text-end">Revenus</th><th class="text-end">Solde</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="depositary.account_ids.filtered(lambda a: a.state != 'closed')" t-as="account">
+                                    <td t-out="account.name"/>
+                                    <td t-out="account.buyer_id.name"/>
+                                    <td><span t-field="account.buyer_id"
+                                              t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True, 'separator': ', '}"/></td>
+                                    <td><span t-field="account.state"/></td>
+                                    <td class="text-end"><span t-field="account.amount_collected"/></td>
+                                    <td class="text-end"><span t-field="account.amount_to_deposit"/></td>
+                                    <td class="text-end"><span t-field="account.balance_principal"/></td>
+                                    <td class="text-end"><span t-field="account.balance_revenue"/></td>
+                                    <td class="text-end"><span t-field="account.balance_total"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="5">Total</td>
+                                    <td class="text-end"><span t-field="depositary.amount_to_deposit"/></td>
+                                    <td class="text-end"><span t-field="depositary.balance_principal"/></td>
+                                    <td class="text-end"><span t-field="depositary.balance_revenue"/></td>
+                                    <td class="text-end"><span t-field="depositary.balance_total"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

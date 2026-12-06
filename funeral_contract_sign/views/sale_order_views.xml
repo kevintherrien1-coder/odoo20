@@ -9,6 +9,9 @@
                 <button string="Signer pour le salon" name="action_open_seller_sign" type="object"
                         class="btn-primary" invisible="contract_sign_state != 'seller'"
                         help="Le salon signe le contrat avant de l'envoyer à l'acheteur (LPC art. 27)."/>
+                <button string="Faire signer sur place" name="action_open_onsite_sign" type="object"
+                        invisible="contract_sign_state != 'buyer'"
+                        help="L'acheteur lit et signe le contrat sur cet appareil (une tablette pendant la rencontre), sans attendre le courriel."/>
             </xpath>
             <xpath expr="//header/button[@id='quotation_send_primary']" position="attributes">
                 <attribute name="invisible">state != 'draft' or contract_sign_state == 'seller'</attribute>
@@ -31,6 +34,7 @@
                             <field name="signed_by"/>
                             <field name="signed_on"/>
                             <field name="double_sent_date"/>
+                            <field name="buyer_signed_on_site_by" invisible="not buyer_signed_on_site_by"/>
                             <field name="copy_waiver_signature" widget="image" readonly="1"
                                    invisible="not copy_waiver_signature" options="{'size': [0, 90]}"/>
                         </group>

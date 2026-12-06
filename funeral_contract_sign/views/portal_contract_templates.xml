@@ -47,6 +47,9 @@
     <template id="portal_contract" name="Contrat : signer en ligne">
         <t t-call="funeral_portal.portal_family_screen">
             <t t-set="state" t-value="contract['sign_state']"/>
+            <p t-if="is_on_site" class="o_funeral_contract_on_site" role="note">
+                Signature sur place, sur l'appareil du salon.
+            </p>
 
             <!-- A relative or an employee: only the buyer signs. -->
             <t t-if="not is_buyer">
@@ -312,6 +315,13 @@
                 <h1 class="o_funeral_portal_title">Le contrat n'est pas encore prêt</h1>
                 <p class="o_funeral_portal_text">Le salon le prépare. Vous recevrez un courriel quand il sera prêt à signer.</p>
             </t>
+
+            <!-- Signed on the spot: the employee takes the device back. -->
+            <a t-if="is_on_site" t-attf-href="#{contract_url}/sur-place/fin"
+               t-att-class="'o_funeral_portal_primary' if state != 'buyer' else 'o_funeral_portal_secondary'">
+                <t t-if="state == 'buyer'">Arrêter et rendre l'appareil au salon</t>
+                <t t-else="">Terminé : rendre l'appareil au salon</t>
+            </a>
         </t>
     </template>
 </odoo>

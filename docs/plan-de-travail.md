@@ -151,7 +151,8 @@ On commite après chaque étape. Tests :
   suite, 30 jours à partir de là, avis de résolution en ligne (art. 11, 14, 15). PDF en Times 12 pt.
   Essayé de bout en bout sur la commande [TEST] S00536. Pas fait : avis d'un juriste (contrat
   électronique vs « papier blanc » du règlement, signature dessinée), conditions de la société écrites
-  au long (pas de lien `/terms`).
+  au long (pas de lien `/terms`). Ajouté ensuite : « Faire signer sur place » (tablette pendant la
+  rencontre, mêmes étapes), essayé sur S00612.
 
 ### Reste à faire
 

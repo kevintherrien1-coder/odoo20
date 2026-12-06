@@ -77,7 +77,8 @@ def seed():
         'image_1920': picture('#7A5C2E', 'Portrait', (600, 720)),
     })
     user(STAFF_LOGIN, '[TEST] Employé du salon', keys['STAFF_PASSWORD'],
-         ['base.group_user', 'base.group_partner_manager', 'project.group_project_user'])
+         ['base.group_user', 'base.group_partner_manager', 'project.group_project_user',
+          'sales_team.group_sale_salesman_all_leads'])
     family = user(FAMILY_LOGIN, '[TEST] Responsable famille', keys['FAMILY_PASSWORD'], ['base.group_portal'])
     one('ofunero.family.member',
         [('case_id', '=', deceased.id), ('partner_id', '=', family.partner_id.id)],

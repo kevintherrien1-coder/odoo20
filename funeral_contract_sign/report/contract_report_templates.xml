@@ -85,6 +85,7 @@
                 <div t-if="order.signed_on">
                     Le <span t-field="order.signed_on" t-options="{'widget': 'date'}"/>
                     <t t-if="order.electronic_consent_date">, par voie électronique avec son autorisation</t>
+                    <t t-if="order.buyer_signed_on_site_by">, sur place</t>
                 </div>
             </div>
         </div>

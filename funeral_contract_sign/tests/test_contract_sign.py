@@ -257,3 +257,43 @@ class TestContractSign(HttpCase):
         if french:
             self.buyer.lang = 'en_US'
             self.assertTrue(self.at_need_order._get_contract_lang().startswith('fr'), "LPC art. 26: in French.")
+
+    # On the spot, on the funeral home's device
+
+    def test_buyer_signs_on_the_spot(self):
+        order = self.at_need_order
+        with self.assertRaises(UserError, msg="The funeral home signs first (LPC art. 27)."):
+            order.with_user(self.salesman).action_open_onsite_sign()
+        self._seller_sign(order)
+        action = order.with_user(self.salesman).action_open_onsite_sign()
+        self.assertEqual(action['url'], self._url(order, '/sur-place'))
+        self.authenticate('conseiller', 'conseiller-password')
+        response = self.url_open(action['url'])
+        self.assertTrue(response.url.endswith(self._url(order)))
+        self.assertIn('Signature sur place', response.text)
+        self.assertIn('Votre contrat est prêt', response.text)
+        # The same steps as online: the buyer consents to the electronic form first.
+        result = self.make_jsonrpc_request(self._url(order, '/signer'), {'name': 'Jean Acheteur', 'signature': SIGNATURE})
+        self.assertIn('error', result)
+        self._post(order, '/consentement', choix='oui', email='jean@example.com')
+        self.make_jsonrpc_request(self._url(order, '/signer'), {'name': 'Jean Acheteur', 'signature': SIGNATURE})
+        self.assertEqual(order.state, 'sale')
+        self.assertEqual(order.buyer_signed_on_site_by, self.salesman)
+        self.assertTrue(order.double_sent_date)
+        self.assertIn('rendre l', self.url_open(self._url(order)).text)
+        # The device goes back to the employee: it no longer acts as the buyer.
+        response = self.url_open(self._url(order, '/sur-place/fin'), allow_redirects=False)
+        self.assertIn('/odoo/sale.order/%d' % order.id, response.headers['Location'])
+        with mute_logger('odoo.http'):
+            response = self.url_open(self._url(order, '/telecharger'))
+        self.assertEqual(response.status_code, 404)
+
+    def test_only_the_funeral_home_opens_the_spot_signature(self):
+        self._seller_sign(self.at_need_order)
+        self.authenticate('proche', 'proche-password')
+        with mute_logger('odoo.http'):
+            response = self.url_open(self._url(self.at_need_order, '/sur-place'))
+        self.assertEqual(response.status_code, 404)
+        with mute_logger('odoo.http'):
+            response = self._post(self.at_need_order, '/consentement', choix='oui', email='marie@example.com')
+        self.assertEqual(response.status_code, 404)

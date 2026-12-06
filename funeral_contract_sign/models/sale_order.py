@@ -56,6 +56,9 @@ class SaleOrder(models.Model):
     # Proof of the buyer's signature
     buyer_sign_ip = fields.Char(string='Adresse IP de signature', copy=False, readonly=True)
     buyer_sign_user_agent = fields.Char(string='Navigateur de signature', copy=False, readonly=True)
+    buyer_signed_on_site_by = fields.Many2one(
+        'res.users', string='Signé sur place avec', copy=False, readonly=True,
+        help="Employé qui a remis l'appareil du salon à l'acheteur pour qu'il signe sur place.")
     signed_attachment_id = fields.Many2one(
         'ir.attachment', string='Contrat signé (PDF)', copy=False, readonly=True)
     signed_pdf_checksum = fields.Char(
@@ -199,6 +202,24 @@ class SaleOrder(models.Model):
         self.with_context(funeral_contract_keep_seller_signature=True).write(values)
         self.message_post(body=self.env._("Contrat signé pour le salon par %s.", name))
 
+    def action_open_onsite_sign(self):
+        """Open the buyer's signing screens on this device, for the buyer to sign
+        on the spot (a tablet during the meeting): the same screens and steps as
+        from the emailed link."""
+        self.ensure_one()
+        if self.contract_sign_state == 'seller':
+            raise UserError(self.env._(
+                "Signez le contrat pour le salon avant de le faire signer : le commerçant signe en "
+                "premier (Loi sur la protection du consommateur, art. 27)."))
+        if self.contract_sign_state != 'buyer':
+            raise UserError(self.env._("Ce contrat ne peut pas être signé en ce moment."))
+        self._portal_ensure_token()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/my/contrat/%d/sur-place' % self.id,
+            'target': 'self',
+        }
+
     # ------------------------------------------------------------------
     # The buyer, from the portal (the record is sudo-ed by the controller)
     # ------------------------------------------------------------------
@@ -256,8 +277,12 @@ class SaleOrder(models.Model):
             return 'renonciation'
         return ''
 
-    def _sign_as_buyer(self, name, signature, ip=None, user_agent=None):
-        """Sign, conclude the contract (LPC art. 30) and send its double (art. 32)."""
+    def _sign_as_buyer(self, name, signature, ip=None, user_agent=None, on_site_user=None):
+        """Sign, conclude the contract (LPC art. 30) and send its double (art. 32).
+
+        :param on_site_user: the employee who handed the funeral home's device to
+            the buyer, when the buyer signs on the spot
+        """
         self._check_buyer_can_act()
         if self._get_buyer_missing_step():
             raise UserError(self.env._("Il reste une étape avant de signer."))
@@ -269,7 +294,11 @@ class SaleOrder(models.Model):
             'signed_on': fields.Datetime.now(),
             'buyer_sign_ip': (ip or '')[:64],
             'buyer_sign_user_agent': (user_agent or '')[:255],
+            'buyer_signed_on_site_by': on_site_user.id if on_site_user else False,
         })
+        if on_site_user:
+            self.message_post(body=self.env._(
+                "L'acheteur a signé sur place, sur l'appareil remis par %s.", on_site_user.name))
         self.action_confirm()
         self._send_signed_double()
 

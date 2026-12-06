@@ -16,6 +16,8 @@ from odoo.addons.funeral_portal.models.ofunero_family_member import EMAIL_MAX_LE
 
 # Contracts opened from the emailed link, remembered for the next screens.
 SESSION_KEY = 'funeral_contract_tokens'
+# Contracts an employee opened on the funeral home's device for the buyer to sign on the spot.
+ON_SITE_SESSION_KEY = 'funeral_contract_on_site'
 ADDRESS_MAX_LENGTH = 128
 STEPS = ('lire', 'format', 'copie', 'renonciation', 'signer', 'correction', 'refuser', 'fin')
 # Steps only the buyer reaches, while the contract waits for the signature.
@@ -66,6 +68,19 @@ class FuneralContractPortal(FamilyPortal):
     def _get_contract_url(self, order):
         return '/my/contrat/%d' % order.id
 
+    def _is_on_site(self, order):
+        """Whether an employee opened this contract here for the buyer to sign on the spot."""
+        return (request.env.user._is_internal()
+                and order.id in (request.session.get(ON_SITE_SESSION_KEY) or []))
+
+    def _end_on_site(self, order):
+        """The device goes back to the employee: it no longer acts as the buyer."""
+        tokens = dict(request.session.get(SESSION_KEY) or {})
+        if tokens.pop(str(order.id), None):
+            request.session[SESSION_KEY] = tokens
+        on_site = [order_id for order_id in request.session.get(ON_SITE_SESSION_KEY) or [] if order_id != order.id]
+        request.session[ON_SITE_SESSION_KEY] = on_site
+
     def _prepare_contract_screen_values(self, order, is_buyer, member):
         case = order.case_id
         contract_url = self._get_contract_url(order)
@@ -75,6 +90,7 @@ class FuneralContractPortal(FamilyPortal):
             'page_name': 'funeral_contract',
             'is_staff_preview': not is_buyer and not member,
             'is_buyer': is_buyer,
+            'is_on_site': is_buyer and self._is_on_site(order),
             'family_url': family_url,
             'back_url': family_url if member else None,
             'contract_url': contract_url,
@@ -188,6 +204,35 @@ class FuneralContractPortal(FamilyPortal):
             values['back_url'] = self._get_contract_url(order)
         return self._render_screen('funeral_contract_sign.portal_contract', values)
 
+    @http.route('/my/contrat/<int:order_id>/sur-place', type='http', auth='user', website=True, sitemap=False)
+    def contract_on_site(self, order_id, **kwargs):
+        """An employee hands the funeral home's device to the buyer, who goes
+        through the same screens as from the emailed link (consent to the
+        electronic form, copy, signature)."""
+        if not request.env.user.has_group('sales_team.group_sale_salesman'):
+            raise NotFound()
+        order = request.env['sale.order'].browse(order_id).exists()
+        if not order or not order.case_id:
+            raise NotFound()
+        order.check_access('write')
+        if order.contract_sign_state != 'buyer' or not order.access_token:
+            return request.redirect('/odoo/sale.order/%d' % order.id)
+        tokens = dict(request.session.get(SESSION_KEY) or {})
+        tokens[str(order.id)] = order.access_token
+        request.session[SESSION_KEY] = tokens
+        on_site = list(request.session.get(ON_SITE_SESSION_KEY) or [])
+        if order.id not in on_site:
+            request.session[ON_SITE_SESSION_KEY] = on_site + [order.id]
+        return request.redirect(self._get_contract_url(order))
+
+    @http.route('/my/contrat/<int:order_id>/sur-place/fin', type='http', auth='user', website=True, sitemap=False)
+    def contract_on_site_end(self, order_id, **kwargs):
+        order = request.env['sale.order'].browse(order_id).exists()
+        if not order:
+            raise NotFound()
+        self._end_on_site(order)
+        return request.redirect('/odoo/sale.order/%d' % order.id)
+
     @http.route('/my/contrat/<int:order_id>/aide', type='http', auth='public', website=True, sitemap=False)
     def contract_help(self, order_id, **kwargs):
         order, is_buyer, member = self._get_contract(order_id)
@@ -286,7 +331,8 @@ class FuneralContractPortal(FamilyPortal):
             order._sign_as_buyer(
                 name, signature,
                 ip=request.httprequest.remote_addr,
-                user_agent=request.httprequest.user_agent.string)
+                user_agent=request.httprequest.user_agent.string,
+                on_site_user=request.env.user if self._is_on_site(order) else None)
         except UserError as error:
             return {'error': error.args[0]}
         except (TypeError, ValueError):

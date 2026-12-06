@@ -101,6 +101,8 @@ champs : `docs/correspondance-champs.md`.
   (aucun traceur) ; portraits via `get_portrait_stream`.
 - Formulaire public : `csrf_token`, validation serveur, `sudo()` minimal et commenté.
 - Données de test : `dev/seed_demo.py` (« [TEST] » ; mots de passe dans `*.local.env`, ignoré).
+- Script dans l'odoo shell : `dev/odoo.ps1 shell <fichier>`, jamais `python odoo-bin shell < f`
+  sans `PYTHONUTF8=1` (Windows lit stdin en cp1252 : « Ã© » en base). Réparer : `dev/fix_mojibake.py`.
 - Pas de `.bak`, logs ni `__pycache__` dans git.
 
 ## Façon de travailler

@@ -2,7 +2,10 @@
 
 Run with the Odoo shell, on a development database only:
 
-    python odoo-bin shell -c odoo.conf --no-http < dev/seed_demo.py
+    powershell -File dev/odoo.ps1 shell dev/seed_demo.py
+
+Run by hand, set PYTHONUTF8=1 first: on Windows Python otherwise reads stdin as
+cp1252 and every accent is stored garbled ("Démo" becomes "DÃ©mo").
 
 Everything it creates is named "[TEST]". The passwords of the two accounts are
 generated into dev/demo-credentials.local.env, which git ignores. With the
@@ -20,6 +23,10 @@ from PIL import Image, ImageDraw
 
 from odoo import Command, fields
 from odoo.tools.binary import BinaryBytes
+
+if len('é') != 1:
+    raise SystemExit("seed_demo.py was read as cp1252, not UTF-8: set PYTHONUTF8=1 "
+                     "or run it with dev/odoo.ps1 shell dev/seed_demo.py")
 
 CREDENTIALS = Path(os.environ.get('SEED_DEMO_CREDENTIALS', 'dev/demo-credentials.local.env'))
 STAFF_LOGIN = 'test.salon@example.test'

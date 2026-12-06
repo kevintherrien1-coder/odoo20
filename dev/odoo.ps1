@@ -5,12 +5,13 @@
 #   powershell -File dev/odoo.ps1 restart                    # redémarre 8069 sans -u
 #   powershell -File dev/odoo.ps1 test funeral_room          # tests sur 8070, le serveur 8069 continue
 #   powershell -File dev/odoo.ps1 stop
+#   powershell -File dev/odoo.ps1 shell dev/seed_demo.py     # exécute un script dans l'odoo shell, en UTF-8
 #   powershell -File dev/odoo.ps1 up ofunero_website -Database ofunero -Port 8071
 #
 # Le serveur tourne en arrière-plan ; journal : dev/odoo-<port>.log (ignoré par git).
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('up', 'restart', 'test', 'stop')]
+    [ValidateSet('up', 'restart', 'test', 'stop', 'shell')]
     [string]$Action,
     [Parameter(Position = 1)]
     [string]$Modules,
@@ -22,6 +23,8 @@ $ErrorActionPreference = 'Stop'
 $py   = 'C:\Dev\Odoo20\.venv\Scripts\python.exe'
 $bin  = 'C:\Dev\Odoo20\odoo-bin'
 $conf = 'C:\Dev\Odoo20\odoo.conf'
+# Sans ça, Python lit stdin et open() en cp1252 sous Windows : « é » devient « Ã© » en base.
+$env:PYTHONUTF8 = '1'
 
 function Get-ListenPid([int]$p) {
     Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue |
@@ -42,9 +45,18 @@ function Get-BaseArgs {
 }
 
 if (($Action -in 'up', 'test') -and -not $Modules) { throw "Indique le ou les modules (séparés par des virgules)." }
+if ($Action -eq 'shell' -and -not $Modules) { throw "Indique le script à exécuter, ex. dev/seed_demo.py." }
 
 switch ($Action) {
     'stop' { Stop-Odoo $Port; Write-Host "Port $Port libéré."; exit 0 }
+
+    'shell' {
+        # Le fichier va tel quel dans stdin (pas de pipeline PowerShell, qui réencoderait le texte).
+        $script = (Resolve-Path $Modules).Path
+        $shellArgs = @($bin, 'shell') + @(Get-BaseArgs | Select-Object -Skip 1) + @('--no-http')
+        $p = Start-Process -FilePath $py -ArgumentList $shellArgs -RedirectStandardInput $script -NoNewWindow -Wait -PassThru
+        exit $p.ExitCode
+    }
 
     'test' {
         $tags = ($Modules -split ',' | ForEach-Object { '/' + $_.Trim() }) -join ','

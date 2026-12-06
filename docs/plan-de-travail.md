@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_website_demo`.
 
 ### Fait
 
@@ -131,6 +131,11 @@ On commite après chaque étape. Tests :
   tâche, recalculé quand la référence change, gardé si changé à la main ; délais sur les modèles
   de démo, appliqués aussi aux tâches de DF-2026-0086 (cérémonie de test le 11 décembre). Pas fait :
   rappels par courriel, tableau de la semaine, bon de transfert signé.
+- **Ligne du temps (Gantt)** (6 décembre, choix de Kevin : OCA en AGPL, isolé pour le SaaS) :
+  `oca/web_timeline` (OCA 20.0 tel quel) et `oca/project_timeline` (porté de 19.0), `oca` ajouté à
+  `addons_path` ; pont `funeral_timeline` (tâches du dossier, réservations par salle = tableau de la
+  semaine, postes par employé). Vérifié à l'écran avec le compte [TEST] (réservations et horaire).
+  Pas fait : bon de transfert signé, rappels par courriel.
 
 ### Reste à faire
 

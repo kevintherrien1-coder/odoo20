@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Ctrl + wheel to zoom: the wheel alone scrolls the rows. -->
+    <record id="project_task_view_timeline_funeral" model="ir.ui.view">
+        <field name="name">project.task.view.timeline.funeral</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project_timeline.project_task_timeline"/>
+        <field name="arch" type="xml">
+            <timeline position="attributes">
+                <attribute name="zoomKey">ctrlKey</attribute>
+            </timeline>
+        </field>
+    </record>
+</odoo>

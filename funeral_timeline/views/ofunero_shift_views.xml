@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="ofunero_shift_view_timeline" model="ir.ui.view">
+        <field name="name">ofunero.shift.view.timeline</field>
+        <field name="model">ofunero.shift</field>
+        <field name="type">timeline</field>
+        <field name="arch" type="xml">
+            <timeline date_start="date_start" date_stop="date_end" default_group_by="employee_id" mode="week"
+                      event_open_popup="true" zoomKey="ctrlKey"
+                      colors="#f0ad4e: state == 'open'">
+                <field name="state"/>
+                <field name="case_deceased_name"/>
+                <templates>
+                    <t t-name="timeline-item">
+                        <div>
+                            <span t-out="record.display_name"/>
+                            <small t-if="record.case_deceased_name" class="ms-1 text-muted">
+                                <t t-out="record.case_deceased_name"/>
+                            </small>
+                        </div>
+                    </t>
+                </templates>
+            </timeline>
+        </field>
+    </record>
+
+    <record id="funeral_staffing.ofunero_shift_action" model="ir.actions.act_window">
+        <field name="view_mode">calendar,timeline,list,form</field>
+    </record>
+    <record id="funeral_staffing.ofunero_shift_action_mine" model="ir.actions.act_window">
+        <field name="view_mode">calendar,timeline,list,form</field>
+    </record>
+    <record id="funeral_staffing.ofunero_shift_action_open" model="ir.actions.act_window">
+        <field name="view_mode">list,timeline,calendar,form</field>
+    </record>
+</odoo>

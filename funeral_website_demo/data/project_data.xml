@@ -233,4 +233,5 @@
     </record>
 
     <function model="product.template" name="_funeral_demo_link_task_templates"/>
+    <function model="project.task" name="_funeral_demo_set_task_deadlines"/>
 </odoo>

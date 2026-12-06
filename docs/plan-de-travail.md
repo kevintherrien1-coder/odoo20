@@ -125,7 +125,12 @@ On commite après chaque étape. Tests :
   automobile installés, rôles, postes requis par item, postes créés à « Planifier la réservation »,
   conflit refusé, menu Horaire. Exemple : exposition de DF-2026-0086 le 9 décembre, conseillère
   assignée, 2 postes d'accueil à combler. Pas fait : congés, avis aux employés, tableau de la
-  semaine, échéances automatiques des tâches (prochaine étape proposée).
+  semaine.
+- **Échéances automatiques des tâches** (`funeral_project` 20.0.1.1.0, 6 décembre, plan validé par
+  Kevin) : délai avant/après la création de la tâche, le décès, la cérémonie ou l'opération de la
+  tâche, recalculé quand la référence change, gardé si changé à la main ; délais sur les modèles
+  de démo, appliqués aussi aux tâches de DF-2026-0086 (cérémonie de test le 11 décembre). Pas fait :
+  rappels par courriel, tableau de la semaine, bon de transfert signé.
 
 ### Reste à faire
 

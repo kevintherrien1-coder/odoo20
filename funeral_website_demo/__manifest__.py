@@ -1,6 +1,6 @@
 {
     'name': 'Site de démonstration : maison funéraire',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'category': 'Website/Website',
     'summary': "Thème et pages d'une maison funéraire fictive, vitrine d'Ofunero",
     'description': """
@@ -15,7 +15,7 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
 - forfaits fictifs (crémation directe, crémation avec exposition, inhumation
   traditionnelle), taxes TPS et TVQ, préarrangement en ligne ``/prearrangement`` ;
 - tâches des items (modèles de tâche avec liste à cocher, projet « Dossier
-  funéraire ») créées à la confirmation du contrat ;
+  funéraire ») créées à la confirmation du contrat, avec leurs échéances ;
 - personnel et véhicules fictifs, postes requis par les items (exposition,
   cérémonie, transfert, cimetière) ;
 - à propos et nous joindre (formulaire envoyé au courriel de la société).

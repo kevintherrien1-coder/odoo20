@@ -1,6 +1,6 @@
 {
     'name': 'Tâches du dossier funéraire',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Services/Project',
     'summary': "Tâches créées par les items du contrat, liées au dossier, et réservations à planifier",
     'description': """

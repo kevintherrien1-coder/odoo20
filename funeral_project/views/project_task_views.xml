@@ -20,6 +20,18 @@
                 <field name="case_id" invisible="not case_id" readonly="1"/>
                 <field name="booking_event_type" invisible="not is_template and not booking_event_type"
                        readonly="not is_template"/>
+                <label for="deadline_offset" string="Échéance automatique"
+                       invisible="not is_template and not deadline_reference"/>
+                <div class="d-flex flex-wrap gap-1 align-items-baseline" name="auto_deadline"
+                     invisible="not is_template and not deadline_reference">
+                    <field name="deadline_offset" nolabel="1" class="o_field_short_number" style="max-width: 4rem;"
+                           readonly="not is_template"/>
+                    <field name="deadline_unit" nolabel="1" style="max-width: 7rem;" readonly="not is_template"/>
+                    <field name="deadline_direction" nolabel="1" style="max-width: 6rem;" readonly="not is_template"/>
+                    <field name="deadline_reference" nolabel="1" placeholder="Date de référence" readonly="not is_template"/>
+                    <field name="deadline_auto" invisible="1"/>
+                    <span class="text-muted" invisible="is_template or deadline_auto">(changée à la main)</span>
+                </div>
             </field>
         </field>
     </record>
@@ -32,6 +44,10 @@
             <field name="partner_id" position="after">
                 <field name="case_id"/>
             </field>
+            <filter name="open_tasks" position="after">
+                <filter name="filter_funeral_late" string="En retard"
+                        domain="[('date_deadline', '&lt;', 'now'), ('is_closed', '=', False)]"/>
+            </filter>
         </field>
     </record>
 

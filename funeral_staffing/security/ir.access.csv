@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_staff_role_internal,ofunero.staff.role.internal,ofunero.staff.role,base.group_user,r,
+access_ofunero_staff_role_manager,ofunero.staff.role.manager,ofunero.staff.role,hr.group_hr_user,crud,
+access_ofunero_staff_need_internal,ofunero.staff.need.internal,ofunero.staff.need,base.group_user,r,
+access_ofunero_staff_need_sale,ofunero.staff.need.sale,ofunero.staff.need,sales_team.group_sale_manager,crud,
+access_ofunero_shift_internal,ofunero.shift.internal,ofunero.shift,base.group_user,crud,
+access_fleet_vehicle_staffing,fleet.vehicle.staffing,fleet.vehicle,base.group_user,r,
+access_fleet_vehicle_model_category_staffing,fleet.vehicle.model.category.staffing,fleet.vehicle.model.category,base.group_user,r,

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_inherit_staffing" model="ir.ui.view">
+        <field name="name">hr.employee.view.form.inherit.staffing</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="category_ids" position="after">
+                <field name="funeral_role_ids" widget="many2many_tags" options="{'color_field': 'color'}"
+                       placeholder="Rôles au salon"/>
+            </field>
+        </field>
+    </record>
+</odoo>

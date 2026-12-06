@@ -1,4 +1,5 @@
 from odoo import api, models
+from odoo.fields import Command
 
 # Demo item -> task template created when its contract is confirmed.
 DEMO_TASK_TEMPLATES = {
@@ -22,6 +23,40 @@ DEMO_TASK_TEMPLATES = {
     'product_newspaper_notice': 'task_template_newspaper_notice',
     'product_cemetery_fees': 'task_template_cemetery_fees',
     'product_parish_fees': 'task_template_parish_fees',
+}
+
+# Demo item -> shifts its operation needs:
+# (role or vehicle category xmlid, quantity, minutes before, minutes after).
+DEMO_STAFF_NEEDS = {
+    'product_transfer': [
+        ('funeral_staffing.role_driver', 1, 0, 0),
+        ('funeral_staffing.role_bearer', 1, 0, 0),
+        ('funeral_website_demo.vehicle_category_transfer', 1, 0, 0),
+    ],
+    'product_embalming': [('funeral_staffing.role_embalmer', 1, 0, 0)],
+    'product_visitation': [
+        ('funeral_staffing.role_counselor', 1, 30, 15),
+        ('funeral_staffing.role_reception', 2, 30, 15),
+    ],
+    'product_visitation_extra': [
+        ('funeral_staffing.role_counselor', 1, 30, 15),
+        ('funeral_staffing.role_reception', 1, 30, 15),
+    ],
+    'product_ceremony_room': [
+        ('funeral_staffing.role_counselor', 1, 60, 30),
+        ('funeral_staffing.role_celebrant', 1, 30, 0),
+        ('funeral_staffing.role_bearer', 4, 30, 15),
+    ],
+    'product_ceremony_church': [
+        ('funeral_staffing.role_counselor', 1, 60, 30),
+        ('funeral_staffing.role_bearer', 4, 45, 15),
+    ],
+    'product_reception': [('funeral_staffing.role_reception', 1, 30, 30)],
+    'product_cemetery_fees': [
+        ('funeral_staffing.role_counselor', 1, 30, 15),
+        ('funeral_staffing.role_driver', 1, 60, 30),
+        ('funeral_website_demo.vehicle_category_hearse', 1, 60, 30),
+    ],
 }
 
 
@@ -52,3 +87,27 @@ class ProductTemplate(models.Model):
                 'project_template_id': project_template.id,
                 'task_template_id': task.id,
             })
+
+    @api.model
+    def _funeral_demo_set_staff_needs(self):
+        """Give the demo items the shifts their operation needs.
+
+        Called by the data file at install and by the migration on existing
+        databases (the items are ``noupdate``). Items with needs are kept.
+        """
+        for product_xmlid, needs in DEMO_STAFF_NEEDS.items():
+            product = self.env.ref(f'funeral_website_demo.{product_xmlid}', raise_if_not_found=False)
+            if not product or product.product_tmpl_id.staff_need_ids:
+                continue
+            lines = []
+            for sequence, (xmlid, quantity, before, after) in enumerate(needs, 1):
+                record = self.env.ref(xmlid, raise_if_not_found=False)
+                if not record:
+                    continue
+                vals = {'sequence': sequence, 'quantity': quantity, 'minutes_before': before, 'minutes_after': after}
+                if record._name == 'ofunero.staff.role':
+                    vals.update(resource_type='employee', role_id=record.id)
+                else:
+                    vals.update(resource_type='vehicle', vehicle_category_id=record.id)
+                lines.append(Command.create(vals))
+            product.product_tmpl_id.staff_need_ids = lines

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_shift_view_calendar" model="ir.ui.view">
+        <field name="name">ofunero.shift.view.calendar</field>
+        <field name="model">ofunero.shift</field>
+        <field name="arch" type="xml">
+            <calendar string="Horaire" date_start="date_start" date_stop="date_end" color="role_id"
+                      mode="week" event_limit="8" quick_create="0">
+                <field name="employee_id" filters="1"/>
+                <field name="vehicle_id" filters="1"/>
+                <field name="role_id" filters="1"/>
+                <field name="case_deceased_name"/>
+                <field name="location_id"/>
+                <field name="room_id"/>
+                <field name="notes"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_view_list" model="ir.ui.view">
+        <field name="name">ofunero.shift.view.list</field>
+        <field name="model">ofunero.shift</field>
+        <field name="arch" type="xml">
+            <list string="Postes" decoration-warning="state == 'open'" decoration-muted="booking_state == 'cancelled'">
+                <field name="booking_state" column_invisible="1"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="booking_id"/>
+                <field name="case_deceased_name" string="Défunt(e)"/>
+                <field name="location_id" optional="show"/>
+                <field name="resource_type" optional="hide"/>
+                <field name="role_id"/>
+                <field name="vehicle_category_id" optional="hide"/>
+                <field name="employee_id" options="{'no_create': True}"
+                       domain="[('funeral_role_ids', 'in', [role_id])] if role_id else []"
+                       readonly="resource_type != 'employee'"/>
+                <field name="vehicle_id" options="{'no_create': True}"
+                       domain="[('category_id', '=', vehicle_category_id)] if vehicle_category_id else []"
+                       readonly="resource_type != 'vehicle'"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'assigned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_view_form" model="ir.ui.view">
+        <field name="name">ofunero.shift.view.form</field>
+        <field name="model">ofunero.shift</field>
+        <field name="arch" type="xml">
+            <form string="Poste">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_booking" type="object" class="oe_stat_button" icon="calendar_today"
+                                string="Opération"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="booking_id" options="{'no_create': True}"/>
+                            <field name="case_id" invisible="not case_id"/>
+                            <field name="location_id" invisible="not location_id"/>
+                            <field name="room_id" invisible="not room_id"/>
+                            <field name="resource_type" widget="radio" options="{'horizontal': True}"/>
+                            <field name="role_id" invisible="resource_type != 'employee'"
+                                   required="resource_type == 'employee'"/>
+                            <field name="employee_id" invisible="resource_type != 'employee'" options="{'no_create': True}"
+                                   domain="[('funeral_role_ids', 'in', [role_id])] if role_id else []"/>
+                            <field name="vehicle_category_id" invisible="resource_type != 'vehicle'"/>
+                            <field name="vehicle_id" invisible="resource_type != 'vehicle'" options="{'no_create': True}"
+                                   domain="[('category_id', '=', vehicle_category_id)] if vehicle_category_id else []"/>
+                        </group>
+                        <group>
+                            <field name="minutes_before"/>
+                            <field name="minutes_after"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="notes"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_view_search" model="ir.ui.view">
+        <field name="name">ofunero.shift.view.search</field>
+        <field name="model">ofunero.shift</field>
+        <field name="arch" type="xml">
+            <search string="Postes">
+                <field name="employee_id"/>
+                <field name="vehicle_id"/>
+                <field name="role_id"/>
+                <field name="case_id"/>
+                <field name="booking_id"/>
+                <filter name="filter_mine" string="Mes postes" domain="[('user_id', '=', uid)]"/>
+                <filter name="filter_open" string="À combler" domain="[('state', '=', 'open')]"/>
+                <separator/>
+                <filter name="filter_active" string="Opérations réservées" domain="[('booking_id.state', '=', 'confirmed')]"/>
+                <filter name="filter_upcoming" string="À venir" domain="[('date_end', '&gt;=', 'today')]"/>
+                <group>
+                    <filter name="group_employee" string="Employé" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_role" string="Rôle" context="{'group_by': 'role_id'}"/>
+                    <filter name="group_case" string="Dossier" context="{'group_by': 'case_id'}"/>
+                    <filter name="group_day" string="Jour" context="{'group_by': 'date_start:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_action" model="ir.actions.act_window">
+        <field name="name">Horaire</field>
+        <field name="res_model">ofunero.shift</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun poste à l'horaire.</p>
+            <p>Les postes viennent des réservations : planifiez une réservation depuis une tâche du dossier,
+                ou ajoutez du personnel dans l'onglet « Personnel et véhicules » d'une réservation.</p>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_action_mine" model="ir.actions.act_window">
+        <field name="name">Mon horaire</field>
+        <field name="res_model">ofunero.shift</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="context">{'search_default_filter_mine': 1, 'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun poste pour vous.</p>
+            <p>Vos postes paraissent ici quand votre fiche employé est liée à votre utilisateur.</p>
+        </field>
+    </record>
+
+    <record id="ofunero_shift_action_open" model="ir.actions.act_window">
+        <field name="name">Postes à combler</field>
+        <field name="res_model">ofunero.shift</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_filter_open': 1, 'search_default_filter_active': 1, 'search_default_filter_upcoming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tous les postes sont comblés.</p>
+        </field>
+    </record>
+</odoo>

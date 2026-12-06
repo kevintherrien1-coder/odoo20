@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="ofunero_shift_menu_root" name="Horaire" parent="funeral_room.ofunero_room_menu_root" sequence="15"/>
+    <menuitem id="ofunero_shift_menu_mine" name="Mon horaire" parent="ofunero_shift_menu_root"
+              action="ofunero_shift_action_mine" sequence="10"/>
+    <menuitem id="ofunero_shift_menu_all" name="Tout le personnel" parent="ofunero_shift_menu_root"
+              action="ofunero_shift_action" sequence="20"/>
+    <menuitem id="ofunero_shift_menu_open" name="Postes à combler" parent="ofunero_shift_menu_root"
+              action="ofunero_shift_action_open" sequence="30"/>
+    <menuitem id="ofunero_staff_role_menu" name="Rôles du personnel" parent="ofunero_shift_menu_root"
+              action="ofunero_staff_role_action" sequence="90" groups="hr.group_hr_user"/>
+</odoo>

@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_website_demo`.
 
 ### Fait
 
@@ -120,6 +120,12 @@ On commite après chaque étape. Tests :
   cocher par item de service, rien avant « Convertir au décès » pour un préarrangement, « Planifier la
   réservation » depuis la tâche. Démo : 20 modèles de tâche. Contrat de test S00496 confirmé sur
   DF-2026-0086 pour montrer le résultat. Pas fait : tâches pour les biens, échéances automatiques.
+- **Planning du personnel et des véhicules** (`funeral_staffing`, 6 décembre, plan validé par Kevin
+  après comparaison avec Planning d'Enterprise, refait sans code Enterprise) : Employés et Parc
+  automobile installés, rôles, postes requis par item, postes créés à « Planifier la réservation »,
+  conflit refusé, menu Horaire. Exemple : exposition de DF-2026-0086 le 9 décembre, conseillère
+  assignée, 2 postes d'accueil à combler. Pas fait : congés, avis aux employés, tableau de la
+  semaine, échéances automatiques des tâches (prochaine étape proposée).
 
 ### Reste à faire
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_staff_role_view_list" model="ir.ui.view">
+        <field name="name">ofunero.staff.role.view.list</field>
+        <field name="model">ofunero.staff.role</field>
+        <field name="arch" type="xml">
+            <list string="Rôles" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="employee_ids" widget="many2many_tags"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_staff_role_action" model="ir.actions.act_window">
+        <field name="name">Rôles du personnel</field>
+        <field name="res_model">ofunero.staff.role</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

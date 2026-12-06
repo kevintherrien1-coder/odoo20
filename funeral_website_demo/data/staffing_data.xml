@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Fictional staff of the demo funeral home. -->
+    <record id="employee_counselor" model="hr.employee">
+        <field name="name">Julie Gagnon</field>
+        <field name="job_title">Conseillère aux familles</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_counselor'), ref('funeral_staffing.role_reception')])]"/>
+    </record>
+    <record id="employee_reception" model="hr.employee">
+        <field name="name">Marc Lavoie</field>
+        <field name="job_title">Préposé à l'accueil</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_reception'), ref('funeral_staffing.role_bearer')])]"/>
+    </record>
+    <record id="employee_driver" model="hr.employee">
+        <field name="name">Sylvain Côté</field>
+        <field name="job_title">Chauffeur</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_driver'), ref('funeral_staffing.role_bearer')])]"/>
+    </record>
+    <record id="employee_embalmer" model="hr.employee">
+        <field name="name">Nadia Roy</field>
+        <field name="job_title">Thanatologue</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_embalmer'), ref('funeral_staffing.role_driver')])]"/>
+    </record>
+    <record id="employee_bearer_1" model="hr.employee">
+        <field name="name">Louis Bouchard</field>
+        <field name="job_title">Porteur (temps partiel)</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_bearer')])]"/>
+    </record>
+    <record id="employee_bearer_2" model="hr.employee">
+        <field name="name">Denis Pelletier</field>
+        <field name="job_title">Porteur (temps partiel)</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_bearer')])]"/>
+    </record>
+    <record id="employee_celebrant" model="hr.employee">
+        <field name="name">Hélène Fortin</field>
+        <field name="job_title">Célébrante</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="funeral_role_ids" eval="[Command.set([ref('funeral_staffing.role_celebrant')])]"/>
+    </record>
+
+    <!-- Fictional vehicles. -->
+    <record id="vehicle_category_hearse" model="fleet.vehicle.model.category">
+        <field name="name">Corbillard</field>
+    </record>
+    <record id="vehicle_category_transfer" model="fleet.vehicle.model.category">
+        <field name="name">Fourgon de transfert</field>
+    </record>
+    <record id="vehicle_category_limousine" model="fleet.vehicle.model.category">
+        <field name="name">Voiture de famille</field>
+    </record>
+    <record id="vehicle_brand" model="fleet.vehicle.model.brand">
+        <field name="name">Carrosserie Saules</field>
+    </record>
+    <record id="vehicle_model_hearse" model="fleet.vehicle.model">
+        <field name="name">Corbillard classique</field>
+        <field name="brand_id" ref="vehicle_brand"/>
+        <field name="category_id" ref="vehicle_category_hearse"/>
+    </record>
+    <record id="vehicle_model_transfer" model="fleet.vehicle.model">
+        <field name="name">Fourgon</field>
+        <field name="brand_id" ref="vehicle_brand"/>
+        <field name="category_id" ref="vehicle_category_transfer"/>
+    </record>
+    <record id="vehicle_model_limousine" model="fleet.vehicle.model">
+        <field name="name">Limousine 7 places</field>
+        <field name="brand_id" ref="vehicle_brand"/>
+        <field name="category_id" ref="vehicle_category_limousine"/>
+    </record>
+    <record id="vehicle_hearse" model="fleet.vehicle">
+        <field name="model_id" ref="vehicle_model_hearse"/>
+        <field name="license_plate">TS 001</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="vehicle_transfer" model="fleet.vehicle">
+        <field name="model_id" ref="vehicle_model_transfer"/>
+        <field name="license_plate">TS 002</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="vehicle_limousine" model="fleet.vehicle">
+        <field name="model_id" ref="vehicle_model_limousine"/>
+        <field name="license_plate">TS 003</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <function model="product.template" name="_funeral_demo_set_staff_needs"/>
+</odoo>

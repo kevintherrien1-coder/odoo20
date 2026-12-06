@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="role_counselor" model="ofunero.staff.role">
+        <field name="name">Conseiller</field>
+        <field name="sequence">10</field>
+        <field name="color">4</field>
+    </record>
+    <record id="role_reception" model="ofunero.staff.role">
+        <field name="name">Accueil</field>
+        <field name="sequence">20</field>
+        <field name="color">10</field>
+    </record>
+    <record id="role_bearer" model="ofunero.staff.role">
+        <field name="name">Porteur</field>
+        <field name="sequence">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="role_driver" model="ofunero.staff.role">
+        <field name="name">Chauffeur</field>
+        <field name="sequence">40</field>
+        <field name="color">3</field>
+    </record>
+    <record id="role_embalmer" model="ofunero.staff.role">
+        <field name="name">Thanatologue</field>
+        <field name="sequence">50</field>
+        <field name="color">9</field>
+    </record>
+    <record id="role_celebrant" model="ofunero.staff.role">
+        <field name="name">Célébrant</field>
+        <field name="sequence">60</field>
+        <field name="color">7</field>
+    </record>
+</odoo>

@@ -80,7 +80,8 @@ avant d'y toucher.
 | `funeral_trust` | Fidéicommis des préarrangements (loi A-23.001) : registre par contrat, dépôts en 45 jours, bordereaux, versements, résolution, décès, revenus IPC | `funeral_prearrangement`, `account` |
 | `funeral_meeting` | Écrans guidés de la rencontre avec la famille (au décès, préarrangement), liste « à ne pas oublier », fin de rencontre | `funeral_family`, `funeral_room`, `funeral_trust` |
 | `funeral_project` | Tâches créées par les items du contrat (app Projet), projet lié au dossier, report au décès pour un préarrangement, « Planifier la réservation » depuis une tâche | `funeral_prearrangement`, `funeral_room`, `sale_project` |
-| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis, forfaits fictifs, TPS/TVQ, modèles de tâches des items) | `funeral_deceased`, `funeral_prearrangement`, `funeral_project` |
+| `funeral_staffing` | Planning du personnel et des véhicules : rôles, postes requis par item, postes à combler sur les réservations, conflits refusés, menu Horaire | `funeral_project`, `hr`, `fleet` |
+| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis, forfaits fictifs, TPS/TVQ, modèles de tâches, personnel et véhicules fictifs) | `funeral_deceased`, `funeral_prearrangement`, `funeral_project`, `funeral_staffing` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | `product`, `stock`, `website`, `payment` |
 
 Modèles préfixés `ofunero.` (choix de Kevin) malgré les modules `funeral_*` ; ne renomme

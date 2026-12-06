@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_room_booking_view_form_inherit_staffing" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.form.inherit.staffing</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="status" invisible="not open_shift_count">
+                    <field name="open_shift_count" class="fw-bold"/> poste(s) à combler dans « Personnel et véhicules ».
+                </div>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page name="staffing" string="Personnel et véhicules">
+                        <field name="shift_ids" context="{'default_booking_id': id}">
+                            <list editable="bottom" decoration-warning="state == 'open'">
+                                <field name="resource_type"/>
+                                <field name="role_id" required="resource_type == 'employee'"
+                                       invisible="resource_type != 'employee'"/>
+                                <field name="employee_id" options="{'no_create': True}"
+                                       invisible="resource_type != 'employee'"
+                                       domain="[('funeral_role_ids', 'in', [role_id])] if role_id else []"/>
+                                <field name="vehicle_category_id" invisible="resource_type != 'vehicle'"/>
+                                <field name="vehicle_id" options="{'no_create': True}"
+                                       invisible="resource_type != 'vehicle'"
+                                       domain="[('category_id', '=', vehicle_category_id)] if vehicle_category_id else []"/>
+                                <field name="minutes_before" optional="show"/>
+                                <field name="minutes_after" optional="show"/>
+                                <field name="date_start" optional="hide"/>
+                                <field name="date_end" optional="hide"/>
+                                <field name="notes" optional="show"/>
+                                <field name="state" widget="badge" decoration-warning="state == 'open'"
+                                       decoration-success="state == 'assigned'"/>
+                            </list>
+                        </field>
+                        <button name="action_add_item_shifts" type="object" string="Ajouter les postes de l'item"
+                                class="btn-link" invisible="not task_id"
+                                help="Ajoute de nouveau les postes requis par l'item du contrat lié à la tâche."/>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

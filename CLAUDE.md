@@ -9,7 +9,7 @@ anglais (conventions Odoo) ; texte affiché aux utilisateurs en français.
 - Dépôt : `C:/Dev/custom-addons/odoo20`, remote `origin`, branche `main`.
 - Modules tiers OCA (AGPL-3) : `oca/` (dans `addons_path` ; ne jamais le renommer `vendor`, ça casse
   la compilation SCSS de Bootstrap). Kevin vendra Ofunero en SaaS : on n'y copie rien de nos modules,
-  et seul le pont `funeral_timeline` (AGPL-3) en dépend. Détail : `oca/README.md`.
+  et seuls les ponts `funeral_timeline` et `funeral_map` (AGPL-3) en dépendent. Détail : `oca/README.md`.
 - Source Odoo 20 : `C:/Dev/Odoo20` — **lecture seule, ne jamais modifier**.
   Python `C:/Dev/Odoo20/.venv/Scripts/python.exe`, config `C:/Dev/Odoo20/odoo.conf`
   (base `odoo`, port 8069). **La config contient des mots de passe : ne jamais l'afficher,
@@ -83,9 +83,10 @@ avant d'y toucher.
 | `funeral_trust` | Fidéicommis des préarrangements (loi A-23.001) : registre par contrat, dépôts en 45 jours, bordereaux, versements, résolution, décès, revenus IPC | `funeral_prearrangement`, `account` |
 | `funeral_meeting` | Écrans guidés de la rencontre avec la famille (au décès, préarrangement), liste « à ne pas oublier », fin de rencontre | `funeral_family`, `funeral_room`, `funeral_trust` |
 | `funeral_project` | Tâches créées par les items du contrat (app Projet), projet lié au dossier, report au décès pour un préarrangement, « Planifier la réservation » depuis une tâche | `funeral_prearrangement`, `funeral_room`, `sale_project` |
-| `funeral_staffing` | Planning du personnel et des véhicules : rôles, postes requis par item, postes à combler sur les réservations, conflits refusés, menu Horaire | `funeral_project`, `hr`, `fleet` |
+| `funeral_staffing` | Planning du personnel et des véhicules : rôles, postes requis par item, postes à combler sur les réservations, conflits refusés, menu Horaire ; lieux de prise en charge (hôpital, CHSLD, domicile), position GPS, « Itinéraire » | `funeral_project`, `hr`, `fleet`, `base_geolocalize` |
 | `funeral_timeline` | **AGPL-3** : ligne du temps OCA (Gantt) des tâches, réservations par salle, postes par employé ; aucun autre module n'en dépend | `project_timeline` (OCA), `funeral_project`, `funeral_staffing` |
-| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis, forfaits fictifs, TPS/TVQ, modèles de tâches, personnel et véhicules fictifs) | `funeral_deceased`, `funeral_prearrangement`, `funeral_project`, `funeral_staffing` |
+| `funeral_map` | **AGPL-3** : carte OCA (OpenStreetMap) des transferts du jour, Salles > Horaire > Transports ; aucun autre module n'en dépend | `web_view_leaflet_map` (OCA), `funeral_staffing` |
+| `funeral_website_demo` | Site de démo d'une maison funéraire fictive (thème, pages, liste des avis, forfaits fictifs, TPS/TVQ, modèles de tâches, personnel, véhicules et lieux fictifs) | `funeral_deceased`, `funeral_prearrangement`, `funeral_project`, `funeral_staffing` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | `product`, `stock`, `website`, `payment` |
 
 Modèles préfixés `ofunero.` (choix de Kevin) malgré les modules `funeral_*` ; ne renomme

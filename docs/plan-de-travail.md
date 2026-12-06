@@ -3,7 +3,7 @@
 ## État au 6 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
 
 ### Fait
 
@@ -136,6 +136,14 @@ On commite après chaque étape. Tests :
   `addons_path` ; pont `funeral_timeline` (tâches du dossier, réservations par salle = tableau de la
   semaine, postes par employé). Vérifié à l'écran avec le compte [TEST] (réservations et horaire).
   Pas fait : bon de transfert signé, rappels par courriel.
+- **Accès Projet** (6 décembre) : les nouveaux utilisateurs internes ont Projet / Utilisateur par
+  défaut (`base.default_user_group`, migration `funeral_project` 20.0.1.2.1).
+- **Carte des transports** (6 décembre, plan validé par Kevin) : `oca/web_leaflet_lib` (porté de
+  19.0) et `oca/web_view_leaflet_map` (PR OCA 19.0 #485, refait en Owl 3), `base_geolocalize` ;
+  `funeral_staffing` : types de lieu Hôpital, Résidence / CHSLD, Domicile, position GPS des lieux en
+  arrière-plan, bouton « Itinéraire » ; pont AGPL `funeral_map` (Salles > Horaire > Transports, carte
+  des transferts du jour). Vérifié à l'écran (Chrome sans tête, compte [TEST]). En production :
+  fournisseur de fonds de carte dans `leaflet.tile_url`.
 
 ### Reste à faire
 

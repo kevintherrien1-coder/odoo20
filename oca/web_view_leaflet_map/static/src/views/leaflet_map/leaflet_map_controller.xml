@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="web_view_leaflet_map.MapView">
+        <div class="o_leaflet_view h-100 d-flex flex-column" t-ref="this.rootRef">
+            <Layout display="this.props.display" className="'flex-grow-1 d-flex flex-column'">
+                <t t-set-slot="control-panel-actions">
+                    <SearchBar toggler="this.searchBarToggler" />
+                </t>
+                <t t-set-slot="control-panel-navigation-additional">
+                    <t
+                        t-component="this.searchBarToggler.component"
+                        t-props="this.searchBarToggler.props"
+                    />
+                </t>
+                <MapRenderer
+                    arch="this.props.arch"
+                    resModel="this.props.resModel"
+                    fields="this.props.fields"
+                    domain="this.props.domain"
+                    context="this.props.context"
+                    limit="this.props.limit"
+                />
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="web_view_leaflet_map.MapRenderer">
+        <div class="o_leaflet_main_container h-100">
+            <div t-ref="this.mapRef" class="o_leaflet_map_container h-100" />
+        </div>
+    </t>
+
+</templates>

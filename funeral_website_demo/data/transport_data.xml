@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Fictional places of the transfers, with their GPS position: the map works
+         without asking a geocoder. -->
+    <record id="place_funeral_home" model="res.partner">
+        <field name="name">Les Trois-Saules – salon (fictif)</field>
+        <field name="is_company" eval="True"/>
+        <field name="is_funeral_location" eval="True"/>
+        <field name="is_internal_location" eval="True"/>
+        <field name="funeral_location_type">funeral_home</field>
+        <field name="street">1450, chemin des Saules</field>
+        <field name="city">Val-des-Saules</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="partner_latitude">45.2668</field>
+        <field name="partner_longitude">-72.1476</field>
+    </record>
+    <record id="place_hospital" model="res.partner">
+        <field name="name">Hôpital du Val (fictif)</field>
+        <field name="is_company" eval="True"/>
+        <field name="is_funeral_location" eval="True"/>
+        <field name="funeral_location_type">hospital</field>
+        <field name="street">200, boulevard de l'Hôpital</field>
+        <field name="city">Val-des-Saules</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="partner_latitude">45.2742</field>
+        <field name="partner_longitude">-72.1301</field>
+    </record>
+    <record id="place_residence" model="res.partner">
+        <field name="name">Résidence Les Érables (fictive)</field>
+        <field name="is_company" eval="True"/>
+        <field name="is_funeral_location" eval="True"/>
+        <field name="funeral_location_type">residence</field>
+        <field name="street">85, rue des Érables</field>
+        <field name="city">Val-des-Saules</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="partner_latitude">45.2589</field>
+        <field name="partner_longitude">-72.1622</field>
+    </record>
+    <record id="place_church" model="res.partner">
+        <field name="name">Église du Village (fictive)</field>
+        <field name="is_company" eval="True"/>
+        <field name="is_funeral_location" eval="True"/>
+        <field name="funeral_location_type">church</field>
+        <field name="street">10, place de l'Église</field>
+        <field name="city">Val-des-Saules</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="partner_latitude">45.2651</field>
+        <field name="partner_longitude">-72.1519</field>
+    </record>
+    <record id="place_cemetery" model="res.partner">
+        <field name="name">Cimetière des Saules (fictif)</field>
+        <field name="is_company" eval="True"/>
+        <field name="is_funeral_location" eval="True"/>
+        <field name="funeral_location_type">cemetery</field>
+        <field name="street">3, chemin du Cimetière</field>
+        <field name="city">Val-des-Saules</field>
+        <field name="country_id" ref="base.ca"/>
+        <field name="partner_latitude">45.2803</field>
+        <field name="partner_longitude">-72.1555</field>
+    </record>
+</odoo>

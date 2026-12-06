@@ -5,6 +5,11 @@
         <field name="model">ofunero.room.booking</field>
         <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="directions_url" invisible="1"/>
+                <button name="action_open_directions" type="object" string="Itinéraire" icon="fa-map-signs"
+                        invisible="not directions_url"/>
+            </xpath>
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info mb-0" role="status" invisible="not open_shift_count">
                     <field name="open_shift_count" class="fw-bold"/> poste(s) à combler dans « Personnel et véhicules ».
@@ -40,6 +45,22 @@
                     </page>
                 </notebook>
             </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_room_booking_view_search_inherit_staffing" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.search.inherit.staffing</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="filter_obituary" position="before">
+                <filter name="filter_transfer" string="Transferts" domain="[('event_type', '=', 'transfer')]"/>
+                <separator/>
+            </filter>
+            <filter name="filter_upcoming" position="before">
+                <filter name="filter_today" string="Aujourd'hui"
+                        domain="[('date_start', '&gt;=', 'today'), ('date_start', '&lt;', 'today +1d')]"/>
+            </filter>
         </field>
     </record>
 </odoo>

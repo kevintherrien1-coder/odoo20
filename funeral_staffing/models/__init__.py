@@ -4,3 +4,4 @@ from . import ofunero_shift
 from . import ofunero_staff_need
 from . import ofunero_staff_role
 from . import product_template
+from . import res_partner

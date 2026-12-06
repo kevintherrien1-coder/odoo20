@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from odoo import api, fields, models
 from odoo.fields import Command
 
@@ -7,6 +9,26 @@ class OfuneroRoomBooking(models.Model):
 
     shift_ids = fields.One2many('ofunero.shift', 'booking_id', string='Personnel et véhicules')
     open_shift_count = fields.Integer(string='Postes à combler', compute='_compute_open_shift_count')
+    location_latitude = fields.Float(related='location_id.partner_latitude', string='Latitude du lieu')
+    location_longitude = fields.Float(related='location_id.partner_longitude', string='Longitude du lieu')
+    directions_url = fields.Char(string='Itinéraire', compute='_compute_directions_url')
+
+    @api.depends('location_id.partner_latitude', 'location_id.partner_longitude', 'location_id.contact_address')
+    def _compute_directions_url(self):
+        for booking in self:
+            location = booking.location_id
+            if location.partner_latitude or location.partner_longitude:
+                destination = '%s,%s' % (location.partner_latitude, location.partner_longitude)
+            else:
+                destination = ', '.join(filter(None, [
+                    location.street, location.city, location.state_id.name, location.zip, location.country_id.name]))
+            booking.directions_url = destination and 'https://www.google.com/maps/dir/?%s' % urlencode(
+                {'api': 1, 'destination': destination})
+
+    def action_open_directions(self):
+        """Route from where the phone is to the place of the booking, in Google Maps."""
+        self.ensure_one()
+        return {'type': 'ir.actions.act_url', 'url': self.directions_url, 'target': 'new'}
 
     @api.depends('shift_ids.state')
     def _compute_open_shift_count(self):

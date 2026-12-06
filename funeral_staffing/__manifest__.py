@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """
@@ -15,7 +15,7 @@ Planning du personnel et des véhicules
 - Menu « Horaire » : calendrier, « Mon horaire », postes à combler.
     """,
     'author': 'Ofunero',
-    'depends': ['funeral_project', 'hr', 'fleet'],
+    'depends': ['funeral_project', 'hr', 'fleet', 'base_geolocalize'],
     'data': [
         'security/ir.access.csv',
         'data/ofunero_staff_role_data.xml',

@@ -71,6 +71,14 @@ class FamilyPortal(CustomerPortal):
             raise NotFound()
         return member
 
+    def _get_family_memberships(self):
+        """Return the visitor's memberships (sudo-ed), one per family space,
+        the most recent deceased first."""
+        Member = request.env['ofunero.family.member']
+        # sudo: limited to the memberships of the visitor's own contact.
+        members = Member.sudo().search(Member._get_portal_domain(request.env.user.partner_id))
+        return members.sorted(lambda member: (member.case_id.create_date, member.case_id.id), reverse=True)
+
     def _get_managed_member(self, manager, member_id):
         relative = manager.search([('id', '=', member_id), ('case_id', '=', manager.case_id.id)])
         if not relative:
@@ -115,6 +123,9 @@ class FamilyPortal(CustomerPortal):
             'is_manager': member.portal_role == 'manager',
             'funeral_home': self._get_funeral_home_values(),
             'notice': request.session.pop(NOTICE_KEY, None),
+            # From the home screen, the way to the other deceased of the visitor.
+            'choose_url': '/my/defunts' if back_path is None and member.id and len(
+                self._get_family_memberships()) > 1 else None,
         })
         return values
 
@@ -284,17 +295,16 @@ class FamilyPortal(CustomerPortal):
 
     @http.route('/my/defunts', type='http', auth='user', website=True, sitemap=False)
     def family_list(self, **kwargs):
-        # sudo: limited to the memberships of the visitor's own contact.
-        members = request.env['ofunero.family.member'].sudo().search(
-            request.env['ofunero.family.member']._get_portal_domain(request.env.user.partner_id))
+        """The choice of the deceased, for a relative of several families."""
+        members = self._get_family_memberships()
         if len(members) == 1:
             return request.redirect('/my/defunt/%d' % members.case_id.id)
         values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_families',
             'families': [{
+                **self._prepare_family_deceased_values(member.case_id),
                 'url': '/my/defunt/%d' % member.case_id.id,
-                'name': member.case_id.deceased_name,
             } for member in members],
         })
         return request.render('funeral_portal.portal_family_list', values)

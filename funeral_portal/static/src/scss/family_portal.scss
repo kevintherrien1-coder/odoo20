@@ -82,6 +82,26 @@ $o-funeral-portal-sand-light: #F1E6D0;
     background: $o-funeral-color-ghost-hover;
 }
 
+// From the home screen, back to the choice of the deceased.
+.o_funeral_portal_choose {
+    padding: .5rem 1.25rem;
+    border: 2px solid $o-funeral-portal-line;
+    border-radius: $o-funeral-portal-radius;
+    background: #FFFFFF;
+}
+
+// One deceased of the choice: their portrait, name and years.
+.o_funeral_portal_choice {
+    min-height: 6.5rem;
+
+    .o_funeral_portal_portrait {
+        width: 4.5rem;
+        height: 4.5rem;
+        border-width: 0;
+        font-size: 1.75rem;
+    }
+}
+
 .o_funeral_portal_help_bottom {
     display: flex;
     align-items: center;

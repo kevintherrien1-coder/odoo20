@@ -53,6 +53,9 @@
                     <a t-if="back_url" t-att-href="back_url" class="o_funeral_portal_back">
                         <t t-call="funeral_portal.portal_family_icon" icon.f="back" size="28"/>Retour
                     </a>
+                    <a t-elif="choose_url" t-att-href="choose_url" class="o_funeral_portal_back o_funeral_portal_choose">
+                        <t t-call="funeral_portal.portal_family_icon" icon.f="people"/>Changer de personne
+                    </a>
                     <a t-attf-href="#{family_url}/aide" class="o_funeral_portal_help_top d-none d-lg-flex">
                         <t t-call="funeral_portal.portal_family_icon" icon.f="phone"/>
                         Besoin d'aide ?<t t-if="funeral_home['phone']"> <t t-out="funeral_home['phone']"/></t>
@@ -85,17 +88,36 @@
         </a>
     </template>
 
-    <template id="portal_family_list" name="Espace famille : liste">
+    <!-- The choice of the deceased, for a relative of several families. -->
+    <template id="portal_family_list" name="Espace famille : choix du défunt">
         <t t-call="portal.portal_layout">
             <div class="o_funeral_portal o_funeral_portal_column">
-                <h1 class="o_funeral_portal_title">Espace famille</h1>
-                <div t-if="families" class="o_funeral_portal_actions">
-                    <t t-foreach="families" t-as="family">
-                        <t t-call="funeral_portal.portal_family_action"
-                           url="family['url']" icon="None" label="family['name']" hint="None"/>
-                    </t>
-                </div>
-                <p t-else="" class="o_funeral_portal_text">Aucun espace famille n'est associé à votre compte.</p>
+                <t t-if="families">
+                    <h1 class="o_funeral_portal_title">Pour qui voulez-vous ouvrir l'espace famille ?</h1>
+                    <p class="o_funeral_portal_text">Touchez le nom de la personne. Vous pourrez revenir ici
+                        à tout moment avec le bouton « Changer de personne ».</p>
+                    <nav class="o_funeral_portal_actions" aria-label="Choisir la personne">
+                        <a t-foreach="families" t-as="family" t-att-href="family['url']"
+                           class="o_funeral_portal_action o_funeral_portal_choice">
+                            <img t-if="family['photo_url']" t-att-src="family['photo_url']"
+                                 class="o_funeral_portal_portrait" alt=""/>
+                            <span t-else="" class="o_funeral_portal_portrait o_funeral_portal_initials"
+                                  aria-hidden="true" t-out="family['initials']"/>
+                            <span class="o_funeral_portal_action_label">
+                                <small t-if="family['is_deceased']" class="mt-0">En souvenir de</small>
+                                <t t-out="family['name']"/>
+                                <small t-if="family['years']" t-out="family['years']"/>
+                            </span>
+                            <span class="o_funeral_portal_action_go">
+                                <t t-call="funeral_portal.portal_family_icon" icon.f="next"/>
+                            </span>
+                        </a>
+                    </nav>
+                </t>
+                <t t-else="">
+                    <h1 class="o_funeral_portal_title">Espace famille</h1>
+                    <p class="o_funeral_portal_text">Aucun espace famille n'est associé à votre compte.</p>
+                </t>
             </div>
         </t>
     </template>

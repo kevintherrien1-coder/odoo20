@@ -145,13 +145,69 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
     def test_family_list(self):
         self._login(self.reader)
         self.assertTrue(self.url_open('/my/defunts').url.endswith(self.url))
+        self.assertNotIn('Changer de personne', self.url_open(self.url).text)
         self.Member.create({
             'case_id': self.other_deceased.id, 'partner_id': self.reader.partner_id.id,
             'relation': 'other', 'portal_role': 'reader',
         })
         page = self.url_open('/my/defunts').text
+        self.assertIn('Pour qui voulez-vous', page)
         self.assertIn('Jeanne Tremblay', page)
         self.assertIn('Paul Gagnon', page)
+        self.assertIn('href="/my/defunt/%d"' % self.other_deceased.id, page)
+        # The way back to the choice, from the home screen of each family.
+        for url in (self.url, '/my/defunt/%d' % self.other_deceased.id):
+            self.assertIn('href="/my/defunts"', self.url_open(url).text)
+        self.assertNotIn('Changer de personne', self.url_open(self.url + '/messages').text)
+
+    def test_family_list_leaves_out_closed_access(self):
+        self._login(self.reader)
+        self.Member.create({
+            'case_id': self.other_deceased.id, 'partner_id': self.reader.partner_id.id,
+            'relation': 'other', 'portal_role': 'none',
+        })
+        self.assertTrue(self.url_open('/my/defunts').url.endswith(self.url))
+        self.assertNotIn('Changer de personne', self.url_open(self.url).text)
+        self.assertEqual(self.url_open('/my/defunt/%d' % self.other_deceased.id).status_code, 404)
+
+    def test_relative_of_two_families_keeps_each_role(self):
+        """Manager of one family, reader of another: each space keeps its own
+        role, and nothing of one family is reached from the other."""
+        self.Member.create({
+            'case_id': self.other_deceased.id, 'partner_id': self.manager.partner_id.id,
+            'relation': 'other', 'portal_role': 'reader',
+        })
+        stranger = self._add_relative(deceased=self.other_deceased)
+        self._login(self.manager)
+        other_url = '/my/defunt/%d' % self.other_deceased.id
+        self.assertEqual(self.url_open(other_url).status_code, 200)
+        self.assertEqual(self.url_open(self.url + '/personnes').status_code, 200)
+        for path in ('/inviter', '/personnes', '/renseignements'):
+            self.assertEqual(self.url_open(other_url + path).status_code, 404, path)
+        # Neither from the family it manages nor from the other one.
+        for url in (self.url, other_url):
+            response = self.url_open('%s/proches/%d/role' % (url, stranger.id), data={
+                'csrf_token': self.csrf_token(), 'portal_role': 'none'})
+            self.assertEqual(response.status_code, 404, url)
+        self.assertEqual(stranger.portal_role, 'reader')
+        # The gatherings of a family are not opened from the other one.
+        response = self.url_open(other_url + '/rassemblement/%d.ics' % self.upcoming.id)
+        self.assertEqual(response.status_code, 404)
+
+    def test_sign_in_lands_on_the_family_space(self):
+        def sign_in(user):
+            self.authenticate(None, None)
+            return self.url_open('/web/login', data={
+                'login': user.login, 'password': user.login + '-password',
+                'csrf_token': self.csrf_token(),
+            }, allow_redirects=False)
+
+        self.assertTrue(sign_in(self.reader).headers['Location'].endswith('/my/defunts'))
+        self.assertTrue(self.url_open('/my/defunts').url.endswith(self.url))
+        # A visitor without family space keeps the portal home.
+        stranger = new_test_user(self.env, login='sans_famille', password='sans_famille-password',
+                                 groups='base.group_portal')
+        self.assertTrue(sign_in(stranger).headers['Location'].endswith('/my'))
 
     def test_home_counter(self):
         self._login(self.reader)

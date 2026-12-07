@@ -19,13 +19,17 @@
                          class="o_funeral_portal_card">
                     <h2 class="o_funeral_portal_subtitle mb-0">
                         <t t-out="form['name']"/>
-                        <span t-if="form['can_sign']" class="badge text-bg-warning ms-1">À signer</span>
+                        <span t-if="form['can_sign'] or (is_staff_preview and form['waits_for_family'])"
+                              class="badge text-bg-warning ms-1">À signer</span>
                     </h2>
                     <p t-if="form['description']" class="o_funeral_portal_message mb-0" t-out="form['description']"/>
+                    <p t-if="form['waits_for_family'] and not form['can_sign'] and not is_staff_preview"
+                       class="o_funeral_portal_message mb-0">Le répondant doit le signer.</p>
                     <p t-if="form['waits_for_funeral_home']" class="o_funeral_portal_message mb-0">
                         Le salon le terminera bientôt.
                     </p>
-                    <a t-if="form['can_sign']" t-att-href="form['url']" class="o_funeral_portal_primary">
+                    <a t-if="form['can_sign'] or (is_staff_preview and form['waits_for_family'])"
+                       t-att-href="form['url']" class="o_funeral_portal_primary">
                         <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Lire et signer
                     </a>
                     <a t-if="form['pdf_url']" t-att-href="form['pdf_url']" class="o_funeral_portal_secondary">
@@ -60,6 +64,9 @@
                     <t t-out="funeral_home['phone']"/></t>.
                 </p>
             </t>
+            <p t-elif="is_staff_preview and form_values['waits_for_family']" class="o_funeral_portal_text">
+                Aperçu : le répondant lira ce document ici, puis signera dans un cadre sous le texte.
+            </p>
             <a t-elif="form_values['pdf_url']" t-att-href="form_values['pdf_url']" class="o_funeral_portal_primary">
                 <t t-call="funeral_portal.portal_family_icon" icon.f="doc"/>Télécharger
             </a>

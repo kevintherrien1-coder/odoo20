@@ -57,7 +57,9 @@ class FamilyFormsPortal(FamilyPortal):
             'name': form.name,
             'description': form.type_id.family_description or '',
             'can_sign': can_sign,
-            'waits_for_funeral_home': form.state == 'to_sign' and not can_sign,
+            'waits_for_family': form.state == 'to_sign' and 'family' in form._get_missing_signers(),
+            'waits_for_funeral_home': form.state == 'to_sign' and not can_sign
+            and 'family' not in form._get_missing_signers(),
             'url': '%s/formulaires/%d' % (family_url, form.id),
             'pdf_url': '%s/formulaires/%d/pdf' % (family_url, form.id) if form.document else '',
         }
@@ -70,15 +72,20 @@ class FamilyFormsPortal(FamilyPortal):
             'url': '%s/formulaires' % family_url,
             'count': len(forms),
         } if self._can_see_forms(member) else None
-        for form in forms:
-            if self._can_sign_form(member, form):
-                values['todos'].append({
-                    'sequence': 15,
-                    'title': request.env._("Un document attend votre signature"),
-                    'text': request.env._("Le salon a préparé « %s ». Lisez-le, puis signez-le.", form.name),
-                    'url': '%s/formulaires/%d' % (family_url, form.id),
-                    'button': request.env._("Lire et signer"),
-                })
+        # The employee's preview shows what the respondent will find on the home screen.
+        to_sign = forms.filtered(lambda form: self._can_sign_form(member, form) or (
+            not member.id and form.state == 'to_sign' and 'family' in form._get_missing_signers()))
+        if to_sign:
+            single = len(to_sign) == 1
+            values['todos'].append({
+                'sequence': 15,
+                'title': request.env._("Un document attend votre signature") if single else request.env._(
+                    "%s documents attendent votre signature", len(to_sign)),
+                'text': request.env._("Le salon a préparé « %s ». Lisez-le, puis signez-le.", to_sign.name)
+                if single else request.env._("Le salon les a préparés. Lisez-les, puis signez-les un à la fois."),
+                'url': '%s/formulaires/%d' % (family_url, to_sign.id) if single else '%s/formulaires' % family_url,
+                'button': request.env._("Lire et signer"),
+            })
         return values
 
     # Pages

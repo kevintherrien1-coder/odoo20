@@ -163,7 +163,7 @@ class TestForms(HttpCase):
         form = self._form('form_type_cremation_authorization')
         self.authenticate('repondant', 'repondant-password')
         home = self.url_open('/my/defunt/%d' % self.case.id)
-        self.assertIn('Un document attend votre signature', home.text)
+        self.assertIn('documents attendent votre signature', home.text, "Un seul encadré pour tous.")
         page = self.url_open(self._url(form))
         self.assertEqual(page.status_code, 200)
         self.assertIn('irréversible', page.text)
@@ -190,7 +190,8 @@ class TestForms(HttpCase):
     def test_manager_who_is_not_the_respondent_cannot_sign(self):
         form = self._form('form_type_cremation_authorization')
         self.authenticate('responsable', 'responsable-password')
-        self.assertNotIn('Un document attend votre signature', self.url_open('/my/defunt/%d' % self.case.id).text)
+        self.assertNotIn('attendent votre signature', self.url_open('/my/defunt/%d' % self.case.id).text)
+        self.assertIn('Le répondant doit le signer.', self.url_open(self._url()).text)
         with self.assertRaises(Exception):
             self.make_jsonrpc_request(self._url(form, '/signer'), {'name': 'Luc', 'signature': SIGNATURE})
         self.assertFalse(form.family_signature)
@@ -226,3 +227,11 @@ class TestForms(HttpCase):
         case.action_add_forms()
         lonely = case.form_ids.filtered(lambda f: f.type_id == form.type_id)
         self.assertTrue(lonely.family_cannot_see)
+
+    def test_employee_preview_shows_the_signature_on_the_home_screen(self):
+        self.authenticate('directeur', 'directeur-password')
+        home = self.url_open('/my/defunt/%d' % self.case.id)
+        self.assertIn('documents attendent votre signature', home.text)
+        form = self._form('form_type_cremation_authorization')
+        page = self.url_open(self._url(form))
+        self.assertIn('Aperçu : le répondant', page.text)

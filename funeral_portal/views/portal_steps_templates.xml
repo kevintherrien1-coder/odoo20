@@ -6,7 +6,7 @@
             <t t-if="is_manager and deceased['is_deceased']" t-call="funeral_portal.portal_family_action"
                action_id.f="o_funeral_portal_more_steps" url="steps_summary['url']" icon.f="check"
                label.f="Les démarches à faire"
-               hint="'%s faites sur %s' % (steps_summary['done_count'], steps_summary['count'])"/>
+               hint="steps_summary['done_label']"/>
         </xpath>
         <xpath expr="//div[@id='o_funeral_portal_more']" position="after">
             <t t-if="not is_staff_preview" t-call="funeral_portal.portal_family_digest"/>
@@ -35,7 +35,11 @@
     <template id="portal_family_steps" name="Espace famille : démarches">
         <t t-call="funeral_portal.portal_family_screen">
             <div>
-                <p class="o_funeral_portal_step mb-2"><t t-out="done_count"/> faites sur <t t-out="len(steps)"/></p>
+                <p t-if="current_step and not show_list" class="o_funeral_portal_step mb-2">
+                    Démarche <t t-out="current_position"/> sur <t t-out="len(steps)"/>
+                    <t t-if="done_count"> · <t t-out="done_short"/></t>
+                </p>
+                <p t-else="" class="o_funeral_portal_step mb-2" t-out="done_label"/>
                 <div class="o_funeral_portal_progress" role="progressbar" aria-label="Démarches faites"
                      aria-valuemin="0" aria-valuemax="100" t-att-aria-valuenow="progress">
                     <div t-attf-style="width: #{progress}%"/>

@@ -18,7 +18,14 @@ class FamilyStepsPortal(FamilyPortal):
                 'count': len(steps),
                 'done_count': len([step for step in steps if step['is_done']]),
             }
+            values['steps_summary']['done_label'] = self._get_steps_done_label(
+                values['steps_summary']['done_count'], len(steps))
         return values
+
+    def _get_steps_done_label(self, done_count, count):
+        if done_count == 1:
+            return request.env._("1 faite sur %s", count)
+        return request.env._("%(done)s faites sur %(count)s", done=done_count, count=count)
 
     def _get_family_steps(self, member):
         """The checklist of the manager's deceased, as plain values."""
@@ -55,10 +62,15 @@ class FamilyStepsPortal(FamilyPortal):
             others = open_steps[position + 1:] + open_steps[:position]
             later = others[0] if others else None
         values.update({
+            'done_label': self._get_steps_done_label(len(steps) - len(open_steps), len(steps)),
+            'done_short': (request.env._("1 déjà faite") if len(steps) - len(open_steps) == 1
+                           else request.env._("%s déjà faites", len(steps) - len(open_steps))),
             'steps': steps,
             'show_list': bool(liste),
             'current_step': current,
             'later_step': later,
+            # Its place in the list: the counter of what is done is apart.
+            'current_position': steps.index(current) + 1 if current else 0,
             'done_count': len(steps) - len(open_steps),
             'progress': round(100 * (len(steps) - len(open_steps)) / len(steps)) if steps else 0,
         })

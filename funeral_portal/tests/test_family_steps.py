@@ -40,7 +40,7 @@ class TestFamilySteps(FamilyCommon, HttpCase):
         self._tick(self.manager)
         self.assertEqual(self._done().step_id, self.step)
         self.assertEqual(self._done().done_by_id, self.manager.partner_id)
-        self.assertIn('1 faites sur', ' '.join(self.url_open(self.url + '/autres').text.split()))
+        self.assertIn('1 faite sur', ' '.join(self.url_open(self.url + '/autres').text.split()))
         self._tick(self.manager, done='0')
         self.assertFalse(self._done())
 
@@ -61,8 +61,12 @@ class TestFamilySteps(FamilyCommon, HttpCase):
         self.assertIn('/demarches?n=%d' % steps[1].id, page)
         self.assertIn('/demarches?liste=1', page)
         self._tick(self.manager, step=first)
-        page = self.url_open(self.url + '/demarches').text
+        page = ' '.join(self.url_open(self.url + '/demarches').text.split())
         self.assertIn('/demarches/%d' % steps[1].id, page)
+        # Its place in the list, apart from what is done.
+        self.assertIn('Démarche 2 sur %d · 1 déjà faite' % len(steps), page)
+        later = ' '.join(self.url_open(self.url + '/demarches?n=%d' % second.id).text.split())
+        self.assertIn('Démarche %d sur %d' % (steps.ids.index(second.id) + 1, len(steps)), later)
         list_page = self.url_open(self.url + '/demarches?liste=1').text
         self.assertIn('Aviser la banque', list_page)
         self.assertIn('/demarches/%d' % second.id, list_page)

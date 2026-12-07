@@ -10,19 +10,33 @@
         </xpath>
     </template>
 
-    <!-- One answer of the declaration: "field" holds its name, label and kind. -->
+    <!-- One answer of the declaration: "field" holds its name, label and kind.
+         A required answer says so; coming back from the last screen, an empty
+         one says it is still needed. Never the "required" attribute: a draft
+         is saved whatever is missing. -->
     <template id="portal_declaration_field" name="Déclaration : champ">
         <t t-set="name" t-value="field['name']"/>
         <t t-set="input_id" t-value="'o_funeral_declaration_%s' % name"/>
+        <t t-set="show_missing" t-value="field['missing'] and (from_review or focus_field == name)"/>
+        <t t-set="hint_id" t-value="'%s_hint' % input_id if show_missing else None"/>
+        <t t-set="autofocus" t-value="'autofocus' if focus_field == name else None"/>
         <div t-if="field['kind'] == 'checkbox'" class="o_funeral_portal_check">
             <input t-att-id="input_id" t-att-name="name" type="checkbox" value="1"
                    t-att-checked="'checked' if declaration_form[name] else None"/>
             <label t-att-for="input_id" t-out="field['label']"/>
         </div>
-        <div t-else="">
-            <label class="o_funeral_portal_label" t-att-for="input_id" t-out="field['label']"/>
+        <div t-else="" t-att-class="'o_funeral_portal_field_missing' if show_missing else None">
+            <label class="o_funeral_portal_label" t-att-for="input_id">
+                <t t-out="field['label']"/>
+                <span t-if="field['required']" class="o_funeral_portal_required">obligatoire</span>
+            </label>
+            <p t-if="show_missing" t-att-id="hint_id" class="o_funeral_portal_missing_hint">
+                Il manque cette réponse pour envoyer la déclaration.
+            </p>
             <select t-if="field['kind'] == 'select'" t-att-id="input_id" t-att-name="name"
-                    class="o_funeral_portal_input">
+                    class="o_funeral_portal_input" t-att-autofocus="autofocus"
+                    t-att-aria-required="'true' if field['required'] else None"
+                    t-att-aria-invalid="'true' if show_missing else None" t-att-aria-describedby="hint_id">
                 <option value="">Choisir…</option>
                 <option t-foreach="choices[name]" t-as="choice" t-att-value="choice[0]"
                         t-att-selected="'selected' if choice[0] == declaration_form[name] else None"
@@ -30,10 +44,14 @@
             </select>
             <textarea t-elif="field['kind'] == 'textarea'" t-att-id="input_id" t-att-name="name" rows="3"
                       class="o_funeral_portal_input" t-att-maxlength="max_lengths.get(name)"
+                      t-att-autofocus="autofocus" t-att-aria-required="'true' if field['required'] else None"
+                      t-att-aria-invalid="'true' if show_missing else None" t-att-aria-describedby="hint_id"
                       t-out="declaration_form[name]"/>
             <input t-else="" t-att-id="input_id" t-att-name="name" t-att-type="field['kind']"
                    class="o_funeral_portal_input" t-att-value="declaration_form[name]"
-                   t-att-maxlength="max_lengths.get(name)"
+                   t-att-maxlength="max_lengths.get(name)" t-att-autofocus="autofocus"
+                   t-att-aria-required="'true' if field['required'] else None"
+                   t-att-aria-invalid="'true' if show_missing else None" t-att-aria-describedby="hint_id"
                    t-att-min="oldest_date if field['kind'] == 'date' else None"
                    t-att-max="today if field['kind'] == 'date' else None"/>
         </div>
@@ -53,7 +71,9 @@
                     chaque page : vous pouvez arrêter et revenir plus tard.
                 </p>
                 <p class="o_funeral_portal_text">
-                    Vous ne savez pas une réponse ? Laissez-la vide. Le salon vous aidera.
+                    Les réponses marquées <span class="o_funeral_portal_required">obligatoire</span> sont
+                    nécessaires pour envoyer la déclaration. Vous ne savez pas une autre réponse ? Laissez-la vide.
+                    Le salon vous aidera.
                 </p>
                 <a t-attf-href="#{declaration_url}?etape=1" class="o_funeral_portal_primary">
                     <t t-if="declaration_state">Continuer</t>
@@ -66,6 +86,7 @@
                   class="o_funeral_portal_stack">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input type="hidden" name="etape" t-att-value="step"/>
+                <input t-if="from_review" type="hidden" name="retour" value="1"/>
                 <p class="o_funeral_portal_step">Question <t t-out="step"/> sur <t t-out="step_count"/></p>
                 <h1 class="o_funeral_portal_title" t-out="question['question']"/>
                 <p t-if="question['help']" class="o_funeral_portal_text" t-out="question['help']"/>
@@ -73,7 +94,10 @@
                     <t t-call="funeral_portal.portal_declaration_field"/>
                 </t>
                 <!-- First button: the one the Enter key presses. -->
-                <button type="submit" name="action" value="next" class="o_funeral_portal_primary">Continuer</button>
+                <button t-if="from_review" type="submit" name="action" value="next"
+                        class="o_funeral_portal_primary">Enregistrer et revenir à l'envoi</button>
+                <button t-else="" type="submit" name="action" value="next"
+                        class="o_funeral_portal_primary">Continuer</button>
                 <button t-if="step == 5" type="submit" name="action" value="fill" class="o_funeral_portal_secondary">
                     Reprendre les noms de la liste de l'avis
                 </button>
@@ -95,6 +119,26 @@
                 <div t-elif="declaration_state == 'validated'" class="alert alert-info o_funeral_portal_notice">
                     Le salon a validé la déclaration.
                 </div>
+                <t t-elif="missing_fields">
+                    <!-- Each missing answer leads straight to its screen and box. -->
+                    <section id="o_funeral_declaration_missing" class="o_funeral_portal_card o_funeral_portal_missing">
+                        <h2 class="o_funeral_portal_subtitle mb-0">
+                            <t t-if="len(missing_fields) == 1">Il manque une réponse pour envoyer</t>
+                            <t t-else="">Il manque <t t-out="len(missing_fields)"/> réponses pour envoyer</t>
+                        </h2>
+                        <p class="o_funeral_portal_text">
+                            Touchez une réponse pour la remplir. Vous reviendrez ici ensuite.
+                        </p>
+                        <ul class="o_funeral_portal_missing_list">
+                            <li t-foreach="missing_fields" t-as="field">
+                                <a t-att-href="field['fix_url']" class="o_funeral_portal_missing_link">
+                                    <span t-out="field['label']"/>
+                                    <span class="o_funeral_portal_missing_go">Remplir</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </section>
+                </t>
                 <p t-else="" class="o_funeral_portal_text">Relisez vos réponses, puis envoyez-les au salon.</p>
                 <section t-foreach="steps" t-as="question" class="o_funeral_portal_card">
                     <h2 class="o_funeral_portal_subtitle mb-0" t-out="question['question']"/>
@@ -103,6 +147,11 @@
                             <div t-if="field['display']">
                                 <dt t-out="field['label']"/>
                                 <dd class="o_funeral_portal_message" t-out="field['display']"/>
+                            </div>
+                            <div t-elif="field['missing']">
+                                <dt t-out="field['label']"/>
+                                <dd><a t-att-href="field['fix_url']" class="o_funeral_portal_missing_inline">
+                                    À remplir</a></dd>
                             </div>
                         </t>
                     </dl>

@@ -90,11 +90,43 @@ class TestFamilyDeclaration(FamilyCommon, HttpCase):
         self.assertEqual(self._declaration().first_name, 'Jeanne')
 
     def test_incomplete_declaration_stays_a_draft(self):
-        response = self._post(action='submit', first_name='Jeanne')
-        self.assertIn('il manque :', response.text)
+        response = self._post(action='submit', etape='7', first_name='Jeanne')
+        self.assertTrue(response.url.endswith('?etape=7'))
+        self.assertIn('il en manque encore', response.text)
         self.assertEqual(self._declaration().state, 'draft')
         self.assertEqual(self._declaration().first_name, 'Jeanne')
         self.assertFalse(self.deceased.activity_ids)
+        # Each missing answer leads to its own screen and box.
+        self.assertIn('o_funeral_declaration_missing', response.text)
+        self.assertIn('?etape=1&amp;champ=birth_date&amp;retour=1', response.text)
+        self.assertIn('?etape=6&amp;champ=declarant_phone&amp;retour=1', response.text)
+        self.assertNotIn('champ=first_name', response.text)
+
+    def test_missing_answer_link_brings_back_to_the_review(self):
+        self._post(action='submit', etape='7', first_name='Jeanne')
+        page = self.url_open(self.url + '?etape=2&champ=death_place&retour=1').text
+        self.assertIn('Il manque cette réponse', page)
+        self.assertIn('Enregistrer et revenir', page)
+        self.assertIn('name="retour"', page)
+        self.assertRegex(page, r'id="o_funeral_declaration_death_place"[^>]*autofocus')
+        response = self._post(action='next', etape='2', retour='1', death_place='Alma')
+        self.assertTrue(response.url.endswith('?etape=7'))
+        self.assertEqual(self._declaration().death_place, 'Alma')
+        self.assertNotIn('champ=death_place', response.text)
+        # Without it, the screens follow one another.
+        response = self._post(action='next', etape='2', death_place='Alma')
+        self.assertTrue(response.url.endswith('?etape=3'))
+
+    def test_required_answers_are_marked(self):
+        self._login()
+        page = self.url_open(self.url + '?etape=1').text
+        self.assertEqual(page.count('o_funeral_portal_required'), 5)
+        self.assertNotIn('Il manque cette réponse', page)
+        # Complete: nothing is missing on the last screen.
+        self._post(**COMPLETE_FORM)
+        review = self.url_open(self.url + '?etape=7').text
+        self.assertNotIn('o_funeral_declaration_missing', review)
+        self.assertNotIn('À remplir', review)
 
     def test_errors_keep_what_was_typed(self):
         for values in (

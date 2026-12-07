@@ -2,6 +2,7 @@ from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
+from odoo.addons.funeral_family.models.ofunero_death_declaration import FAMILY_REQUIRED_FIELDS
 from odoo.addons.funeral_portal.models.ofunero_family_declaration import (
     ADDRESS_MAX_LENGTH,
     DECLARATION_DATE_FIELDS,
@@ -113,13 +114,18 @@ class FamilyDeclarationPortal(FamilyPortal):
             'number': number,
             'question': question,
             'help': help_text,
-            'fields': [{'name': name, 'label': labels[name], 'kind': FIELD_KINDS.get(name, 'text')}
-                       for name in names],
+            'fields': [{
+                'name': name,
+                'label': labels[name],
+                'kind': FIELD_KINDS.get(name, 'text'),
+                'required': name in FAMILY_REQUIRED_FIELDS,
+            } for name in names],
         } for number, ((question, help_text), names) in enumerate(zip(texts, DECLARATION_STEP_FIELDS), start=1)]
 
-    def _prepare_declaration_values(self, member, post=None, notice=None, step=0):
+    def _prepare_declaration_values(self, member, post=None, notice=None, step=0, focus='', from_review=False):
         """Values of the declaration screens. ``post`` keeps what was typed when
-        it could not be saved.
+        it could not be saved. ``focus`` names the answer to put the cursor in,
+        ``from_review`` brings the screen back to the last one once saved.
         """
         declaration = member._get_declaration()
         Declaration = declaration.browse()
@@ -148,11 +154,19 @@ class FamilyDeclarationPortal(FamilyPortal):
             'marital_status': Declaration._fields['marital_status']._description_selection(request.env),
         }
         steps = self._get_declaration_steps(first_name)
-        # The answers, as read on the last screen.
+        # The answers, as read on the last screen, and those still needed to
+        # send it, each one a link to its own screen and answer.
+        declaration_url = '/my/defunt/%d/declaration' % deceased.id
         choice_labels = {name: dict(options) for name, options in choices.items()}
+        missing = []
         for question in steps:
             for field in question['fields']:
                 value = form[field['name']]
+                field['missing'] = field['required'] and not value and not is_readonly
+                if field['missing']:
+                    field['fix_url'] = '%s?etape=%d&champ=%s&retour=1' % (
+                        declaration_url, question['number'], field['name'])
+                    missing.append(field)
                 if field['kind'] == 'checkbox':
                     value = request.env._("Oui") if value else ''
                 elif field['kind'] == 'select':
@@ -173,6 +187,10 @@ class FamilyDeclarationPortal(FamilyPortal):
             'step_count': len(steps),
             'review_step': REVIEW_STEP,
             'question': steps[step - 1] if 0 < step < REVIEW_STEP else None,
+            'missing_fields': missing,
+            'focus_field': focus,
+            # The last question goes to the last screen anyway.
+            'from_review': from_review and 0 < step < len(steps),
             'choices': choices,
             'max_lengths': {
                 **DECLARATION_TEXT_FIELDS,
@@ -192,12 +210,15 @@ class FamilyDeclarationPortal(FamilyPortal):
 
     @http.route('/my/defunt/<int:case_id>/declaration', type='http', auth='user', website=True,
                 methods=['GET', 'POST'], sitemap=False)
-    def family_declaration(self, case_id, etape='', **post):
+    def family_declaration(self, case_id, etape='', champ='', retour='', **post):
         member = self._get_family_member(case_id, manager=True)
         url = '/my/defunt/%d/declaration' % case_id
+        from_review = retour == '1'
         if request.httprequest.method != 'POST':
             step = int(etape) if etape.isdecimal() else 0
-            return self._render_declaration(self._prepare_declaration_values(member, step=step))
+            focus = champ if champ in FAMILY_FIELDS else ''
+            return self._render_declaration(self._prepare_declaration_values(
+                member, step=step, focus=focus, from_review=from_review))
         # Screen by screen, or the whole form at once (no "etape").
         step = int(etape) if etape.isdecimal() else REVIEW_STEP
         action = post.get('action', 'save')
@@ -211,16 +232,20 @@ class FamilyDeclarationPortal(FamilyPortal):
                 missing = member._manager_save_declaration(post, model_action)
         except UserError as error:
             notice = {'block': 'declaration', 'level': 'danger', 'message': error.args[0]}
-            return self._render_declaration(
-                self._prepare_declaration_values(member, post=post, notice=notice, step=step))
+            return self._render_declaration(self._prepare_declaration_values(
+                member, post=post, notice=notice, step=step, from_review=from_review))
+        if action == 'next' and from_review:
+            return request.redirect('%s?etape=%d' % (url, REVIEW_STEP))
         if action == 'next':
             return request.redirect('%s?etape=%d' % (url, min(step + 1, REVIEW_STEP)))
         if action == 'back':
             return request.redirect('%s?etape=%d' % (url, max(step - 1, 1)))
         if missing:
             level = 'warning'
+            # The last screen lists them, each one a link to its answer.
             message = request.env._(
-                "Le brouillon est enregistré. Avant de l'envoyer, il manque : %s.", ', '.join(missing))
+                "Vos réponses sont gardées, mais il en manque encore pour envoyer la déclaration. "
+                "Touchez une réponse manquante pour la remplir.")
         elif action == 'submit':
             level, message = 'success', request.env._(
                 "Merci. La déclaration est transmise au salon. Il vous appellera s'il manque quelque chose.")

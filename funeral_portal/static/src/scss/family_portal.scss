@@ -331,6 +331,85 @@ $o-funeral-portal-sand-light: #F1E6D0;
     }
 }
 
+// Required and missing answers of a form. Words always say it, the colour
+// only helps.
+$o-funeral-portal-missing: #8A3A1E; // 8:1 on white
+$o-funeral-portal-missing-light: #FBEFE7;
+
+.o_funeral_portal_required {
+    display: inline-block;
+    margin-left: .375rem;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: $o-funeral-portal-sand-light;
+    color: $o-funeral-color-accent;
+    font-size: 1rem;
+    font-weight: 700;
+    vertical-align: .1em;
+}
+
+.o_funeral_portal_field_missing .o_funeral_portal_input {
+    border-color: $o-funeral-portal-missing;
+    border-width: 3px;
+}
+
+.o_funeral_portal_missing_hint {
+    margin-bottom: .5rem !important;
+    color: $o-funeral-portal-missing;
+    font-weight: 700;
+}
+
+.o_funeral_portal_missing {
+    border-color: $o-funeral-portal-missing;
+    background: $o-funeral-portal-missing-light;
+}
+
+.o_funeral_portal_missing_list {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.o_funeral_portal_missing_link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.75rem;
+    padding: .75rem 1rem;
+    border: 2px solid $o-funeral-portal-missing;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: $o-funeral-color-text;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+
+    &:hover {
+        background: #FFFFFF;
+        color: $o-funeral-color-text;
+        box-shadow: inset 0 0 0 2px $o-funeral-portal-missing;
+    }
+}
+
+.o_funeral_portal_missing_go {
+    margin-left: auto;
+    flex: none;
+    color: $o-funeral-portal-missing;
+    text-decoration: underline;
+
+    &::after {
+        content: " A";
+    }
+}
+
+.o_funeral_portal_missing_inline {
+    color: $o-funeral-portal-missing !important;
+    font-weight: 700;
+}
+
 .o_funeral_portal_choices {
     display: flex;
     flex-direction: column;

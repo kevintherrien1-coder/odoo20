@@ -45,6 +45,11 @@
                         <h1><field name="type_id" options="{'no_create': True}" readonly="id"/></h1>
                         <div class="text-muted" invisible="not organization"><field name="organization"/></div>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not family_cannot_see">
+                        Personne de la famille ne peut encore voir ce document dans l'espace famille : il est offert
+                        aux responsables et au répondant. Nommez le répondant et invitez-le (onglet « Famille et
+                        répondant »). Il faut aussi que le document soit signé ou qu'un fichier soit joint.
+                    </div>
                     <div class="alert alert-info" role="status" invisible="not description">
                         <field name="description"/>
                     </div>
@@ -85,6 +90,7 @@
                         </group>
                     </group>
                     <field name="layout" invisible="1"/>
+                    <field name="family_cannot_see" invisible="1"/>
                     <field name="url" invisible="1"/>
                     <field name="family_signs" invisible="1"/>
                     <field name="director_signs" invisible="1"/>

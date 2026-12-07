@@ -208,3 +208,21 @@ class TestForms(HttpCase):
         record.write({'document': base64.b64encode(b'%PDF-1.4 scan').decode(), 'document_name': 'constat.pdf'})
         self.authenticate('repondant', 'repondant-password')
         self.assertEqual(self.url_open(self._url(record, '/pdf')).status_code, 404)
+
+    def test_employee_preview_shows_the_documents(self):
+        form = self._form('form_type_ashes_release')
+        form._sign('director', 'Directeur Test', SIGNATURE)
+        form._sign('family', 'Jean Répondant', SIGNATURE)
+        self.authenticate('directeur', 'directeur-password')
+        listing = self.url_open(self._url())
+        self.assertEqual(listing.status_code, 200)
+        self.assertIn('Remise des cendres', listing.text)
+        self.assertEqual(self.url_open(self._url(form, '/pdf')).status_code, 200)
+
+    def test_warning_when_nobody_in_the_family_can_see(self):
+        form = self._form('form_type_ashes_release')
+        self.assertFalse(form.family_cannot_see)
+        case = create_funeral_case(self.env, 'Rita Seule', disposition_type='cremation')
+        case.action_add_forms()
+        lonely = case.form_ids.filtered(lambda f: f.type_id == form.type_id)
+        self.assertTrue(lonely.family_cannot_see)

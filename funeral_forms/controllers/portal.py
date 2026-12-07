@@ -23,8 +23,9 @@ class FamilyFormsPortal(FamilyPortal):
         return bool(member.id and respondent and member.partner_id == respondent)
 
     def _can_see_forms(self, member):
-        # The documents name the family and the deceased: managers and the respondent only.
-        return member.portal_role == 'manager' or self._is_case_respondent(member)
+        # The documents name the family and the deceased: managers and the respondent
+        # only. An employee's preview (unsaved member, GET only) sees what they see.
+        return not member.id or member.portal_role == 'manager' or self._is_case_respondent(member)
 
     def _get_family_forms(self, member):
         """The documents offered to the visitor (sudo-ed), in order."""

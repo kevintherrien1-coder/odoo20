@@ -49,6 +49,8 @@ class OfuneroForm(models.Model):
     family_visible = fields.Boolean(
         string="Dans l'espace famille",
         help="Une fois prêt, le document est offert aux responsables et au répondant dans l'espace famille.")
+    family_cannot_see = fields.Boolean(
+        string='Personne ne le voit dans l’espace famille', compute='_compute_family_cannot_see')
     state = fields.Selection(
         selection=[
             ('todo', 'À faire'),
@@ -108,6 +110,16 @@ class OfuneroForm(models.Model):
                 form.state = 'ready'
             else:
                 form.state = 'todo'
+
+    @api.depends('family_visible', 'case_id.responsible_partner_id', 'case_id.family_member_ids.portal_role',
+                 'case_id.family_member_ids.partner_id')
+    def _compute_family_cannot_see(self):
+        for form in self:
+            case = form.case_id
+            # Same rule as the family space: the managers and the respondent, once invited.
+            readers = case.family_member_ids.filtered(lambda member: member.partner_id and (
+                member.portal_role == 'manager' or member.partner_id == case.responsible_partner_id))
+            form.family_cannot_see = form.family_visible and not readers
 
     @api.model_create_multi
     def create(self, vals_list):

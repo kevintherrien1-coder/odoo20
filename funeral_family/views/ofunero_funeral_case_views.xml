@@ -9,6 +9,9 @@
                 <field name="family_member_ids" context="{'default_case_id': id}">
                     <list editable="bottom">
                         <field name="sequence" widget="handle"/>
+                        <field name="partner_id" string="Contact existant"
+                               placeholder="Choisir un contact..."
+                               options="{'no_create': True}"/>
                         <field name="first_name"/>
                         <field name="last_name"/>
                         <field name="relation"/>
@@ -17,7 +20,6 @@
                         <field name="is_predeceased" optional="show"/>
                         <field name="in_obituary"/>
                         <field name="portal_role"/>
-                        <field name="partner_id" optional="hide"/>
                         <field name="email" widget="email" optional="show"/>
                         <field name="phone" widget="phone" optional="hide"/>
                         <field name="invitation_date" optional="show"/>

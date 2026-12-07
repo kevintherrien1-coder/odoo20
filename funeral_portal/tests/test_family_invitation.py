@@ -75,6 +75,34 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         self._invite(member)
         self.assertEqual(member.partner_id, account.partner_id)
 
+    def test_existing_contact_is_reused(self):
+        # A relative typed without a contact: the one contact with that email is reused.
+        contact = self.env['res.partner'].create({'name': 'Marc Roy', 'email': 'Marc@Example.com'})
+        member = self.Member.create({
+            'case_id': self.deceased.id, 'first_name': 'Marc', 'last_name': 'Roy',
+            'email': 'marc@example.com', 'relation': 'sibling', 'portal_role': 'reader',
+        })
+        self._invite(member)
+        self.assertEqual(member.partner_id, contact)
+        self.assertEqual(contact.user_ids.login, 'marc@example.com')
+
+    def test_ambiguous_contact_is_not_guessed(self):
+        Partner = self.env['res.partner']
+        twins = Partner.create([{'name': 'Marc Roy', 'email': 'marc@example.com'}] * 2)
+        member = self.Member.create({
+            'case_id': self.deceased.id, 'first_name': 'Marc', 'last_name': 'Roy',
+            'email': 'marc@example.com', 'relation': 'sibling', 'portal_role': 'reader',
+        })
+        self._invite(member)
+        self.assertNotIn(member.partner_id, twins)
+
+    def test_chosen_contact_fills_the_line(self):
+        contact = self.env['res.partner'].create({'name': 'Marc Roy', 'email': 'marc@example.com'})
+        member = self.Member.create({
+            'case_id': self.deceased.id, 'partner_id': contact.id, 'relation': 'sibling',
+        })
+        self.assertEqual((member.first_name, member.last_name, member.email), ('Marc', 'Roy', 'marc@example.com'))
+
     def test_email_of_two_accounts_is_refused(self):
         new_test_user(self.env, login='marc@example.com', groups='base.group_portal')
         new_test_user(self.env, login='marc.bis', email='marc@example.com', groups='base.group_portal')

@@ -185,9 +185,11 @@ class OfuneroFamilyMember(models.Model):
 
         A relative only named in the obituary has none. When an employee
         invites an email that already has an account, the line is linked to
-        that account; otherwise the contact is made from the names and email
-        of the line, never searched among existing contacts.
+        that account. An employee's line is also linked to the one existing
+        contact with that email, so the contact is not created twice; the
+        family, from the portal, never gets an existing contact.
         """
+        is_employee = self.env.user._is_internal()
         for member in self.sudo():
             if member.partner_id.user_ids:
                 continue
@@ -198,6 +200,10 @@ class OfuneroFamilyMember(models.Model):
                 continue
             if member.partner_id:
                 continue
+            contact = is_employee and email and member._get_existing_contact(email)
+            if contact:
+                member.partner_id = contact
+                continue
             # sudo: creating the contact of a relative being invited; only the
             # names and email of the line are written.
             member.partner_id = self.env['res.partner'].create({
@@ -206,6 +212,16 @@ class OfuneroFamilyMember(models.Model):
                 'email': email_normalize(member.email),
                 'phone': member.phone,
             })
+
+    def _get_existing_contact(self, email):
+        """Return the only contact who could be this relative, found by email."""
+        self.ensure_one()
+        contacts = self.env['res.partner'].search([
+            ('email_normalized', '=', email),
+            ('is_company', '=', False),
+            ('id', 'not in', (self.case_id.partner_id | self.case_id.family_member_ids.partner_id).ids),
+        ], limit=2)
+        return contacts if len(contacts) == 1 and not contacts.is_deceased else self.env['res.partner']
 
     def _create_portal_user(self):
         self.ensure_one()

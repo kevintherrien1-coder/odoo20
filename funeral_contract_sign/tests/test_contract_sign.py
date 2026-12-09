@@ -290,6 +290,10 @@ class TestContractSign(HttpCase):
         self.assertEqual(order.buyer_signed_on_site_by, self.salesman)
         self.assertTrue(order.double_sent_date)
         self.assertIn('rendre l', self.url_open(self._url(order)).text)
+        response = self.url_open(self._url(order, '/telecharger'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['Content-Type'], 'application/pdf')
+        self.assertIn('attachment', response.headers['Content-Disposition'])
         # The device goes back to the employee: it no longer acts as the buyer.
         response = self.url_open(self._url(order, '/sur-place/fin'), allow_redirects=False)
         self.assertIn('/odoo/sale.order/%d' % order.id, response.headers['Location'])

@@ -246,11 +246,8 @@ class FuneralContractPortal(FamilyPortal):
         attachment = order.signed_attachment_id
         if not attachment:
             raise NotFound()
-        return request.make_response(attachment.raw, headers=[
-            ('Content-Type', 'application/pdf'),
-            ('Content-Disposition', http.content_disposition('%s.pdf' % order.name)),
-            ('X-Content-Type-Options', 'nosniff'),
-        ])
+        return request.env['ir.binary']._get_stream_from(
+            attachment, filename='%s.pdf' % order.name).get_response(as_attachment=True)
 
     @http.route('/my/contrat/<int:order_id>/consentement', type='http', auth='public', website=True,
                 methods=['POST'], sitemap=False)

@@ -1,0 +1,18 @@
+/* License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). */
+
+/* Red pin of a marker in alert (late transfer). */
+.o_funeral_map_marker_alert {
+    background: transparent;
+    border: none;
+}
+
+.o_funeral_map_pin {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50% 50% 50% 0;
+    background-color: #d63a3a;
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    transform: rotate(-45deg);
+}

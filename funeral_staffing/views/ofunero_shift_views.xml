@@ -99,7 +99,7 @@
                 <filter name="filter_mine" string="Mes postes" domain="[('user_id', '=', uid)]"/>
                 <filter name="filter_open" string="À combler" domain="[('state', '=', 'open')]"/>
                 <separator/>
-                <filter name="filter_active" string="Opérations réservées" domain="[('booking_id.state', '=', 'confirmed')]"/>
+                <filter name="filter_active" string="Opérations non annulées" domain="[('booking_id.state', '!=', 'cancelled')]"/>
                 <filter name="filter_upcoming" string="À venir" domain="[('date_end', '&gt;=', 'today')]"/>
                 <group>
                     <filter name="group_employee" string="Employé" context="{'group_by': 'employee_id'}"/>

@@ -17,7 +17,7 @@ class ProjectTask(models.Model):
     @api.depends('booking_ids.state')
     def _compute_booking_count(self):
         for task in self:
-            task.booking_count = len(task.booking_ids.filtered(lambda booking: booking.state == 'confirmed'))
+            task.booking_count = len(task.booking_ids.filtered(lambda booking: booking.state != 'cancelled'))
 
     def action_plan_booking(self):
         """Open a new booking of the requested type for the case of the task."""

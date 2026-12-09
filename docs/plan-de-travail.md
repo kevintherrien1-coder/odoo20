@@ -1,6 +1,6 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 6 décembre 2026 (à lire en premier)
+## État au 8 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
@@ -161,6 +161,14 @@ On commite après chaque étape. Tests :
   thanatopraxie) signés sur place ou par le répondant dans l'espace famille, PDF gardé avec empreinte.
   Formulaires du gouvernement jamais recopiés : fiche pré-remplie + lien officiel + copie numérisée.
   Pas fait : avis d'un juriste sur le texte des modèles du salon.
+
+- **Transferts complétés** (8 décembre, choix de Kevin « Complété + retards ») : état « Complété »
+  des réservations (`funeral_staffing` 20.0.1.3.0), bouton « Transfert complété » (date et auteur
+  gardés) et « Rouvrir », filtres « À faire » et « En retard ». La Carte du jour (`funeral_map`
+  20.0.1.1.0) montre les transferts à faire : ceux du jour et ceux des jours passés pas encore
+  complétés, en point rouge avec « EN RETARD » ; bouton « Transfert complété » dans la bulle. Une
+  opération complétée ne bloque plus l'employé ni le véhicule et compte encore pour la tâche et ses
+  échéances (`funeral_project` : « non annulée » au lieu de « réservée »).
 
 ### Reste à faire
 

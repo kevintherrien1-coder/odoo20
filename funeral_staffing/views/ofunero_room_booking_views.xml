@@ -5,12 +5,33 @@
         <field name="model">ofunero.room.booking</field>
         <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state in ('cancelled', 'done')</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_confirm']" position="before">
+                <field name="can_mark_done" invisible="1"/>
+                <button name="action_mark_done" type="object" string="Transfert complété" class="btn-primary"
+                        icon="fa-check" invisible="not can_mark_done"
+                        help="Le défunt a été pris en charge : le transfert quitte la carte du jour."/>
+                <button name="action_reopen" type="object" string="Rouvrir" invisible="state != 'done'"/>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">confirmed,done</attribute>
+            </xpath>
             <xpath expr="//header/field[@name='state']" position="before">
                 <field name="directions_url" invisible="1"/>
                 <button name="action_open_directions" type="object" string="Itinéraire" icon="fa-map-signs"
                         invisible="not directions_url"/>
             </xpath>
             <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger mb-0" role="alert" invisible="not is_late">
+                    <field name="is_late" invisible="1"/>
+                    Transfert en retard : il n'a pas été marqué comme complété le jour prévu.
+                </div>
+                <div class="alert alert-success mb-0" role="status" invisible="state != 'done'">
+                    Transfert complété le <field name="done_date" class="fw-bold"/>
+                    par <field name="done_user_id" class="fw-bold" options="{'no_open': True}"/>.
+                </div>
                 <div class="alert alert-info mb-0" role="status" invisible="not open_shift_count">
                     <field name="open_shift_count" class="fw-bold"/> poste(s) à combler dans « Personnel et véhicules ».
                 </div>
@@ -48,6 +69,24 @@
         </field>
     </record>
 
+    <record id="ofunero_room_booking_view_list_inherit_staffing" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.list.inherit.staffing</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_list"/>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="decoration-muted">state in ('cancelled', 'done')</attribute>
+                <attribute name="decoration-danger">is_late</attribute>
+            </list>
+            <field name="state" position="before">
+                <field name="is_late" column_invisible="1"/>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="decoration-info">state == 'done'</attribute>
+            </field>
+        </field>
+    </record>
+
     <record id="ofunero_room_booking_view_search_inherit_staffing" model="ir.ui.view">
         <field name="name">ofunero.room.booking.view.search.inherit.staffing</field>
         <field name="model">ofunero.room.booking</field>
@@ -55,6 +94,11 @@
         <field name="arch" type="xml">
             <filter name="filter_obituary" position="before">
                 <filter name="filter_transfer" string="Transferts" domain="[('event_type', '=', 'transfer')]"/>
+                <separator/>
+                <filter name="filter_todo" string="À faire"
+                        domain="[('event_type', '=', 'transfer'), ('state', '=', 'confirmed'), ('date_start', '&lt;', 'today +1d')]"
+                        help="Transferts réservés d'aujourd'hui et des jours passés, pas encore complétés."/>
+                <filter name="filter_late" string="En retard" domain="[('is_late', '=', True)]"/>
                 <separator/>
             </filter>
             <filter name="filter_upcoming" position="before">

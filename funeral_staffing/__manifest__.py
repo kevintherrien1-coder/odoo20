@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """
@@ -13,6 +13,8 @@ Planning du personnel et des véhicules
   la main sur la réservation ; ils suivent les heures de la réservation.
 - Un employé ou un véhicule ne peut pas avoir deux postes en même temps.
 - Menu « Horaire » : calendrier, « Mon horaire », postes à combler.
+- Transferts : bouton « Transfert complété » (état Complété, date et auteur),
+  « Rouvrir », filtres « À faire » (aujourd'hui et jours passés) et « En retard ».
     """,
     'author': 'Ofunero',
     'depends': ['funeral_project', 'hr', 'fleet', 'base_geolocalize'],

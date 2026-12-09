@@ -68,7 +68,7 @@ class ProjectTask(models.Model):
         if self.deadline_reference == 'ceremony':
             bookings = case.operation_ids.filtered(lambda b: b.state == 'confirmed' and b.event_type == 'funeral')
         else:
-            bookings = (self.booking_ids or self.parent_id.booking_ids).filtered(lambda b: b.state == 'confirmed')
+            bookings = (self.booking_ids or self.parent_id.booking_ids).filtered(lambda b: b.state != 'cancelled')
         return min(bookings.mapped('date_start'), default=None)
 
     def _compute_auto_deadline(self):

@@ -1,7 +1,9 @@
+from datetime import datetime, time, timezone
 from urllib.parse import urlencode
 
 from odoo import api, fields, models
-from odoo.fields import Command
+from odoo.exceptions import UserError
+from odoo.fields import Command, Domain
 
 
 class OfuneroRoomBooking(models.Model):
@@ -12,6 +14,54 @@ class OfuneroRoomBooking(models.Model):
     location_latitude = fields.Float(related='location_id.partner_latitude', string='Latitude du lieu')
     location_longitude = fields.Float(related='location_id.partner_longitude', string='Longitude du lieu')
     directions_url = fields.Char(string='Itinéraire', compute='_compute_directions_url')
+    state = fields.Selection(selection_add=[('done', 'Complété')], ondelete={'done': 'set confirmed'})
+    done_date = fields.Datetime(string='Complété le', readonly=True, copy=False)
+    done_user_id = fields.Many2one('res.users', string='Complété par', readonly=True, copy=False)
+    can_mark_done = fields.Boolean(string='Peut être complété', compute='_compute_can_mark_done')
+    is_late = fields.Boolean(
+        string='En retard', compute='_compute_is_late', search='_search_is_late',
+        help="Transfert encore à faire dont le jour est passé.")
+
+    @api.depends('state', 'event_type')
+    def _compute_can_mark_done(self):
+        for booking in self:
+            booking.can_mark_done = booking.state == 'confirmed' and booking.event_type == 'transfer'
+
+    @api.model
+    def _get_local_today_start(self):
+        """Naive UTC datetime of midnight today, in the timezone of the user."""
+        local_now = datetime.now(self.env.tz)
+        midnight = datetime.combine(local_now.date(), time.min, tzinfo=self.env.tz)
+        return midnight.astimezone(timezone.utc).replace(tzinfo=None)
+
+    @api.depends_context('tz')
+    @api.depends('state', 'event_type', 'date_start')
+    def _compute_is_late(self):
+        today_start = self._get_local_today_start()
+        for booking in self:
+            booking.is_late = booking.can_mark_done and bool(booking.date_start) and booking.date_start < today_start
+
+    def _search_is_late(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        late = Domain([
+            ('state', '=', 'confirmed'),
+            ('event_type', '=', 'transfer'),
+            ('date_start', '<', self._get_local_today_start()),
+        ])
+        return late if True in value else ~late
+
+    def action_mark_done(self):
+        """The deceased has been picked up: the transfer leaves the map of the day."""
+        if not all(self.mapped('can_mark_done')):
+            raise UserError(self.env._("Seul un transfert réservé peut être marqué comme complété."))
+        self.write({'state': 'done', 'done_date': fields.Datetime.now(), 'done_user_id': self.env.uid})
+        return True
+
+    def action_reopen(self):
+        self.filtered(lambda b: b.state == 'done').write(
+            {'state': 'confirmed', 'done_date': False, 'done_user_id': False})
+        return True
 
     @api.depends('location_id.partner_latitude', 'location_id.partner_longitude', 'location_id.contact_address')
     def _compute_directions_url(self):

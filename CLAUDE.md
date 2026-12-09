@@ -27,6 +27,10 @@ powershell -File dev/odoo.ps1 up ofunero_website -Database ofunero -Port 8071
 - Jamais `-u --stop-after-init` puis un redémarrage : deux démarrages pour rien.
 - Un seul `up` par lot de modifications, sur le module modifié seulement (un `-u` remet à
   jour tous les modules qui en dépendent). Ne modifie aucun fichier pendant un `up` ou un `test`.
+- Tests : pendant que tu itères, seulement la classe touchée
+  (`test funeral_portal -Tags /funeral_portal:TestFamilyPortal`) ; le module entier une fois
+  avant le commit ; jamais tous les `funeral_*` pour un petit changement. Jamais `--dev=xml`
+  (cache QWeb coupé : chaque requête de test prend ~5 s).
 - Erreurs : `dev/odoo-<port>.log`. Les `PermissionError ... filestore ... .__gc` pendant
   les tests sont du bruit, pas un échec.
 

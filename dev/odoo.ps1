@@ -4,6 +4,7 @@
 #   powershell -File dev/odoo.ps1 up funeral_room,funeral_shop
 #   powershell -File dev/odoo.ps1 restart                    # redémarre 8069 sans -u
 #   powershell -File dev/odoo.ps1 test funeral_room          # tests sur 8070, le serveur 8069 continue
+#   powershell -File dev/odoo.ps1 test funeral_portal -Tags /funeral_portal:TestFamilyPortal   # une seule classe
 #   powershell -File dev/odoo.ps1 stop
 #   powershell -File dev/odoo.ps1 shell dev/seed_demo.py     # exécute un script dans l'odoo shell, en UTF-8
 #   powershell -File dev/odoo.ps1 up ofunero_website -Database ofunero -Port 8071
@@ -16,7 +17,9 @@ param(
     [Parameter(Position = 1)]
     [string]$Modules,
     [string]$Database = 'odoo',
-    [int]$Port = 8069
+    [int]$Port = 8069,
+    # test seulement : tags précis au lieu de tout le module, ex. -Tags /funeral_portal:TestFamilyPortal
+    [string]$Tags
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,9 +62,12 @@ switch ($Action) {
     }
 
     'test' {
-        $tags = ($Modules -split ',' | ForEach-Object { '/' + $_.Trim() }) -join ','
-        # --dev=xml : pas d'autoreload pendant le -u ; port 8070 : un navigateur ouvert sur 8069 ne bloque pas les tests.
-        & $py @(Get-BaseArgs) --dev=xml --http-port=8070 -u $Modules --test-enable --test-tags $tags --stop-after-init --log-level=test
+        $tags = if ($Tags) { $Tags } else { ($Modules -split ',' | ForEach-Object { '/' + $_.Trim() }) -join ',' }
+        # --dev= (vide) : annule le dev_mode = all de la config, donc pas d'autoreload pendant le -u.
+        # Surtout pas --dev=xml : il coupe le cache des gabarits QWeb et chaque requête des tests
+        # HTTP prenait ~5 s au lieu de ~0,3 s (ir_qweb.py, _generate_code_uncached).
+        # Port 8070 : un navigateur ouvert sur 8069 ne bloque pas les tests.
+        & $py @(Get-BaseArgs) --dev= --http-port=8070 -u $Modules --test-enable --test-tags $tags --stop-after-init --log-level=test
         exit $LASTEXITCODE
     }
 

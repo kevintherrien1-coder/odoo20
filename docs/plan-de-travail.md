@@ -174,7 +174,9 @@ On commite après chaque étape. Tests :
   facultatif `funeral_stock`. Un préarrangement signé ne crée plus de bon de sortie ni d'achat ;
   tout se crée à « Convertir au décès » (les tâches attendaient déjà, `funeral_project`). Contrat au
   décès inchangé. `dev/odoo.ps1` : option `-Install` (`-i` au lieu de `-u`) pour un module neuf.
-  Reste le point 2 : demande de prix au fournisseur liée au dossier pour les items sur mesure.
+  Point 2 fait aussi : un bien sur mesure (route MTO, réactivée à l'installation, + fournisseur)
+  crée une demande de prix au fournisseur liée au dossier, une par dossier. Exemple dans
+  `dev/seed_demo.py` (Urne en érable, Signets commémoratifs). Point 3 (stock de la salle de montre) : non fait, optionnel.
 
 ### Reste à faire
 

@@ -87,7 +87,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_contract_sign` | Signature du contrat dans l'espace famille | `funeral_portal`, `funeral_trust` |
 | `funeral_forms` | Formulaires et rapports du dossier (signés ou non) | `funeral_portal`, `account` |
 | `funeral_project` | Tâches des items du contrat | `funeral_prearrangement`, `funeral_room`, `sale_project` |
-| `funeral_stock` | Bons de sortie et achats des biens, retenus jusqu'au décès pour un préarrangement (facultatif) | `funeral_prearrangement`, `sale_stock`, `purchase_stock` |
+| `funeral_stock` | Bons de sortie et demandes de prix des biens (une par dossier), retenus jusqu'au décès pour un préarrangement (facultatif) | `funeral_prearrangement`, `sale_stock`, `purchase_stock` |
 | `funeral_staffing` | Personnel, véhicules, transports (app Opérations) | `funeral_project`, `hr`, `fleet` |
 | `funeral_timeline` | **AGPL** : ligne du temps OCA | `project_timeline`, `funeral_staffing` |
 | `funeral_map` | **AGPL** : carte OCA des transferts | `web_view_leaflet_map`, `funeral_staffing` |

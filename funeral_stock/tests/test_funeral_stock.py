@@ -10,40 +10,62 @@ class TestFuneralStock(PrearrangementCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # As after the install of funeral_stock (post_init_hook), whatever the test database.
         mto_route = cls.env.ref('stock.route_warehouse0_mto')
         mto_route.active = True
-        mto_route.rule_ids.procure_method = 'make_to_order'
-        buy_route = cls.env.ref('purchase_stock.route_warehouse0_buy')
-        (mto_route | buy_route).product_selectable = True
-        cls.vendor = cls.env['res.partner'].create({'name': 'Fournisseur de cercueils'})
+        cls.vendor = cls.env['res.partner'].create({'name': 'Fournisseur funéraire'})
         cls.urn = cls.env['product.product'].create({
             'name': 'Urne en stock', 'type': 'consu', 'funeral_item_type': 'good', 'list_price': 400})
-        cls.casket = cls.env['product.product'].create({
-            'name': 'Cercueil commandé', 'type': 'consu', 'funeral_item_type': 'good', 'list_price': 3000,
-            'route_ids': [Command.set([mto_route.id, buy_route.id])],
-            'seller_ids': [Command.create({'partner_id': cls.vendor.id, 'price': 1500})],
+        # Made to measure: bought from the vendor for each contract.
+        cls.engraved_urn = cls.env['product.product'].create({
+            'name': 'Urne gravée', 'type': 'consu', 'funeral_item_type': 'good', 'list_price': 600,
+            'route_ids': [Command.set(mto_route.ids)],
+            'seller_ids': [Command.create({'partner_id': cls.vendor.id, 'price': 250})],
         })
-        cls.partner = cls.env['res.partner'].create({'name': 'Gilles Défunt'})
 
-    def _order(self, case_type):
-        case = self.env['ofunero.funeral.case'].create({'partner_id': self.partner.id, 'case_type': case_type})
+    def _order(self, case_type, name='Gilles Défunt'):
+        partner = self.env['res.partner'].create({'name': name})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id, 'case_type': case_type})
         return self.env['sale.order'].create({
-            'partner_id': self.partner.id,
+            'partner_id': partner.id,
             'case_id': case.id,
             'order_line': [Command.create({'product_id': self.service.id}),
                            Command.create({'product_id': self.urn.id}),
-                           Command.create({'product_id': self.casket.id})],
+                           Command.create({'product_id': self.engraved_urn.id})],
         })
 
     def _purchases(self):
         return self.env['purchase.order'].search([('partner_id', '=', self.vendor.id)])
 
-    def test_at_need_contract_delivers_and_buys_at_once(self):
+    def test_at_need_contract_delivers_and_buys_for_the_case(self):
         order = self._order('at_need')
         order.action_confirm()
-        self.assertTrue(order.picking_ids)
-        self.assertEqual(order.picking_ids.move_ids.product_id, self.urn | self.casket)
-        self.assertEqual(self._purchases().order_line.product_id, self.casket)
+        self.assertEqual(order.picking_ids.move_ids.product_id, self.urn | self.engraved_urn)
+        purchase = self._purchases()
+        self.assertEqual(len(purchase), 1)
+        self.assertEqual(purchase.state, 'draft')
+        self.assertEqual(purchase.order_line.product_id, self.engraved_urn)
+        self.assertEqual(purchase.case_id, order.case_id)
+        self.assertEqual(order.case_id.purchase_order_ids, purchase)
+
+    def test_one_request_per_case(self):
+        self.vendor.group_rfq = 'all'  # would merge every draft request without the case
+        first, second = self._order('at_need'), self._order('at_need', 'Rita Défunte')
+        (first | second).action_confirm()
+        purchases = self._purchases()
+        self.assertEqual(len(purchases), 2)
+        self.assertEqual(purchases.case_id, first.case_id | second.case_id)
+
+    def test_purchase_without_case_stays_apart(self):
+        unrelated = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'picking_type_id': self.env.ref('stock.warehouse0').in_type_id.id,
+        })
+        self.vendor.group_rfq = 'all'
+        order = self._order('at_need')
+        order.action_confirm()
+        self.assertFalse(unrelated.order_line)
+        self.assertEqual(len(self._purchases()), 2)
 
     def test_prearrangement_waits_for_the_death(self):
         order = self._order('prearrangement')
@@ -53,8 +75,8 @@ class TestFuneralStock(PrearrangementCommon):
         self.assertFalse(self._purchases())
 
         order.case_id.action_convert_to_at_need()
-        self.assertEqual(order.picking_ids.move_ids.product_id, self.urn | self.casket)
-        self.assertEqual(len(self._purchases().order_line), 1)
+        self.assertEqual(order.picking_ids.move_ids.product_id, self.urn | self.engraved_urn)
+        self.assertEqual(self._purchases().case_id, order.case_id)
 
         # Launching again (a second conversion path, a reload) never doubles anything.
         order.order_line._action_launch_stock_rule()

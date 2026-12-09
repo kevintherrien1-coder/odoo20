@@ -135,9 +135,30 @@ def seed():
         order.write({'state': 'sale', 'date_order': now})
     if not room.screen_token:
         room.action_generate_screen_token()
+    custom_items()
     env.cr.commit()  # noqa: F821
     print('SEED deceased=%s room=%s booking=%s' % (deceased.id, room.id, booking.id))
     print('SEED screen address: on the form of the test room')
+
+
+def custom_items():
+    """Made-to-measure demo items bought per contract (funeral_stock only)."""
+    if not env['ir.module.module'].search([('name', '=', 'funeral_stock'), ('state', '=', 'installed')]):  # noqa: F821
+        return
+    mto = env.ref('stock.route_warehouse0_mto')  # noqa: F821
+    mto.active = True  # as funeral_stock's post_init_hook does
+    supplier = one('res.partner', [('name', '=', '[TEST] Fournisseur funéraire')],
+                   {'name': '[TEST] Fournisseur funéraire', 'is_company': True,
+                    'email': 'fournisseur@example.test'})
+    for name in ('Urne en érable', 'Signets commémoratifs (100)'):
+        template = env['product.template'].search([('name', '=', name)], limit=1)  # noqa: F821
+        if not template:
+            continue
+        values = {'route_ids': [Command.link(mto.id)]}
+        if supplier not in template.seller_ids.partner_id:
+            values['seller_ids'] = [Command.create({
+                'partner_id': supplier.id, 'price': round(template.list_price * 0.5, 2)})]
+        template.write(values)
 
 
 def remove():

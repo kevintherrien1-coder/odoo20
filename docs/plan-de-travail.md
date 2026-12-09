@@ -170,6 +170,12 @@ On commite après chaque étape. Tests :
   opération complétée ne bloque plus l'employé ni le véhicule et compte encore pour la tâche et ses
   échéances (`funeral_project` : « non annulée » au lieu de « réservée »).
 
+- **Inventaire du préarrangement** (8 décembre, plan validé par Kevin, point 1) : nouveau module
+  facultatif `funeral_stock`. Un préarrangement signé ne crée plus de bon de sortie ni d'achat ;
+  tout se crée à « Convertir au décès » (les tâches attendaient déjà, `funeral_project`). Contrat au
+  décès inchangé. `dev/odoo.ps1` : option `-Install` (`-i` au lieu de `-u`) pour un module neuf.
+  Reste le point 2 : demande de prix au fournisseur liée au dossier pour les items sur mesure.
+
 ### Reste à faire
 
 1. **Portail famille** (plan dans `docs/plan-portail.md`, validé le 28 novembre) : P0 à P10, R1

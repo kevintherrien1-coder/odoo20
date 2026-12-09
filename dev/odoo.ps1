@@ -5,6 +5,7 @@
 #   powershell -File dev/odoo.ps1 restart                    # redémarre 8069 sans -u
 #   powershell -File dev/odoo.ps1 test funeral_room          # tests sur 8070, le serveur 8069 continue
 #   powershell -File dev/odoo.ps1 test funeral_portal -Tags /funeral_portal:TestFamilyPortal   # une seule classe
+#   powershell -File dev/odoo.ps1 up funeral_stock -Install    # nouveau module : -i au lieu de -u (marche aussi avec test)
 #   powershell -File dev/odoo.ps1 stop
 #   powershell -File dev/odoo.ps1 shell dev/seed_demo.py     # exécute un script dans l'odoo shell, en UTF-8
 #   powershell -File dev/odoo.ps1 up ofunero_website -Database ofunero -Port 8071
@@ -19,7 +20,9 @@ param(
     [string]$Database = 'odoo',
     [int]$Port = 8069,
     # test seulement : tags précis au lieu de tout le module, ex. -Tags /funeral_portal:TestFamilyPortal
-    [string]$Tags
+    [string]$Tags,
+    # up / test : installer (-i) un module neuf ; -u ignore un module pas encore installé.
+    [switch]$Install
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +50,8 @@ function Get-BaseArgs {
     $a
 }
 
+$modFlag = if ($Install) { '-i' } else { '-u' }
+
 if (($Action -in 'up', 'test') -and -not $Modules) { throw "Indique le ou les modules (séparés par des virgules)." }
 if ($Action -eq 'shell' -and -not $Modules) { throw "Indique le script à exécuter, ex. dev/seed_demo.py." }
 
@@ -67,7 +72,7 @@ switch ($Action) {
         # Surtout pas --dev=xml : il coupe le cache des gabarits QWeb et chaque requête des tests
         # HTTP prenait ~5 s au lieu de ~0,3 s (ir_qweb.py, _generate_code_uncached).
         # Port 8070 : un navigateur ouvert sur 8069 ne bloque pas les tests.
-        & $py @(Get-BaseArgs) --dev= --http-port=8070 -u $Modules --test-enable --test-tags $tags --stop-after-init --log-level=test
+        & $py @(Get-BaseArgs) --dev= --http-port=8070 $modFlag $Modules --test-enable --test-tags $tags --stop-after-init --log-level=test
         exit $LASTEXITCODE
     }
 
@@ -76,7 +81,7 @@ switch ($Action) {
         $started = Get-Date
         Stop-Odoo $Port
         $odooArgs = @(Get-BaseArgs) + @('--dev=', "--http-port=$Port", "--logfile=$log")
-        if ($Action -eq 'up') { $odooArgs += @('-u', $Modules) }
+        if ($Action -eq 'up') { $odooArgs += @($modFlag, $Modules) }
         if (Test-Path $log) { Remove-Item $log -Force }
         $proc = Start-Process -FilePath $py -ArgumentList $odooArgs -WindowStyle Hidden -PassThru
 

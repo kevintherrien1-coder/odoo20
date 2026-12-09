@@ -26,7 +26,7 @@ class TestFamilyObituaryApproval(FamilyCommon, HttpCase):
         self.assertTrue(self._mails_to(self.manager.partner_id))
         self.authenticate(self.manager.login, self.manager.login + '-password')
         home = self.url_open(self.url).text
-        self.assertIn('Une chose vous attend', home)
+        self.assertIn('vous attend', home)
         self.assertIn('href="%s/avis"' % self.url, home)
         page = self.url_open(self.url + '/avis').text
         self.assertIn('Texte de l avis.', page)

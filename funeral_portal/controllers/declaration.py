@@ -52,7 +52,7 @@ class FamilyDeclarationPortal(FamilyPortal):
             if values['deceased']['is_deceased'] and state in ('', 'draft'):
                 values['todos'].append({
                     'sequence': 20,
-                    'title': request.env._("Une chose vous attend"),
+                    'title': request.env._("La déclaration de décès"),
                     'text': request.env._(
                         "Le salon a besoin de quelques renseignements pour déclarer le décès. "
                         "On vous pose les questions une à la fois."),

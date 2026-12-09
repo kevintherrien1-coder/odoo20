@@ -146,7 +146,7 @@ class FamilyPortal(CustomerPortal):
         if approval and approval['is_open']:
             values['todos'].append({
                 'sequence': 10,
-                'title': request.env._("Une chose vous attend"),
+                'title': request.env._("L'avis de décès"),
                 'text': request.env._(
                     "Le salon a préparé l'avis de décès. Il faut votre accord avant de le publier."),
                 'url': '%s/avis' % values['family_url'],

@@ -538,6 +538,43 @@ $o-funeral-portal-missing-light: #FBEFE7;
     background: $o-funeral-portal-sand-light;
 }
 
+.o_funeral_portal_todo_title {
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.o_funeral_portal_todo_list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.o_funeral_portal_todo_item {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+
+    & + & {
+        padding-top: 1.25rem;
+        border-top: 2px solid $o-funeral-portal-sand;
+    }
+}
+
+.o_funeral_portal_todo_number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: .5rem;
+    border-radius: 50%;
+    background: $o-funeral-portal-sand;
+    font-weight: 700;
+}
+
 .o_funeral_portal_events {
     display: grid;
     gap: var(--o-funeral-portal-gap);

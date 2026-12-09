@@ -142,12 +142,25 @@
                     <h1 class="o_funeral_portal_title">
                         Bonjour<t t-if="greeting_name"> <t t-out="greeting_name"/></t>.<br/>Que voulez-vous faire ?
                     </h1>
-                    <!-- Only the most urgent thing: the others wait their turn. -->
-                    <section t-if="todos" id="o_funeral_portal_todo" class="o_funeral_portal_todo">
-                        <t t-set="todo" t-value="todos[0]"/>
-                        <p class="o_funeral_portal_strong" t-out="todo['title']"/>
-                        <p class="mb-0" t-out="todo['text']"/>
-                        <a t-att-href="todo['url']" class="o_funeral_portal_primary" t-out="todo['button']"/>
+                    <!-- Every thing waiting for the family, in order: none hides another. -->
+                    <section t-if="todos" id="o_funeral_portal_todo" class="o_funeral_portal_todo"
+                             aria-labelledby="o_funeral_portal_todo_title">
+                        <h2 id="o_funeral_portal_todo_title" class="o_funeral_portal_todo_title">
+                            <t t-if="len(todos) == 1">Une chose vous attend</t>
+                            <t t-else=""><t t-out="len(todos)"/> choses vous attendent</t>
+                        </h2>
+                        <ol class="o_funeral_portal_todo_list">
+                            <li t-foreach="todos" t-as="todo" class="o_funeral_portal_todo_item">
+                                <p class="o_funeral_portal_strong mb-0">
+                                    <span t-if="len(todos) &gt; 1" class="o_funeral_portal_todo_number"
+                                          t-out="todo_index + 1" aria-hidden="true"/>
+                                    <t t-out="todo['title']"/>
+                                </p>
+                                <p class="mb-0" t-out="todo['text']"/>
+                                <a t-att-href="todo['url']" t-out="todo['button']"
+                                   t-att-class="'o_funeral_portal_primary' if todo_first else 'o_funeral_portal_secondary'"/>
+                            </li>
+                        </ol>
                     </section>
                 </div>
                 <nav id="o_funeral_portal_actions" class="o_funeral_portal_actions" aria-label="Que voulez-vous faire ?">

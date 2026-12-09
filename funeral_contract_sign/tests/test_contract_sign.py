@@ -210,6 +210,15 @@ class TestContractSign(HttpCase):
         self.authenticate('proche', 'proche-password')
         self.assertNotIn('Lire et signer le contrat', self.url_open('/my/defunt/%d' % self.at_need_case.id).text)
 
+    def test_contract_does_not_hide_the_declaration(self):
+        """Every thing waiting for the family shows on the home screen, in order."""
+        self._seller_sign(self.at_need_order)
+        self.authenticate('acheteur', 'acheteur-password')
+        home = self.url_open('/my/defunt/%d' % self.at_need_case.id).text
+        self.assertIn('2 choses vous attendent', home)
+        self.assertIn('Remplir la déclaration de décès', home)
+        self.assertLess(home.index('Lire et signer le contrat'), home.index('Remplir la déclaration de décès'))
+
     # Before concluding: paper, correction, refusal
 
     def test_buyer_prefers_paper(self):

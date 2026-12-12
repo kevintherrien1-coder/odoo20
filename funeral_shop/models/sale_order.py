@@ -196,3 +196,10 @@ class SaleOrder(models.Model):
             return
         user = self.case_id._get_alert_user(self.funeral_booking_id.user_id, self.user_id)
         self.activity_schedule('mail.mail_activity_data_todo', summary=summary, note=note, user_id=user.id)
+
+    def _funeral_delivery_alert_summary(self):
+        return self.env._("Livraison de fleurs non validée")
+
+    def _funeral_open_dropships(self):
+        """Direct deliveries of the florist not validated yet."""
+        return self.picking_ids.filtered(lambda picking: picking.is_dropship and picking.state not in ('done', 'cancel'))

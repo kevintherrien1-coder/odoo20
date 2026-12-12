@@ -228,6 +228,22 @@ class TestFlowerOrders(HttpCase):
             "Le fleuriste n'a pas confirmé", 'Livraison de fleurs non validée',
         ])
 
+    def test_late_delivery_alert_opens_the_delivery_and_closes_once_validated(self):
+        cart, purchase = self._confirmed_order()
+        past = fields.Datetime.now() - timedelta(hours=1)
+        purchase.order_line.date_planned = past
+        self.env['purchase.order']._cron_check_funeral_orders()
+        alert = cart.activity_ids.filtered(lambda a: a.summary == 'Livraison de fleurs non validée')
+        delivery = purchase.picking_ids
+        self.assertTrue(delivery.is_dropship)
+        action = alert.action_open_document()
+        self.assertEqual((action['res_model'], action['res_id']), ('stock.picking', delivery.id))
+        delivery.move_ids.quantity = 1
+        delivery.button_validate()
+        self.assertEqual(delivery.state, 'done')
+        # The florist's own confirmation alert is another matter: it stays.
+        self.assertEqual(cart.activity_ids.mapped('summary'), ["Le fleuriste n'a pas confirmé"])
+
     def test_alert_when_a_paid_sale_stays_unconfirmed(self):
         cart = self._cart()
         self._add(cart, self.flower)

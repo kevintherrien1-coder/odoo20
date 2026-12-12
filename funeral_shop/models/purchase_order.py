@@ -100,5 +100,5 @@ class PurchaseOrder(models.Model):
                 order.funeral_sale_order_id._funeral_alert(
                     self.env._("Le fleuriste n'a pas confirmé"), order.name)
             if deliveries and order.date_planned < now:
-                order.funeral_sale_order_id._funeral_alert(
-                    self.env._("Livraison de fleurs non validée"), order.name)
+                sale = order.funeral_sale_order_id
+                sale._funeral_alert(sale._funeral_delivery_alert_summary(), order.name)

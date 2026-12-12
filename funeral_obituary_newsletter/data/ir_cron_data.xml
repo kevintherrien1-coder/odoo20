@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hourly so each salon sends at its own hour (res.company.obituary_newsletter_hour). -->
+    <record id="ir_cron_obituary_newsletter" model="ir.cron">
+        <field name="name">Infolettre des avis de décès</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_obituary_newsletter()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

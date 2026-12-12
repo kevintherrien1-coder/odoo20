@@ -7,6 +7,10 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Infolettre des avis de décès** (`funeral_obituary_newsletter`, 12 décembre) : chaque jour à
+  l'heure du salon (18 h par défaut), les avis publiés depuis la dernière infolettre partent à la
+  liste choisie (onglet « Infolettre des avis » de la société) ; rien sans nouvel avis. Installe
+  `mass_mailing`. Inactif tant que le salon ne l'active pas ; les liens suivent le domaine du site.
 - **Rôles et menus** (`ofunero_roles`, 12 décembre, lot 1 de l'audit UX
   https://claude.ai/artifact/Tgkp48VUNCUQWUfXev8Dhh) : rôles Employé, Conseiller, Direction ;
   apps Ma journée (première, donc accueil sur Mon tableau), Familles, Fidéicommis, Réglages du

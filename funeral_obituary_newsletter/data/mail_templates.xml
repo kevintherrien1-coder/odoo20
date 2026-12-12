@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Body of the daily obituary newsletter, rendered once per newsletter.
+         Email HTML: tables and inline styles only, colours of the obituary page. -->
+    <template id="obituary_newsletter_body" name="Infolettre des avis de décès">
+        <div style="margin:0;padding:0;background-color:#F7F4EE;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="background-color:#F7F4EE;font-family:Arial,Helvetica,sans-serif;color:#1F2624;">
+            <tr><td align="center" style="padding:24px 12px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                       style="width:100%;max-width:600px;">
+                    <!-- Heading -->
+                    <tr><td style="background-color:#2F3E3A;padding:28px 32px;border-radius:6px 6px 0 0;">
+                        <div style="font-family:Georgia,'Times New Roman',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#DCE5D8;"
+                             t-out="company.name"/>
+                        <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.3;color:#FFFFFF;margin-top:6px;">
+                            Avis de décès
+                        </div>
+                        <div style="font-size:14px;color:#DCE5D8;margin-top:4px;">
+                            Publiés le <t t-out="day_label"/>
+                        </div>
+                    </td></tr>
+                    <tr><td style="background-color:#FFFFFF;padding:24px 32px 8px 32px;font-size:15px;line-height:1.5;color:#5B655F;">
+                        <t t-if="single">Nous avons la tristesse de vous annoncer le décès de la personne suivante.</t>
+                        <t t-else="">Nous avons la tristesse de vous annoncer le décès des personnes suivantes.</t>
+                    </td></tr>
+                    <!-- One card per obituary -->
+                    <t t-foreach="cards" t-as="card">
+                        <tr><td style="background-color:#FFFFFF;padding:16px 32px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="border:1px solid #E4E0D5;border-radius:6px;">
+                                <tr>
+                                    <td t-if="card['photo_url']" width="120" valign="top" style="padding:16px 0 16px 16px;width:120px;">
+                                        <a t-att-href="card['url']">
+                                            <img t-att-src="card['photo_url']" t-att-alt="card['name']" width="120"
+                                                 style="display:block;width:120px;height:auto;border-radius:4px;background-color:#D3DBCC;border:0;"/>
+                                        </a>
+                                    </td>
+                                    <td valign="top" style="padding:16px;">
+                                        <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#7A5C2E;"
+                                             t-out="card['heading_label']"/>
+                                        <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.25;color:#1F2624;margin-top:4px;"
+                                             t-out="card['name']"/>
+                                        <div t-if="card['years']" style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#7A5C2E;margin-top:2px;"
+                                             t-out="card['years']"/>
+                                        <div style="font-size:14px;color:#5B655F;margin-top:8px;" t-out="card['death_line']"/>
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;">
+                                            <tr><td style="background-color:#2F3E3A;border-radius:4px;">
+                                                <a t-att-href="card['url']"
+                                                   style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">
+                                                    Lire l'avis
+                                                </a>
+                                            </td></tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td></tr>
+                    </t>
+                    <tr><td style="background-color:#FFFFFF;padding:8px 32px 28px 32px;font-size:14px;line-height:1.5;color:#5B655F;border-radius:0 0 6px 6px;">
+                        Les avis contiennent l'horaire des funérailles et vous permettent d'offrir vos
+                        condoléances à la famille. <a t-att-href="list_url" style="color:#7A5C2E;">Voir tous les avis de décès</a>
+                    </td></tr>
+                    <!-- Footer -->
+                    <tr><td align="center" style="padding:20px 32px;font-size:12px;line-height:1.6;color:#5B655F;">
+                        <div t-out="company.name" style="font-weight:bold;"/>
+                        <div t-if="company.street or company.city">
+                            <t t-out="company.street"/><t t-if="company.street and company.city">, </t><t t-out="company.city"/>
+                            <t t-if="company.phone"> · <t t-out="company.phone"/></t>
+                        </div>
+                        <div style="margin-top:8px;">
+                            Vous recevez ce courriel parce que votre adresse est inscrite à l'infolettre des avis de décès.
+                            <a t-att-href="unsubscribe_url" style="color:#5B655F;">Se désabonner</a>
+                        </div>
+                    </td></tr>
+                </table>
+            </td></tr>
+        </table>
+        </div>
+    </template>
+</odoo>

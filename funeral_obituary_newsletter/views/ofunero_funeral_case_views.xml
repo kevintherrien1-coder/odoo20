@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form_inherit_obituary_newsletter" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.form.inherit.obituary.newsletter</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='obituary_published']" position="after">
+                <field name="obituary_published_date" invisible="not obituary_published_date"/>
+                <field name="obituary_mailing_id" invisible="not obituary_mailing_id"
+                       groups="mass_mailing.group_mass_mailing_user"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

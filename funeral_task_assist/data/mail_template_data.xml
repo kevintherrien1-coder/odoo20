@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_services_summary" model="mail.template">
+        <field name="name">Famille : récapitulatif des services</field>
+        <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
+        <field name="subject">Services pour {{ object.case_id.deceased_name }} : le récapitulatif</field>
+        <field name="email_from">{{ object.env.company.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+    <p>Voici le récapitulatif des services prévus pour <t t-out="object.case_id.deceased_name"/>.</p>
+    <table style="border-collapse: collapse; margin: 8px 0 16px;">
+        <t t-foreach="object.case_id.operation_ids.filtered(lambda b: b.state != 'cancelled' and b.event_type not in ('transfer', 'preparation')).sorted('date_start')" t-as="operation">
+            <tr>
+                <td style="padding: 6px 16px 6px 0; vertical-align: top; font-weight: bold;">
+                    <t t-out="operation.name or dict(operation._fields['event_type']._description_selection(operation.env)).get(operation.event_type)"/>
+                </td>
+                <td style="padding: 6px 0; vertical-align: top;">
+                    <t t-out="format_datetime(operation.date_start, tz=object.partner_id.tz or object.env.user.tz or 'America/Toronto', dt_format='EEEE d MMMM, HH:mm')"/>
+                    <t t-if="operation.date_end"> à <t t-out="format_datetime(operation.date_end, tz=object.partner_id.tz or object.env.user.tz or 'America/Toronto', dt_format='HH:mm')"/></t>
+                    <br/>
+                    <span style="color: #6B6B6B;"><t t-out="operation.room_id.display_name or operation.location_id.name or ''"/></span>
+                </td>
+            </tr>
+        </t>
+    </table>
+    <p t-if="object.portal_role != 'none'">
+        <a t-att-href="'%s/my/defunt/%d' % (object.get_base_url(), object.case_id.id)"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            Ouvrir l'espace famille
+        </a>
+    </p>
+    <p>Pour toute question, répondez simplement à ce courriel.</p>
+    <p><t t-out="object.env.company.name"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

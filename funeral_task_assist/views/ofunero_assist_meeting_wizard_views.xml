@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_assist_meeting_wizard_view_form" model="ir.ui.view">
+        <field name="name">ofunero.assist.meeting.wizard.view.form</field>
+        <field name="model">ofunero.assist.meeting.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="case_id" readonly="1"/>
+                    <field name="meeting_datetime"/>
+                    <field name="user_id" widget="many2one_avatar_user"/>
+                </group>
+                <p class="text-muted">La rencontre s'inscrit au dossier et dans Ma journée de la personne choisie.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Fixer la rencontre" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

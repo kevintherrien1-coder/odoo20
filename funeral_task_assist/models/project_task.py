@@ -9,6 +9,8 @@ ASSIST_STEPS = [
     ('declaration_validate', 'Vérifier et valider la déclaration de décès'),
     ('declaration_transmit', "Transmettre la déclaration au Directeur de l'état civil"),
     ('family_access', "Donner accès à l'espace famille"),
+    ('meeting_schedule', 'Fixer la rencontre avec la famille'),
+    ('services_summary', 'Envoyer le récapitulatif des services à la famille'),
 ]
 # What the button of each step says.
 ASSIST_BUTTONS = {
@@ -16,7 +18,11 @@ ASSIST_BUTTONS = {
     'declaration_validate': "Vérifier et valider",
     'declaration_transmit': "Préparer pour l'état civil",
     'family_access': "Inviter le responsable de la famille",
+    'meeting_schedule': "Fixer la rencontre",
+    'services_summary': "Envoyer le récapitulatif",
 }
+# Operations shown to the family in the summary: not the work behind the scenes.
+SUMMARY_EXCLUDED_EVENTS = ('transfer', 'preparation')
 
 
 class ProjectTask(models.Model):
@@ -57,6 +63,8 @@ class ProjectTask(models.Model):
         if self.assist_step == 'declaration_fill' and self.assist_sent_date:
             return self.env._("Envoyée le %s : en attente de la famille.",
                               format_datetime(self.env, self.assist_sent_date, dt_format='d MMM, HH:mm'))
+        if self.assist_step == 'services_summary' and not self._assist_summary_operations():
+            return self.env._("Ajoutez d'abord les services (exposition, cérémonie...) dans l'onglet Services du dossier.")
         if self.assist_step == 'declaration_validate':
             declaration = self.case_id.death_declaration_ids[:1]
             if declaration.state == 'submitted':
@@ -158,6 +166,37 @@ class ProjectTask(models.Model):
         self._assist_refresh_cases(self.case_id)
         return self._assist_notify(self.env._("Invitation envoyée à %s.", member.display_name))
 
+    def _assist_run_meeting_schedule(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Fixer la rencontre avec la famille"),
+            'res_model': 'ofunero.assist.meeting.wizard',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'default_case_id': self.case_id.id},
+        }
+
+    def _assist_summary_operations(self):
+        self.ensure_one()
+        return self.case_id.operation_ids.filtered(
+            lambda b: b.state != 'cancelled' and b.event_type not in SUMMARY_EXCLUDED_EVENTS
+        ).sorted('date_start')
+
+    def _assist_run_services_summary(self):
+        if not self._assist_summary_operations():
+            raise UserError(self.env._(
+                "Il n'y a encore aucun service à annoncer : ajoutez l'exposition ou la cérémonie "
+                "dans l'onglet Services du dossier."))
+        member = self._assist_family_manager()
+        if not (member.partner_id.email or member.email):
+            raise UserError(self.env._("%s n'a pas de courriel.", member.display_name))
+        # Sent as the company, like the other family emails; the family member is the record.
+        self.env.ref('funeral_task_assist.mail_template_services_summary').send_mail(member.id)
+        self.assist_sent_date = fields.Datetime.now()
+        self.message_post(body=self.env._("Récapitulatif des services envoyé à %s.", member.display_name))
+        self._assist_refresh_cases(self.case_id)
+        return self._assist_notify(self.env._("Récapitulatif envoyé à %s.", member.display_name))
+
     # When a step is done
 
     def _assist_is_done(self):
@@ -170,6 +209,10 @@ class ProjectTask(models.Model):
             return declaration.state == 'validated'
         if self.assist_step == 'declaration_transmit':
             return self._assist_death_declaration_form().state == 'done'
+        if self.assist_step == 'meeting_schedule':
+            return bool(case.meeting_date)
+        if self.assist_step == 'services_summary':
+            return bool(self.assist_sent_date)
         if self.assist_step == 'family_access':
             return any(m.portal_role == 'manager' and m.invitation_date for m in case.family_member_ids)
         return False

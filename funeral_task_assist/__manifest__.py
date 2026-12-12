@@ -1,6 +1,6 @@
 {
     'name': 'Tâches assistées du dossier',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Services/Project',
     'summary': "Les tâches du dossier font le travail : un bouton par étape, cochée toute seule",
     'description': """
@@ -17,13 +17,19 @@ d'elle-même quand c'est fait :
 - Transmettre au Directeur de l'état civil : ajoute le formulaire « Déclaration de
   décès » au dossier ; faite quand il est marqué remis ou transmis.
 - Donner accès à l'espace famille : invite le responsable ; faite dès l'invitation.
+- Fixer la rencontre : date et heure, inscrite au dossier et dans Ma journée.
+- Envoyer le récapitulatif des services : courriel au responsable avec l'exposition,
+  la cérémonie et leurs lieux ; faite à l'envoi.
 
 La tâche principale se ferme quand toutes ses sous-tâches sont fermées.
     """,
     'author': 'Ofunero',
-    'depends': ['funeral_staffing', 'funeral_portal', 'funeral_forms'],
+    'depends': ['funeral_staffing', 'funeral_portal', 'funeral_forms', 'funeral_meeting'],
     'data': [
+        'security/ir.access.csv',
         'data/ir_cron_data.xml',
+        'data/mail_template_data.xml',
+        'views/ofunero_assist_meeting_wizard_views.xml',
         'views/project_task_views.xml',
         'views/ofunero_work_item_views.xml',
     ],

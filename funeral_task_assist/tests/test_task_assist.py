@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
 
@@ -61,3 +62,29 @@ class TestTaskAssist(TransactionCase):
             'name': 'Accès', 'project_id': self.task.project_id.id, 'assist_step': 'family_access'})
         step.action_assist_run()
         self.assertEqual(step.state, '1_done')
+
+    def test_meeting_and_services_summary(self):
+        project = self.task.project_id
+        meeting, summary = self.env['project.task'].create([
+            {'name': 'Rencontre', 'project_id': project.id, 'assist_step': 'meeting_schedule'},
+            {'name': 'Récapitulatif', 'project_id': project.id, 'assist_step': 'services_summary'},
+        ])
+        action = meeting.action_assist_run()
+        wizard = self.env[action['res_model']].with_context(action['context']).create(
+            {'meeting_datetime': '2099-03-02 15:00:00'})
+        wizard.action_confirm()
+        self.assertTrue(self.case.meeting_date)
+        self.assertEqual(meeting.state, '1_done')
+        self.assertTrue(self.case.activity_ids.filtered(lambda a: 'Rencontre avec la famille' in a.summary))
+
+        self.assertIn('onglet Services', summary.assist_status)
+        with self.assertRaises(UserError):
+            summary.action_assist_run()
+        self.env['ofunero.room.booking'].create({
+            'name': 'Exposition au salon', 'case_id': self.case.id, 'event_type': 'visitation',
+            'date_start': '2099-03-05 18:00:00', 'date_end': '2099-03-05 22:00:00',
+        })
+        summary.action_assist_run()
+        self.assertEqual(summary.state, '1_done')
+        mail = self.env['mail.mail'].search([('recipient_ids', 'in', self.payer.ids)], limit=1, order='id desc')
+        self.assertIn('Exposition au salon', mail.body_html)

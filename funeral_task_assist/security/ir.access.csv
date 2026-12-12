@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_assist_meeting_wizard_project_user,ofunero.assist.meeting.wizard.project.user,ofunero.assist.meeting.wizard,project.group_project_user,crud,

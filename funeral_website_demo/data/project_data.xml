@@ -60,9 +60,9 @@
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
         <field name="child_ids" eval="[
-            Command.create({'name': 'Fixer la rencontre avec la famille', 'is_template': True, 'sequence': 1}),
-            Command.create({'name': &quot;Inviter le responsable à l'espace famille&quot;, 'is_template': True, 'sequence': 2}),
-            Command.create({'name': 'Envoyer le récapitulatif des services à la famille', 'is_template': True, 'sequence': 3}),
+            Command.create({'name': 'Fixer la rencontre avec la famille', 'is_template': True, 'sequence': 1, 'assist_step': 'meeting_schedule'}),
+            Command.create({'name': &quot;Inviter le responsable à l'espace famille&quot;, 'is_template': True, 'sequence': 2, 'assist_step': 'family_access'}),
+            Command.create({'name': 'Envoyer le récapitulatif des services à la famille', 'is_template': True, 'sequence': 3, 'assist_step': 'services_summary'}),
         ]"/>
     </record>
     <record id="task_template_embalming" model="project.task">

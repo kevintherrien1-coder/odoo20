@@ -68,3 +68,21 @@ class TestMeetingInvitation(FamilyCommon, BaseCommon):
         self.assertIn('jeudi 14 janvier 2027 à 14 h', wizard.body)
         self.assertIn('Salon Les Trois-Saules', wizard.preview_html)
         self.assertIn('Bonjour %s' % member.partner_id.name, wizard.preview_html)
+
+    def test_meeting_and_documents_together(self):
+        self.deceased.write({
+            'meeting_date': '2027-01-14', 'meeting_time': 14.0, 'meeting_location_id': self.place.id})
+        member = self._add_relative()
+        wizard = self.env['ofunero.family.invite'].create({
+            'case_id': self.deceased.id,
+            'template_id': self.env.ref('funeral_meeting_portal.mail_template_family_invitation_meeting_documents').id,
+        })
+        preview = wizard.preview_html.replace('&#39;', "'")
+        for text in ('jeudi 14 janvier 2027 à 14 h', 'Salon Les Trois-Saules', "carte d'assurance maladie"):
+            self.assertIn(text, preview)
+        mail = self._invite(member, 'funeral_meeting_portal.mail_template_family_invitation_meeting_documents')
+        body = mail.body_html.replace('&#39;', "'")
+        self.assertIn('jeudi 14 janvier 2027 à 14 h', body)
+        self.assertIn('12 rue des Érables', body)
+        self.assertIn("carte d'assurance maladie", body)
+        self.assertIn('/web/signup', body)

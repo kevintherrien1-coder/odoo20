@@ -8,6 +8,15 @@
             <field name="partner_id" position="after">
                 <field name="case_id" options="{'no_create': True}"/>
             </field>
+            <div name="button_box" position="inside">
+                <button name="action_open_case" type="object" class="oe_stat_button" icon="folder_open"
+                        invisible="not case_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Dossier funéraire</span>
+                        <span class="o_stat_value"><field name="case_deceased_name" readonly="1"/></span>
+                    </div>
+                </button>
+            </div>
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-warning mb-0" role="alert" invisible="not disposition_warning">
                     <field name="disposition_warning" readonly="1"/>

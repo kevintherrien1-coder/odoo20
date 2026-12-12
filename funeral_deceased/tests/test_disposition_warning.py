@@ -19,3 +19,10 @@ class TestDispositionWarning(TransactionCase):
         case.disposition_type = 'cremation'
         self.assertFalse(order.disposition_warning)
         self.assertFalse(case.disposition_warning)
+
+    def test_contract_opens_its_case(self):
+        partner = self.env['res.partner'].create({'name': 'Défunt bouton'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id})
+        order = self.env['sale.order'].create({'partner_id': partner.id, 'case_id': case.id})
+        action = order.action_open_case()
+        self.assertEqual((action['res_model'], action['res_id']), ('ofunero.funeral.case', case.id))

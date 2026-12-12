@@ -110,10 +110,10 @@ class OfuneroWorkItem(models.Model):
                            CASE WHEN b.user_id IS NULL OR b.user_id = %(robot)s THEN c.user_id
                                 ELSE b.user_id END AS user_id,
                            b.date_start, b.date_end, b.event_type, c.company_id,
-                           CASE WHEN b.event_type = 'transfer' THEN b.date_start END AS late_from
+                           CASE WHEN b.event_type = 'transfer' AND b.state = 'confirmed' THEN b.date_start END AS late_from
                       FROM ofunero_room_booking b
                       JOIN ofunero_funeral_case c ON c.id = b.case_id
-                     WHERE b.state = 'confirmed'
+                     WHERE b.state IN ('confirmed', 'in_progress')
                        AND (b.event_type = 'transfer'
                             OR COALESCE(b.date_end, b.date_start) >= date_trunc('day', now() AT TIME ZONE 'UTC'))
                 ),

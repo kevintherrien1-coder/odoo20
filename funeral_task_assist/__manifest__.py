@@ -1,6 +1,6 @@
 {
     'name': 'Tâches assistées du dossier',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Services/Project',
     'summary': "Les tâches du dossier font le travail : un bouton par étape, cochée toute seule",
     'description': """

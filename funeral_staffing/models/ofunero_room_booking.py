@@ -14,7 +14,11 @@ class OfuneroRoomBooking(models.Model):
     location_latitude = fields.Float(related='location_id.partner_latitude', string='Latitude du lieu')
     location_longitude = fields.Float(related='location_id.partner_longitude', string='Longitude du lieu')
     directions_url = fields.Char(string='Itinéraire', compute='_compute_directions_url')
-    state = fields.Selection(selection_add=[('done', 'Complété')], ondelete={'done': 'set confirmed'})
+    state = fields.Selection(
+        selection_add=[('confirmed',), ('in_progress', 'En cours'), ('done', 'Complété')],
+        ondelete={'in_progress': 'set confirmed', 'done': 'set confirmed'})
+    in_progress_date = fields.Datetime(string='Parti le', readonly=True, copy=False)
+    can_start = fields.Boolean(string='Peut être démarré', compute='_compute_can_mark_done')
     done_date = fields.Datetime(string='Complété le', readonly=True, copy=False)
     done_user_id = fields.Many2one('res.users', string='Complété par', readonly=True, copy=False)
     can_mark_done = fields.Boolean(string='Peut être complété', compute='_compute_can_mark_done')
@@ -34,7 +38,9 @@ class OfuneroRoomBooking(models.Model):
     @api.depends('state', 'event_type')
     def _compute_can_mark_done(self):
         for booking in self:
-            booking.can_mark_done = booking.state == 'confirmed' and booking.event_type == 'transfer'
+            is_transfer = booking.event_type == 'transfer'
+            booking.can_start = is_transfer and booking.state == 'confirmed'
+            booking.can_mark_done = is_transfer and booking.state in ('confirmed', 'in_progress')
 
     @api.model
     def _get_local_today_start(self):
@@ -48,7 +54,9 @@ class OfuneroRoomBooking(models.Model):
     def _compute_is_late(self):
         today_start = self._get_local_today_start()
         for booking in self:
-            booking.is_late = booking.can_mark_done and bool(booking.date_start) and booking.date_start < today_start
+            # A transfer under way is not late: the team is on it.
+            booking.is_late = (booking.can_start and bool(booking.date_start)
+                               and booking.date_start < today_start)
 
     def _search_is_late(self, operator, value):
         if operator != 'in':
@@ -60,6 +68,13 @@ class OfuneroRoomBooking(models.Model):
         ])
         return late if True in value else ~late
 
+    def action_start(self):
+        """The team has left for the pick-up: the transfer is under way."""
+        if not all(self.mapped('can_start')):
+            raise UserError(self.env._("Seul un transfert réservé peut être mis en cours."))
+        self.write({'state': 'in_progress', 'in_progress_date': fields.Datetime.now()})
+        return True
+
     def action_mark_done(self):
         """The deceased has been picked up: the transfer leaves the map of the day."""
         if not all(self.mapped('can_mark_done')):
@@ -69,8 +84,8 @@ class OfuneroRoomBooking(models.Model):
         return True
 
     def action_reopen(self):
-        self.filtered(lambda b: b.state == 'done').write(
-            {'state': 'confirmed', 'done_date': False, 'done_user_id': False})
+        self.filtered(lambda b: b.state in ('in_progress', 'done')).write(
+            {'state': 'confirmed', 'done_date': False, 'done_user_id': False, 'in_progress_date': False})
         return True
 
     @api.depends('location_id.partner_latitude', 'location_id.partner_longitude', 'location_id.contact_address')

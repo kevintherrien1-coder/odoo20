@@ -7,7 +7,7 @@ from odoo.tests import TransactionCase, tagged
 
 TZ = 'America/Toronto'
 # Domain of the "À faire" filter of the bookings (search view).
-TODO_DOMAIN = [('event_type', '=', 'transfer'), ('state', '=', 'confirmed'), ('date_start', '<', 'today +1d')]
+TODO_DOMAIN = [('event_type', '=', 'transfer'), ('state', 'in', ('confirmed', 'in_progress')), ('date_start', '<', 'today +1d')]
 
 
 @tagged('post_install', '-at_install')
@@ -72,3 +72,18 @@ class TestTransferDone(TransactionCase):
         todo = self.env['ofunero.room.booking'].search(TODO_DOMAIN + [('location_id', '=', self.place.id)])
         self.assertEqual(todo, yesterday | today)
         self.assertNotIn(tomorrow, todo)
+
+    def test_in_progress_is_not_late(self):
+        transfer = self._transfer(-1)
+        self.assertTrue(transfer.is_late)
+        transfer.action_start()
+        self.assertEqual(transfer.state, 'in_progress')
+        self.assertTrue(transfer.in_progress_date)
+        self.assertFalse(transfer.is_late, "the team is on it")
+        self.assertFalse(transfer.can_start)
+        self.assertTrue(transfer.can_mark_done)
+        self.assertIn(transfer, self.env['ofunero.room.booking'].search(TODO_DOMAIN))
+        with self.assertRaises(UserError):
+            transfer.action_start()
+        transfer.action_mark_done()
+        self.assertEqual(transfer.state, 'done')

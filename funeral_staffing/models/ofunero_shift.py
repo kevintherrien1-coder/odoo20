@@ -87,7 +87,7 @@ class OfuneroShift(models.Model):
 
     @api.constrains('employee_id', 'vehicle_id', 'date_start', 'date_end')
     def _check_availability(self):
-        shifts = self.filtered(lambda s: s.booking_id.state == 'confirmed' and (s.employee_id or s.vehicle_id))
+        shifts = self.filtered(lambda s: s.booking_id.state in ('confirmed', 'in_progress') and (s.employee_id or s.vehicle_id))
         if not shifts:
             return
         # Serialize the shifts of a person or vehicle, as for the rooms.
@@ -114,7 +114,7 @@ class OfuneroShift(models.Model):
         shifts = self.filtered(lambda s: (s.employee_id or s.vehicle_id) and s.date_start and s.date_end)
         if not shifts:
             return {}
-        domain = Domain('booking_id.state', '=', 'confirmed') & Domain.OR(
+        domain = Domain('booking_id.state', 'in', ('confirmed', 'in_progress')) & Domain.OR(
             (Domain('employee_id', '=', shift.employee_id.id) if shift.employee_id
              else Domain('vehicle_id', '=', shift.vehicle_id.id))
             & Domain('date_start', '<', shift.date_end)

@@ -92,7 +92,7 @@ class ProjectTask(models.Model):
     def _assist_get_next(self):
         """The first open sub-task; the task itself when it has none. Only for a case."""
         self.ensure_one()
-        if not self.case_id or self.is_template or self.state in CLOSED_STATES and not self.child_ids:
+        if not self.case_id or self.is_template or self.state in CLOSED_STATES:
             return self.browse()
         if self.parent_id or not self.child_ids:
             return self if self.state not in CLOSED_STATES else self.browse()

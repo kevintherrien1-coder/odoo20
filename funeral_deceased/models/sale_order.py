@@ -8,6 +8,17 @@ class SaleOrder(models.Model):
         'ofunero.funeral.case', string='Dossier funéraire', index='btree_not_null', copy=False)
     case_deceased_name = fields.Char(related='case_id.deceased_name', string='Défunt(e)')
 
+    def action_open_case(self):
+        """Back to the funeral case of this contract."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'ofunero.funeral.case',
+            'res_id': self.case_id.id,
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
+
     @api.onchange('case_id')
     def _onchange_case_id(self):
         # The contract is signed and paid by the respondent, not the deceased.

@@ -10,13 +10,17 @@
             </xpath>
             <xpath expr="//header/button[@name='action_confirm']" position="before">
                 <field name="can_mark_done" invisible="1"/>
+                <field name="can_start" invisible="1"/>
+                <button name="action_start" type="object" string="En route" class="btn-primary"
+                        icon="fa-truck" invisible="not can_start"
+                        help="L'équipe part chercher le défunt : le transfert passe à « En cours »."/>
                 <button name="action_mark_done" type="object" string="Transfert complété" class="btn-primary"
                         icon="fa-check" invisible="not can_mark_done"
                         help="Le défunt a été pris en charge : le transfert quitte la carte du jour."/>
-                <button name="action_reopen" type="object" string="Rouvrir" invisible="state != 'done'"/>
+                <button name="action_reopen" type="object" string="Rouvrir" invisible="state not in ('in_progress', 'done')"/>
             </xpath>
             <xpath expr="//header/field[@name='state']" position="attributes">
-                <attribute name="statusbar_visible">confirmed,done</attribute>
+                <attribute name="statusbar_visible">confirmed,in_progress,done</attribute>
             </xpath>
             <xpath expr="//header/field[@name='state']" position="before">
                 <field name="directions_url" invisible="1"/>
@@ -96,9 +100,11 @@
                 <filter name="filter_transfer" string="Transferts" domain="[('event_type', '=', 'transfer')]"/>
                 <separator/>
                 <filter name="filter_todo" string="À faire"
-                        domain="[('event_type', '=', 'transfer'), ('state', '=', 'confirmed'), ('date_start', '&lt;', 'today +1d')]"
+                        domain="[('event_type', '=', 'transfer'), ('state', 'in', ('confirmed', 'in_progress')), ('date_start', '&lt;', 'today +1d')]"
                         help="Transferts réservés d'aujourd'hui et des jours passés, pas encore complétés."/>
                 <filter name="filter_late" string="En retard" domain="[('is_late', '=', True)]"/>
+                <filter name="filter_open_transfer" string="Réservés ou en cours"
+                        domain="[('state', 'in', ('confirmed', 'in_progress'))]"/>
                 <separator/>
             </filter>
             <filter name="filter_upcoming" position="before">
@@ -117,6 +123,7 @@
             <list string="Transferts" decoration-danger="is_late" decoration-muted="state in ('cancelled', 'done')">
                 <field name="is_late" column_invisible="1"/>
                 <field name="can_mark_done" column_invisible="1"/>
+                <field name="can_start" column_invisible="1"/>
                 <field name="date_start" string="Quand"/>
                 <field name="case_deceased_name"/>
                 <field name="location_id" string="Prise en charge"/>
@@ -125,7 +132,9 @@
                 <field name="case_id" string="Dossier" optional="hide"/>
                 <field name="notes" optional="hide"/>
                 <field name="state" string="État" widget="badge" decoration-info="state == 'done'"
-                       decoration-success="state == 'confirmed'"/>
+                       decoration-success="state == 'confirmed'" decoration-warning="state == 'in_progress'"/>
+                <button name="action_start" type="object" string="En route" icon="fa-truck"
+                        class="btn-link" invisible="not can_start"/>
                 <button name="action_mark_done" type="object" string="Complété" icon="fa-check"
                         class="btn-link" invisible="not can_mark_done"/>
             </list>
@@ -138,7 +147,7 @@
         <field name="view_mode">list,calendar,form</field>
         <field name="view_id" ref="ofunero_room_booking_view_list_transfer"/>
         <!-- Every transfer not done yet, late ones first in red: the filter "À venir" hid them. -->
-        <field name="context">{'search_default_filter_confirmed': 1, 'search_default_filter_transfer': 1, 'default_event_type': 'transfer'}</field>
+        <field name="context">{'search_default_filter_open_transfer': 1, 'search_default_filter_transfer': 1, 'default_event_type': 'transfer'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aucun transfert à faire.</p>
             <p>Le lieu d'un transfert est le lieu de prise en charge : hôpital, résidence ou domicile.</p>

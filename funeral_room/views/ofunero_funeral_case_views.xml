@@ -16,9 +16,11 @@
             <page name="family" position="after">
                 <page name="services" string="Services">
                     <div class="d-flex align-items-center gap-3 mb-2">
+                        <button name="action_find_room_slot" type="object" icon="search"
+                                class="btn-primary" string="Trouver un moment"/>
                         <button name="action_view_room_calendar" type="object" icon="calendar_today"
                                 class="btn-secondary" string="Voir les disponibilités des salles"/>
-                        <span class="text-muted">Choisissez la date et les heures, puis la salle : la liste dit si chaque salle est libre.</span>
+                        <span class="text-muted">Ou choisissez la date et les heures sur une ligne : la liste des salles dit si chacune est libre.</span>
                     </div>
                     <field name="operation_ids" context="{'default_case_id': id}">
                         <list editable="bottom" decoration-muted="state == 'cancelled'"

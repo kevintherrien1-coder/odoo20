@@ -33,6 +33,7 @@ Planning du personnel et des véhicules
         'views/hr_employee_views.xml',
         'views/product_template_views.xml',
         'views/ofunero_room_booking_views.xml',
+        'views/ofunero_room_slot_finder_views.xml',
         'views/project_task_views.xml',
         'views/ofunero_work_item_views.xml',
         'views/funeral_staffing_menus.xml',

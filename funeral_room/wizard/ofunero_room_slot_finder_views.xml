@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_room_slot_finder_view_form" model="ir.ui.view">
+        <field name="name">ofunero.room.slot.finder.view.form</field>
+        <field name="model">ofunero.room.slot.finder</field>
+        <field name="arch" type="xml">
+            <form string="Trouver un moment">
+                <p class="text-muted">
+                    Dites quand et combien de temps : la liste montre les salles libres, jour par jour.
+                    Cochez « Choisir » sur le bon moment (vous pouvez changer l'heure de début), puis cliquez sur « Réserver ».
+                </p>
+                <group>
+                    <group>
+                        <field name="event_type"/>
+                        <field name="date_from"/>
+                        <field name="day_count"/>
+                        <field name="duration" widget="float_time"/>
+                    </group>
+                    <group name="hours">
+                        <field name="hour_from" widget="float_time"/>
+                        <field name="hour_to" widget="float_time"/>
+                        <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="case_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0" no_open="1">
+                        <field name="selected" widget="boolean_toggle"/>
+                        <field name="free_label"/>
+                        <field name="room_id" options="{'no_open': True}" force_save="1"/>
+                        <field name="date_start" string="Réserver de"/>
+                        <field name="date_end" string="à"/>
+                        <field name="free_until" column_invisible="True" force_save="1"/>
+                    </list>
+                </field>
+                <div class="text-muted" invisible="line_ids">
+                    Aucune salle n'est libre assez longtemps sur ces jours. Essayez d'autres jours, une durée plus courte
+                    ou d'autres heures.
+                </div>
+                <footer>
+                    <button string="Réserver" name="action_book" type="object" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

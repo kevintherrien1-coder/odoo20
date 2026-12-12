@@ -9,3 +9,4 @@ from . import ofunero_work_item
 from . import project_task
 from . import ofunero_funeral_case
 from . import sale_order_line
+from . import ofunero_room_slot_finder

@@ -71,3 +71,15 @@ class OfuneroFuneralCase(models.Model):
             'default_case_id': self.id,
         }
         return action
+
+    def action_find_room_slot(self):
+        # "When could the ceremony be?": free periods of every room, day by day.
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Trouver un moment"),
+            'res_model': 'ofunero.room.slot.finder',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_case_id': self.id, 'dialog_size': 'extra-large'},
+        }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_room_slot_finder_view_form" model="ir.ui.view">
+        <field name="name">ofunero.room.slot.finder.view.form.inherit.funeral.staffing</field>
+        <field name="model">ofunero.room.slot.finder</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_slot_finder_view_form"/>
+        <field name="arch" type="xml">
+            <field name="location_id" position="after">
+                <field name="role_ids" widget="many2many_tags" options="{'no_create': True}"
+                       placeholder="ex. Célébrant, Porteur"/>
+            </field>
+            <xpath expr="//field[@name='line_ids']/list" position="attributes">
+                <attribute name="decoration-warning">staff_missing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='date_end']" position="after">
+                <field name="staff_label" column_invisible="not parent.role_ids"/>
+                <field name="staff_missing" column_invisible="True"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

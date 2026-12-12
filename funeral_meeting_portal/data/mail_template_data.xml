@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Same layout as funeral_portal.mail_template_family_invitation; the
+         access button (ctx invitation_url, is_activation) must stay. -->
+    <record id="mail_template_family_invitation_meeting" model="mail.template">
+        <field name="name">Portail famille : invitation + confirmation de la rencontre</field>
+        <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
+        <field name="is_family_invitation" eval="True"/>
+        <field name="subject">Rencontre et espace famille {{ 'en mémoire de' if object.case_id.is_deceased else 'pour' }} {{ object.case_id.deceased_name }}</field>
+        <field name="email_from">{{ object.env.company.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+    <p style="white-space: pre-line;" t-out="ctx.get('welcome_message') or ''"/>
+    <div t-if="object.case_id.meeting_date"
+         style="margin: 16px 0px; padding: 12px 16px; border: 1px solid #D5DBD8; border-radius: 8px;">
+        <p style="margin: 0px 0px 8px 0px;"><strong>Votre rencontre avec nous</strong></p>
+        <p style="margin: 0px;">
+            Le <t t-out="object.case_id.meeting_when_label"/><t t-if="object.case_id.user_id">,
+            avec <t t-out="object.case_id.user_id.name"/></t>.
+        </p>
+        <p t-if="object.case_id.meeting_location_id" style="margin: 8px 0px 0px 0px;">
+            <t t-out="object.case_id.meeting_location_id.name"/>
+            <t t-if="object.case_id.meeting_location_id.street"><br/><t t-out="object.case_id.meeting_location_id.street"/></t>
+            <t t-if="object.case_id.meeting_location_id.city"><br/><t t-out="object.case_id.meeting_location_id.city"/></t>
+        </p>
+        <p style="margin: 8px 0px 0px 0px;">Si ce moment ne vous convient plus, appelez-nous ou répondez à ce courriel.</p>
+    </div>
+    <p>
+        <a t-att-href="ctx.get('invitation_url')"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            <t t-if="ctx.get('is_activation')">Activer mon accès</t>
+            <t t-else="">Ouvrir l'espace famille</t>
+        </a>
+    </p>
+    <p t-if="ctx.get('is_activation')">
+        Le bouton vous permet de choisir votre mot de passe. Votre courriel sert d'identifiant.
+    </p>
+    <p><t t-out="object.env.company.name"/></p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_template_family_invitation_documents" model="mail.template">
+        <field name="name">Portail famille : invitation + documents à apporter à la rencontre</field>
+        <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
+        <field name="is_family_invitation" eval="True"/>
+        <field name="subject">Espace famille {{ 'en mémoire de' if object.case_id.is_deceased else 'pour' }} {{ object.case_id.deceased_name }} : quoi apporter à la rencontre</field>
+        <field name="email_from">{{ object.env.company.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+    <p style="white-space: pre-line;" t-out="ctx.get('welcome_message') or ''"/>
+    <p t-if="object.case_id.meeting_date">
+        Nous vous attendons le <t t-out="object.case_id.meeting_when_label"/><t t-if="object.case_id.meeting_location_id">,
+        à <t t-out="object.case_id.meeting_location_id.name"/></t>.
+    </p>
+    <div style="margin: 16px 0px; padding: 12px 16px; border: 1px solid #D5DBD8; border-radius: 8px;">
+        <p style="margin: 0px 0px 8px 0px;"><strong>À apporter à la rencontre, si vous les avez</strong></p>
+        <ul style="margin: 0px; padding-left: 20px;">
+            <li>une pièce d'identité de la personne décédée ;</li>
+            <li>sa carte d'assurance maladie ;</li>
+            <li>son testament ou son contrat de préarrangement, s'il y en a un ;</li>
+            <li>les vêtements que vous aimeriez lui voir porter ;</li>
+            <li>quelques photos.</li>
+        </ul>
+        <p style="margin: 8px 0px 0px 0px;">Il manque quelque chose ? Ce n'est pas grave, on le trouvera ensemble.</p>
+    </div>
+    <p>
+        <a t-att-href="ctx.get('invitation_url')"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            <t t-if="ctx.get('is_activation')">Activer mon accès</t>
+            <t t-else="">Ouvrir l'espace famille</t>
+        </a>
+    </p>
+    <p t-if="ctx.get('is_activation')">
+        Le bouton vous permet de choisir votre mot de passe. Votre courriel sert d'identifiant.
+    </p>
+    <p><t t-out="object.env.company.name"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

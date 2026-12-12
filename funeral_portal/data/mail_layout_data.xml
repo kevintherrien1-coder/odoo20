@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What every relative gets around the invitation message (template body
+         or text corrected in « Inviter la famille ») : greeting, personal access
+         button, signature. Not editable: the button must always be there. -->
+    <template id="family_invitation_layout">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour <t t-out="name"/>,</p>
+    <t t-out="body"/>
+    <p>
+        <a t-att-href="invitation_url"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            <t t-if="is_activation">Activer mon accès</t>
+            <t t-else="">Ouvrir l'espace famille</t>
+        </a>
+    </p>
+    <p t-if="is_activation">
+        Le bouton vous permet de choisir votre mot de passe. Votre courriel sert d'identifiant.
+    </p>
+    <p><t t-out="company_name"/></p>
+</div>
+    </template>
+</odoo>

@@ -1,6 +1,6 @@
 {
     'name': 'Portail famille',
-    'version': '20.0.1.7.0',
+    'version': '20.0.1.9.0',
     'category': 'Website/Website',
     'summary': 'Espace privé des proches du défunt : accès, rassemblements et messages',
     'description': """
@@ -20,6 +20,7 @@ annonce les nouveautés.
     'depends': ['funeral_family', 'funeral_room', 'funeral_condolences', 'portal', 'auth_signup'],
     'data': [
         'security/ir.access.csv',
+        'data/mail_layout_data.xml',
         'data/mail_template_data.xml',
         'data/portal_entry_data.xml',
         'data/family_digest_data.xml',

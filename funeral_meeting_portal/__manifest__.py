@@ -1,6 +1,6 @@
 {
     'name': 'Rencontre famille : invitations à l\'espace famille',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.2.0',
     'category': 'Website/Website',
     'summary': "Modèles d'invitation qui confirment la rencontre avec la famille",
     'description': """

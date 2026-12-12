@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Same layout as funeral_portal.mail_template_family_invitation; the
-         access button (ctx invitation_url, is_activation) must stay. -->
+    <!-- Only the message: funeral_portal.family_invitation_layout adds the
+         greeting, the access button and the signature for each relative. -->
     <record id="mail_template_family_invitation_meeting" model="mail.template">
         <field name="name">Portail famille : invitation + confirmation de la rencontre</field>
         <field name="model_id" ref="funeral_family.model_ofunero_family_member"/>
@@ -12,8 +12,7 @@
         <field name="use_default_to" eval="False"/>
         <field name="auto_delete" eval="True"/>
         <field name="body_html" type="html">
-<div style="margin: 0px; padding: 0px; font-size: 14px;">
-    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+<div>
     <p style="white-space: pre-line;" t-out="ctx.get('welcome_message') or ''"/>
     <div t-if="object.case_id.meeting_date"
          style="margin: 16px 0px; padding: 12px 16px; border: 1px solid #D5DBD8; border-radius: 8px;">
@@ -29,17 +28,6 @@
         </p>
         <p style="margin: 8px 0px 0px 0px;">Si ce moment ne vous convient plus, appelez-nous ou répondez à ce courriel.</p>
     </div>
-    <p>
-        <a t-att-href="ctx.get('invitation_url')"
-           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
-            <t t-if="ctx.get('is_activation')">Activer mon accès</t>
-            <t t-else="">Ouvrir l'espace famille</t>
-        </a>
-    </p>
-    <p t-if="ctx.get('is_activation')">
-        Le bouton vous permet de choisir votre mot de passe. Votre courriel sert d'identifiant.
-    </p>
-    <p><t t-out="object.env.company.name"/></p>
 </div>
         </field>
     </record>
@@ -54,8 +42,7 @@
         <field name="use_default_to" eval="False"/>
         <field name="auto_delete" eval="True"/>
         <field name="body_html" type="html">
-<div style="margin: 0px; padding: 0px; font-size: 14px;">
-    <p>Bonjour <t t-out="object.partner_id.name"/>,</p>
+<div>
     <p style="white-space: pre-line;" t-out="ctx.get('welcome_message') or ''"/>
     <p t-if="object.case_id.meeting_date">
         Nous vous attendons le <t t-out="object.case_id.meeting_when_label"/><t t-if="object.case_id.meeting_location_id">,
@@ -72,17 +59,6 @@
         </ul>
         <p style="margin: 8px 0px 0px 0px;">Il manque quelque chose ? Ce n'est pas grave, on le trouvera ensemble.</p>
     </div>
-    <p>
-        <a t-att-href="ctx.get('invitation_url')"
-           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
-            <t t-if="ctx.get('is_activation')">Activer mon accès</t>
-            <t t-else="">Ouvrir l'espace famille</t>
-        </a>
-    </p>
-    <p t-if="ctx.get('is_activation')">
-        Le bouton vous permet de choisir votre mot de passe. Votre courriel sert d'identifiant.
-    </p>
-    <p><t t-out="object.env.company.name"/></p>
 </div>
         </field>
     </record>

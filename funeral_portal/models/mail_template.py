@@ -7,8 +7,8 @@ class MailTemplate(models.Model):
 
     is_family_invitation = fields.Boolean(
         string="Invitation à l'espace famille",
-        help="Proposé dans « Inviter la famille ». Le courriel doit garder le bouton d'accès "
-             "(lien ctx.get('invitation_url')).")
+        help="Proposé dans « Inviter la famille ». Le modèle ne contient que le message : "
+             "« Bonjour », le bouton d'accès et la signature sont ajoutés pour chaque proche.")
 
     @api.constrains('is_family_invitation', 'model')
     def _check_family_invitation_model(self):

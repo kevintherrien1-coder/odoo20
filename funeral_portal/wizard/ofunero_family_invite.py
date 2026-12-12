@@ -24,14 +24,21 @@ class OfuneroFamilyInvite(models.TransientModel):
         help="Tous les modèles gardent le bouton d'accès à l'espace famille. Le salon les modifie "
              "dans Paramètres > Technique > Modèles de courriel.",
     )
-    welcome_message = fields.Text(
-        string='Message de bienvenue',
-        required=True,
-        compute='_compute_welcome_message',
+    subject = fields.Char(
+        string='Objet', compute='_compute_message', store=True, readonly=False, precompute=True)
+    body = fields.Html(
+        string='Message',
+        compute='_compute_message',
         store=True,
         readonly=False,
         precompute=True,
+        sanitize_style=True,
+        help="Texte du modèle, déjà rempli pour ce dossier : corrigez-le au besoin. « Bonjour », "
+             "le bouton d'accès et la signature sont ajoutés pour chaque proche.",
     )
+    preview_html = fields.Html(
+        string='Aperçu', compute='_compute_preview_html', sanitize=False,
+        help="Le courriel tel que le premier proche choisi le recevra (le lien n'est pas montré).")
 
     @api.depends('case_id')
     def _compute_member_ids(self):
@@ -40,11 +47,32 @@ class OfuneroFamilyInvite(models.TransientModel):
             wizard.member_ids = wizard.case_id.family_member_ids.filtered(
                 lambda member: member.portal_role != 'none' and not member.invitation_date)
 
-    @api.depends('case_id')
-    def _compute_welcome_message(self):
+    def _get_message_member(self):
+        """The relative the template is rendered on: the text is the same for all."""
+        self.ensure_one()
+        return self.member_ids[:1] or self.case_id.family_member_ids[:1]
+
+    @api.depends('case_id', 'template_id')
+    def _compute_message(self):
+        # Choosing another template starts again from its text.
         for wizard in self:
-            wizard.welcome_message = self.env['ofunero.family.member']._get_default_welcome_message(
-                wizard.case_id)
+            member = wizard.case_id.family_member_ids[:1]
+            if not (member and wizard.template_id):
+                wizard.subject = wizard.body = False
+                continue
+            wizard.subject, wizard.body = member._render_invitation_message(wizard.template_id)
+
+    @api.depends('body', 'member_ids', 'case_id')
+    def _compute_preview_html(self):
+        for wizard in self:
+            member = wizard._get_message_member()
+            if not member:
+                wizard.preview_html = False
+                continue
+            # sudo: whether the relative already used their account, as when sending.
+            user = member.sudo().partner_id.user_ids[:1]
+            is_activation = not (user and (user.login_date or user._is_internal()))
+            wizard.preview_html = member._render_invitation_layout(wizard.body or '', '#', is_activation)
 
     def action_send(self):
         self.ensure_one()
@@ -55,7 +83,8 @@ class OfuneroFamilyInvite(models.TransientModel):
             raise UserError(self.env._("Choisissez au moins un proche."))
         if self.member_ids.case_id != self.case_id:
             raise UserError(self.env._("Un proche choisi n'est pas de la famille de ce défunt."))
-        self.member_ids._send_portal_invitation(self.welcome_message, template=self.template_id)
+        self.member_ids._send_portal_invitation(
+            template=self.template_id, subject=self.subject, body=self.body or '')
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',

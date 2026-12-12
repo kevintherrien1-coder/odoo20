@@ -5,7 +5,7 @@ from markupsafe import escape
 from odoo import SUPERUSER_ID, Command, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
-from odoo.tools import email_normalize
+from odoo.tools import email_normalize, html_sanitize
 
 # Roles the family manager may give: naming a manager stays with the funeral home.
 MANAGER_ROLES = ('contributor', 'reader', 'none')
@@ -244,20 +244,54 @@ class OfuneroFamilyMember(models.Model):
         ]})
         return user
 
-    def _send_portal_invitation(self, welcome_message=None, subpath='', template=None):
-        """Create the missing accounts and email each relative their access.
-
-        ``subpath`` leads to a page of the family space (``/declaration``).
-        ``template`` is an invitation template (``is_family_invitation``),
-        the standard invitation by default.
-        Callers must have checked that the current user may invite them.
-        """
+    def _check_invitation_template(self, template):
+        """Return ``template``, or the standard invitation, once checked."""
         default = self.env.ref('funeral_portal.mail_template_family_invitation')
         template = template or default
         if template != default and not (
                 template.is_family_invitation and template.model == self._name):
             raise UserError(self.env._(
                 "Le modèle « %s » n'est pas une invitation à l'espace famille.", template.name))
+        return template
+
+    def _render_invitation_message(self, template=None, welcome_message=None):
+        """Render the editable part of an invitation: (subject, body).
+
+        The greeting, the access button and the signature are not in it:
+        _render_invitation_layout adds them for each relative.
+        """
+        self.ensure_one()
+        template = self._check_invitation_template(template).with_context(
+            welcome_message=welcome_message or self._get_default_welcome_message(self.sudo().case_id))
+        return (
+            template._render_field('subject', self.ids)[self.id],
+            template._render_field('body_html', self.ids)[self.id],
+        )
+
+    def _render_invitation_layout(self, body, invitation_url, is_activation):
+        """Wrap the message in what each relative gets: greeting and access button."""
+        self.ensure_one()
+        return self.env['ir.qweb']._render('funeral_portal.family_invitation_layout', {
+            'name': self.sudo().partner_id.name,
+            'body': body,
+            'invitation_url': invitation_url,
+            'is_activation': is_activation,
+            'company_name': self.env.company.name,
+        })
+
+    def _send_portal_invitation(self, welcome_message=None, subpath='', template=None, subject=None, body=None):
+        """Create the missing accounts and email each relative their access.
+
+        ``subpath`` leads to a page of the family space (``/declaration``).
+        ``template`` is an invitation template (``is_family_invitation``),
+        the standard invitation by default. ``subject`` and ``body`` replace
+        what it would render (text corrected in « Inviter la famille ») : the
+        body is sanitized and never rendered as a template.
+        Callers must have checked that the current user may invite them.
+        """
+        template = self._check_invitation_template(template)
+        if body is not None:
+            body = html_sanitize(body, sanitize_style=True)
         for member in self:
             if error := member._get_invitation_error():
                 raise UserError(error)
@@ -277,12 +311,15 @@ class OfuneroFamilyMember(models.Model):
             # Sent as the superuser: a message can be read by whoever created
             # it, and this one holds the relative's signup link, which neither
             # the family manager nor an employee must get.
-            template.with_user(SUPERUSER_ID).with_company(self.env.company).with_context(
-                invitation_url=url,
-                is_activation=is_activation,
-                welcome_message=welcome_message
-                or self._get_default_welcome_message(member.sudo().case_id),
-            ).send_mail(member.id)
+            sender = template.with_user(SUPERUSER_ID).with_company(self.env.company)
+            member_subject, member_body = member.with_env(sender.env)._render_invitation_message(
+                sender, welcome_message)
+            email_values = {
+                'subject': subject or member_subject,
+                'body_html': member._render_invitation_layout(
+                    member_body if body is None else body, url, is_activation),
+            }
+            sender.send_mail(member.id, email_values=email_values)
             member.sudo().invitation_date = fields.Datetime.now()
 
     # Family manager, from the portal. ``self`` is the manager's own membership,

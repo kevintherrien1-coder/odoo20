@@ -28,11 +28,11 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         self._add_relative(role='none', email='nobody@example.com')
         wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
         self.assertEqual(wizard.member_ids, reader)
-        self.assertIn('Jeanne Tremblay', wizard.welcome_message)
+        self.assertIn('Jeanne Tremblay', wizard.body)
 
     def test_invitation_creates_a_portal_account(self):
         member = self._add_relative()
-        self._invite(member, welcome_message="Bienvenue chez nous.")
+        self._invite(member, body="<p>Bienvenue chez nous.</p>")
         user = member.partner_id.user_ids
         self.assertEqual(user.login, 'marc@example.com')
         self.assertTrue(user.sudo()._is_portal())
@@ -188,3 +188,47 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         with self.assertRaises(AccessError):
             self.env['mail.template'].with_user(employee).create({
                 'name': 'Faux', 'model_id': template.model_id.id, 'is_family_invitation': True})
+
+    def test_wizard_shows_the_message_and_a_preview(self):
+        member = self._add_relative()
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
+        self.assertIn('Espace famille', wizard.subject)
+        self.assertIn('Jeanne Tremblay', wizard.body)
+        self.assertNotIn('Bonjour', wizard.body, "The greeting is added for each relative.")
+        self.assertIn('Bonjour %s' % member.partner_id.name, wizard.preview_html)
+        self.assertIn('Activer mon accès', wizard.preview_html)
+        self.assertIn('Jeanne Tremblay', wizard.preview_html)
+        wizard.template_id = self._invitation_template()
+        self.assertEqual(wizard.subject, 'Votre rendez-vous', "Another template brings its own text.")
+        self.assertIn('Rendez-vous.', wizard.body)
+
+    def test_corrected_message_is_sent_to_each_relative(self):
+        marc = self._add_relative()
+        luc = self._add_relative(email='luc@example.com', name='Luc Roy')
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
+        wizard.member_ids = marc | luc
+        wizard.write({'subject': 'Bienvenue, la famille', 'body': '<p>Texte <b>corrigé</b> par le salon.</p>'})
+        wizard.action_send()
+        mails = {}
+        for member in marc | luc:
+            mail = self._mails_to(member.partner_id)
+            self.assertEqual(mail.subject, 'Bienvenue, la famille')
+            self.assertIn('Texte <b>corrigé</b> par le salon.', mail.body_html)
+            self.assertIn('Bonjour %s' % member.partner_id.name, mail.body_html)
+            self.assertIn('/web/signup', mail.body_html)
+            mails[member] = mail
+        self.assertNotIn('Bonjour Luc Roy', mails[marc].body_html)
+        token = lambda mail: mail.body_html.split('token=')[1].split('"')[0].split('&')[0]
+        self.assertNotEqual(token(mails[marc]), token(mails[luc]), "Each relative gets their own link.")
+
+    def test_typed_message_is_not_rendered_as_a_template(self):
+        member = self._add_relative()
+        self._invite(member, body=(
+            '<p>{{ object.partner_id.email }}</p>'
+            '<p t-out="object.env.company.name">x</p>'
+            '<script>alert(1)</script>'))
+        mail = self._mails_to(member.partner_id)
+        self.assertIn('{{ object.partner_id.email }}', mail.body_html)
+        self.assertNotIn('marc@example.com</p>', mail.body_html)
+        self.assertNotIn('<script', mail.body_html)
+        self.assertIn('/web/signup', mail.body_html)

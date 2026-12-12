@@ -12,6 +12,9 @@ On commite après chaque étape. Tests :
   « Inviter la famille » offre un « Modèle de courriel » (`funeral_portal`) ; le pont
   `funeral_meeting_portal` ajoute « invitation + confirmation de la rencontre » et « invitation +
   documents à apporter ». Les boutons Inviter / Renvoyer par proche gardent l'invitation habituelle.
+  Ensuite (choix de Kevin « Une boîte Message + aperçu ») : l'objet et le message du modèle
+  s'affichent remplis pour le dossier, modifiables, avec un aperçu ; « Bonjour », le bouton
+  d'accès et la signature restent ajoutés pour chaque proche.
   À relire par Kevin.
 
 - **Infolettre des avis de décès** (`funeral_obituary_newsletter`, 12 décembre) : chaque jour à

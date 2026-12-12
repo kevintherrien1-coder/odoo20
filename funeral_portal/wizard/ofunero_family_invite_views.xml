@@ -22,10 +22,15 @@
                 </field>
                 <group>
                     <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="subject"/>
                 </group>
-                <group string="Message de bienvenue">
-                    <field name="welcome_message" nolabel="1" colspan="2"/>
-                </group>
+                <p class="text-muted mb-1">
+                    Corrigez le message au besoin. « Bonjour », le bouton d'accès et la signature
+                    du salon sont ajoutés pour chaque proche. Changer de modèle remet son texte.
+                </p>
+                <field name="body" class="oe-bordered-editor" options="{'height': 220}"/>
+                <separator string="Aperçu pour le premier proche"/>
+                <field name="preview_html" readonly="1"/>
                 <footer>
                     <button name="action_send" type="object" string="Envoyer les invitations"
                             class="btn-primary" data-hotkey="q"/>

@@ -190,6 +190,8 @@ On commite après chaque étape. Tests :
   ou l'opération, où on assigne.
   Rappels (activités) des dossiers et de leurs documents ajoutés au tableau, bouton « Fait »
   (20.0.1.3.3).
+  Ouverture sur « Mon tableau » (mes éléments en retard ou d'aujourd'hui), sous-menu « Tout le
+  monde » groupé par responsable pour répartir (20.0.1.3.4).
 
 ### Reste à faire
 

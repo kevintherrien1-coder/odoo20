@@ -120,10 +120,12 @@ class OfuneroWorkItem(models.Model):
                 SELECT a.id::bigint * 8 + 4,
                        'activity', COALESCE(NULLIF(a.summary, ''), a.res_name), d.case_id, a.user_id,
                        NULL, NULL,
-                       a.date_deadline::timestamp, NULL,
+                       -- Due date at midnight in the time zone of its user, stored as naive UTC.
+                       (a.date_deadline::timestamp AT TIME ZONE COALESCE(a.user_tz, 'UTC')) AT TIME ZONE 'UTC', NULL,
                        NULL, NULL, NULL,
                        NULL, FALSE, c.company_id,
-                       a.id, a.activity_type_id, (a.date_deadline + 1)::timestamp
+                       a.id, a.activity_type_id,
+                       ((a.date_deadline + 1)::timestamp AT TIME ZONE COALESCE(a.user_tz, 'UTC')) AT TIME ZONE 'UTC'
                   FROM mail_activity a
                   JOIN case_document d ON d.res_model = a.res_model AND d.res_id = a.res_id
                   JOIN ofunero_funeral_case c ON c.id = d.case_id

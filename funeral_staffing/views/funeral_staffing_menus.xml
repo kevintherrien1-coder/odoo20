@@ -5,7 +5,11 @@
     <menuitem id="funeral_room.ofunero_room_menu_root" name="Opérations" sequence="45"/>
 
     <menuitem id="ofunero_work_item_menu" name="Tableau du jour" parent="funeral_room.ofunero_room_menu_root"
-              action="ofunero_work_item_action" sequence="1" groups="project.group_project_user"/>
+              sequence="1" groups="project.group_project_user"/>
+    <menuitem id="ofunero_work_item_menu_mine" name="Mon tableau" parent="ofunero_work_item_menu"
+              action="ofunero_work_item_action" sequence="10"/>
+    <menuitem id="ofunero_work_item_menu_all" name="Tout le monde" parent="ofunero_work_item_menu"
+              action="ofunero_work_item_action_all" sequence="20"/>
     <menuitem id="ofunero_task_menu_root" name="Tâches" parent="funeral_room.ofunero_room_menu_root" sequence="5"
               groups="project.group_project_user"/>
     <menuitem id="ofunero_task_menu_mine" name="Mes tâches" parent="ofunero_task_menu_root"

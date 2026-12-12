@@ -1,5 +1,6 @@
 from odoo.fields import Command
 from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tools.safe_eval import safe_eval
 
 
 @tagged('post_install', '-at_install')
@@ -8,7 +9,7 @@ class TestWorkItem(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.ann = new_test_user(cls.env, login='board_ann', groups='project.group_project_user')
+        cls.ann = new_test_user(cls.env, login='board_ann', groups='project.group_project_user', tz='America/Toronto')
         cls.ben = new_test_user(cls.env, login='board_ben', groups='project.group_project_user')
         cls.driver_role = cls.env['ofunero.staff.role'].create({'name': 'Chauffeur tableau'})
         cls.driver = cls.env['hr.employee'].create({
@@ -97,6 +98,8 @@ class TestWorkItem(TransactionCase):
         case_line = self.reminders.filtered(lambda i: i.activity_id == self.case_reminder)
         self.assertEqual((case_line.name, case_line.user_id), ('Rappel du dossier', self.ann))
         self.assertFalse(case_line.is_late, "a reminder due today is not late yet")
+        # Midnight of the due date for its user (Toronto), not midnight UTC shown the day before.
+        self.assertEqual(case_line.date.hour, 5)
         order_line = self.reminders.filtered(lambda i: i.activity_id == self.order_reminder)
         self.assertEqual(order_line.user_id, self.ben)
         self.assertEqual(order_line.case_id, self.case)
@@ -111,3 +114,14 @@ class TestWorkItem(TransactionCase):
         self.env.flush_all()
         remaining = self.env['ofunero.work.item'].search([('case_id', '=', self.case.id), ('item_type', '=', 'activity')])
         self.assertNotIn(self.case_reminder, remaining.activity_id)
+
+    def test_board_actions(self):
+        """My board opens on my late or today items; the other one shows everyone by owner."""
+        mine = self.env['ir.actions.actions']._for_xml_id('funeral_staffing.ofunero_work_item_action')
+        context = safe_eval(mine['context'])
+        self.assertTrue(context['search_default_filter_mine'])
+        self.assertTrue(context['search_default_filter_late'] and context['search_default_filter_today'])
+        everyone = self.env['ir.actions.actions']._for_xml_id('funeral_staffing.ofunero_work_item_action_all')
+        context = safe_eval(everyone['context'])
+        self.assertNotIn('search_default_filter_mine', context)
+        self.assertTrue(context['search_default_groupby_user'])

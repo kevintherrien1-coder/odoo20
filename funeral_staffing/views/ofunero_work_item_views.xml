@@ -148,12 +148,26 @@
         </field>
     </record>
 
+    <!-- Everyone first sees what is theirs: late or due today. -->
     <record id="ofunero_work_item_action" model="ir.actions.act_window">
-        <field name="name">Tableau du jour</field>
+        <field name="name">Mon tableau</field>
         <field name="res_model">ofunero.work.item</field>
         <field name="view_mode">list,kanban,calendar,form</field>
         <field name="search_view_id" ref="ofunero_work_item_view_search"/>
-        <field name="context">{'search_default_filter_today': 1}</field>
+        <field name="context">{'search_default_filter_mine': 1, 'search_default_filter_late': 1, 'search_default_filter_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Rien en retard ni prévu aujourd'hui pour vous.</p>
+            <p>Vos tâches, vos postes et vos rappels des dossiers apparaissent ici.</p>
+        </field>
+    </record>
+
+    <!-- For the funeral director who spreads the work: everyone, grouped by owner. -->
+    <record id="ofunero_work_item_action_all" model="ir.actions.act_window">
+        <field name="name">Tout le monde</field>
+        <field name="res_model">ofunero.work.item</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="search_view_id" ref="ofunero_work_item_view_search"/>
+        <field name="context">{'search_default_filter_late': 1, 'search_default_filter_today': 1, 'search_default_groupby_user': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Rien de prévu pour cette période.</p>
             <p>Les tâches ouvertes des dossiers, les opérations réservées (transferts, cérémonies...)

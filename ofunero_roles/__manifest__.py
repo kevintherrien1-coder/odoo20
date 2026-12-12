@@ -1,6 +1,6 @@
 {
     'name': 'Rôles et menus Ofunero',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Services',
     'summary': "Trois rôles (Employé, Conseiller, Direction) et quatre apps simples : Ma journée, Familles, Fidéicommis, Réglages du salon",
     'description': """
@@ -15,6 +15,8 @@ Rôles et menus Ofunero
   salles, lieux, personnel, rôles, véhicules, démarches, rencontre, formulaires.
 - Discussion, To-do, Contacts, Ventes, Tableaux de bord, Projet, Site Web et
   Employés : Direction seulement. Apps et Tests : administrateurs seulement.
+- Contrat : le bon de commande vu comme un contrat funéraire (signature, services
+  et biens), sans livraison, facturation par ligne ni projet.
     """,
     'author': 'Ofunero',
     'depends': [
@@ -24,9 +26,12 @@ Rôles et menus Ofunero
         'funeral_forms',
         'funeral_condolences',
         'sale_management',
+        'sale_stock',
+        'funeral_contract_sign',
     ],
     'data': [
         'security/ofunero_roles_groups.xml',
+        'views/sale_order_contract_views.xml',
         'views/ofunero_roles_menus.xml',
     ],
     'installable': True,

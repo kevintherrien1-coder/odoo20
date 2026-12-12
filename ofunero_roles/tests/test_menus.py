@@ -60,3 +60,17 @@ class TestOfuneroMenus(TransactionCase):
         for xmlid in ['funeral_family.ofunero_family_step_menu', 'funeral_meeting.ofunero_meeting_item_menu',
                       'funeral_forms.ofunero_form_type_menu', 'funeral_staffing.ofunero_vehicle_menu']:
             self.assertEqual(self.env.ref(xmlid).parent_id, settings, xmlid)
+
+
+@tagged('post_install', '-at_install')
+class TestOfuneroContract(TransactionCase):
+
+    def test_case_opens_the_funeral_contract_form(self):
+        partner = self.env['res.partner'].create({'name': 'Défunt contrat'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id})
+        self.env['sale.order'].create({'partner_id': partner.id, 'case_id': case.id})
+        action = case.action_view_sale_orders()
+        form = self.env.ref('ofunero_roles.sale_order_view_form_contract')
+        self.assertEqual(action['views'], [(form.id, 'form')])
+        arch = self.env['sale.order'].get_views([(form.id, 'form')])['views']['form']['arch']
+        self.assertIn('contract_sign_state', arch)

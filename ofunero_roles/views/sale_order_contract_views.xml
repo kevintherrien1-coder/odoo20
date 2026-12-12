@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The funeral contract as the advisor sees it: the sale order form (with every funeral
+         module's additions) without the delivery, invoicing and project noise. Opened from the
+         case and from Familles > Contrats; Sales keeps the standard form for Direction. -->
+    <record id="sale_order_view_form_contract" model="ir.ui.view">
+        <field name="name">sale.order.form.ofunero.contract</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="contract_sign_state" widget="statusbar"
+                       statusbar_visible="seller,buyer,signed" invisible="contract_sign_state == 'none'"/>
+                <field name="state" widget="statusbar" statusbar_visible="draft,sale"
+                       invisible="contract_sign_state != 'none'"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_open_delivery_note_wizard']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_recovery_email_send']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='action_view_project_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_delivery']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <field name="partner_id" position="attributes">
+                <attribute name="string">Répondant (acheteur)</attribute>
+            </field>
+            <field name="case_id" position="attributes">
+                <attribute name="string">Dossier</attribute>
+            </field>
+            <field name="partner_invoice_id" position="attributes">
+                <attribute name="groups">ofunero_roles.group_manager</attribute>
+            </field>
+            <field name="partner_shipping_id" position="attributes">
+                <attribute name="groups">ofunero_roles.group_manager</attribute>
+            </field>
+            <xpath expr="//label[@for='commitment_date'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='commitment_date'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='commitment_date_div']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//page[@name='order_lines']" position="attributes">
+                <attribute name="string">Services et biens</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//column[field[@name='qty_delivered']]" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='qty_invoiced']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='pdf_quote_builder']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="attributes">
+                <attribute name="groups">ofunero_roles.group_manager</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

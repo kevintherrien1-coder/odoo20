@@ -39,8 +39,17 @@ class TestWorkItem(TransactionCase):
             'name': 'Annulée tableau', 'event_type': 'funeral', 'case_id': cls.case.id,
             'location_id': cls.place.id, 'date_start': '2026-12-13 16:00:00'})
         cls.cancelled.state = 'cancelled'
+        cls.case_reminder = cls.case.activity_schedule(
+            'mail.mail_activity_data_todo', summary='Rappel du dossier', user_id=cls.ann.id)
+        order = cls.env['sale.order'].create({'partner_id': partner.id, 'case_id': cls.case.id})
+        cls.order_reminder = order.activity_schedule(
+            'mail.mail_activity_data_todo', summary='Rappel du contrat', user_id=cls.ben.id)
+        cls.other_reminder = partner.activity_schedule(
+            'mail.mail_activity_data_todo', summary='Rappel hors dossier', user_id=cls.ann.id)
         cls.env.flush_all()
-        cls.items = cls.env['ofunero.work.item'].search([('case_id', '=', cls.case.id)])
+        all_items = cls.env['ofunero.work.item'].search([('case_id', '=', cls.case.id)])
+        cls.items = all_items.filtered(lambda i: i.item_type != 'activity')
+        cls.reminders = all_items.filtered(lambda i: i.item_type == 'activity')
 
     def test_task_lines(self):
         two = self.items.filtered(lambda i: i.task_id == self.task_two)
@@ -79,6 +88,26 @@ class TestWorkItem(TransactionCase):
         self.assertEqual((action['res_model'], action['res_id']), ('ofunero.room.booking', self.transfer.id))
 
     def test_project_user_can_read(self):
-        items = self.env['ofunero.work.item'].with_user(self.ann).search([('case_id', '=', self.case.id)])
+        items = self.env['ofunero.work.item'].with_user(self.ann).search(
+            [('case_id', '=', self.case.id), ('item_type', '!=', 'activity')])
         self.assertEqual(len(items), 6)
         items.read(['name', 'user_id', 'is_late'])
+
+    def test_reminders(self):
+        case_line = self.reminders.filtered(lambda i: i.activity_id == self.case_reminder)
+        self.assertEqual((case_line.name, case_line.user_id), ('Rappel du dossier', self.ann))
+        self.assertFalse(case_line.is_late, "a reminder due today is not late yet")
+        order_line = self.reminders.filtered(lambda i: i.activity_id == self.order_reminder)
+        self.assertEqual(order_line.user_id, self.ben)
+        self.assertEqual(order_line.case_id, self.case)
+        self.assertNotIn(self.other_reminder, self.reminders.activity_id)
+        action = order_line.action_open_source()
+        self.assertEqual((action['res_model'], action['res_id']), ('sale.order', self.order_reminder.res_id))
+        self.case_reminder.date_deadline = '2026-01-01'
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertTrue(self.env['ofunero.work.item'].browse(case_line.id).is_late)
+        case_line.with_user(self.ann).action_activity_done()
+        self.env.flush_all()
+        remaining = self.env['ofunero.work.item'].search([('case_id', '=', self.case.id), ('item_type', '=', 'activity')])
+        self.assertNotIn(self.case_reminder, remaining.activity_id)

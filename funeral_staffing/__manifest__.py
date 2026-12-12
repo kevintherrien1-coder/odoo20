@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.3.2',
+    'version': '20.0.1.3.3',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """
@@ -17,7 +17,7 @@ Planning du personnel et des véhicules
   « Rouvrir », filtres « À faire » (aujourd'hui et jours passés) et « En retard ».
 - Menu « Tâches » : tâches de tous les dossiers, par assigné, pour les assigner.
 - « Tableau du jour » : tâches et opérations (transferts, cérémonies) en une liste,
-  une ligne par personne, postes à combler et retards.
+  une ligne par personne, postes à combler, rappels des dossiers et retards.
     """,
     'author': 'Ofunero',
     'depends': ['funeral_project', 'hr', 'fleet', 'base_geolocalize'],

@@ -188,6 +188,8 @@ On commite après chaque étape. Tests :
   des dossiers (une ligne par assigné) et opérations réservées (une ligne par poste d'employé,
   postes à combler, transferts à part). Filtre Aujourd'hui par défaut ; un clic ouvre la tâche
   ou l'opération, où on assigne.
+  Rappels (activités) des dossiers et de leurs documents ajoutés au tableau, bouton « Fait »
+  (20.0.1.3.3).
 
 ### Reste à faire
 

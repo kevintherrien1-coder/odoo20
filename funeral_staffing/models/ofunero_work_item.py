@@ -2,11 +2,12 @@ from odoo import fields, models, tools
 from odoo.tools import SQL
 
 # The id of a line must stay the same between two reads (selection, opened record, pager):
-# it is built from the source ids, with the kind of line in the two low bits.
-#   0: open task and one of its assignees    ((task_id << 20) + user_id) * 4
-#   1: open task without assignee            task_id * 4 + 1
-#   2: employee shift of an operation        shift_id * 4 + 2
-#   3: operation without employee shift      booking_id * 4 + 3
+# it is built from the source ids, with the kind of line in the three low bits.
+#   0: open task and one of its assignees    ((task_id << 20) + user_id) * 8
+#   1: open task without assignee            task_id * 8 + 1
+#   2: employee shift of an operation        shift_id * 8 + 2
+#   3: operation without employee shift      booking_id * 8 + 3
+#   4: open activity of a case document      activity_id * 8 + 4
 # A user id stays below 2**20 (one million users), so two assignees never share an id.
 
 
@@ -17,7 +18,7 @@ class OfuneroWorkItem(models.Model):
     _auto = False
 
     item_type = fields.Selection(
-        [('task', 'Tâche'), ('transfer', 'Transfert'), ('operation', 'Opération')],
+        [('task', 'Tâche'), ('transfer', 'Transfert'), ('operation', 'Opération'), ('activity', 'Rappel')],
         string='Type', readonly=True)
     name = fields.Char(string='Élément', readonly=True)
     case_id = fields.Many2one('ofunero.funeral.case', string='Dossier funéraire', readonly=True)
@@ -29,6 +30,8 @@ class OfuneroWorkItem(models.Model):
     task_id = fields.Many2one('project.task', string='Tâche', readonly=True)
     booking_id = fields.Many2one('ofunero.room.booking', string='Opération', readonly=True)
     shift_id = fields.Many2one('ofunero.shift', string='Poste', readonly=True)
+    activity_id = fields.Many2one('mail.activity', string='Rappel', readonly=True)
+    activity_type_id = fields.Many2one('mail.activity.type', string='Type de rappel', readonly=True)
     event_type = fields.Selection(
         selection=lambda self: self.env['ofunero.room.booking']._fields['event_type']._description_selection(self.env),
         string="Type d'opération", readonly=True)
@@ -40,8 +43,9 @@ class OfuneroWorkItem(models.Model):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(SQL("""
             CREATE OR REPLACE VIEW %(table)s AS (
-              -- is_late is evaluated when the view is read (dates are naive UTC).
-              SELECT item.*, COALESCE(item.date < (now() AT TIME ZONE 'UTC'), FALSE) AS is_late
+              -- is_late is evaluated when the view is read (dates are naive UTC). A reminder
+              -- is due for its whole day: it is late from the next day on.
+              SELECT item.*, COALESCE(item.late_from < (now() AT TIME ZONE 'UTC'), FALSE) AS is_late
                 FROM (
                 -- Open case tasks, one line per assignee. Templates (and sub-tasks of a
                 -- template), archived and closed tasks are left out.
@@ -61,54 +65,99 @@ class OfuneroWorkItem(models.Model):
                       FROM ofunero_room_booking b
                       JOIN ofunero_funeral_case c ON c.id = b.case_id
                      WHERE b.state = 'confirmed'
+                ),
+                -- Documents linked to a case: the case itself and every model with a stored case_id.
+                case_document AS (
+                    %(case_documents)s
                 )
-                SELECT ((t.id::bigint << 20) + rel.user_id) * 4 AS id,
+                SELECT ((t.id::bigint << 20) + rel.user_id) * 8 AS id,
                        'task' AS item_type, t.name, t.case_id, rel.user_id,
                        NULL::integer AS employee_id, NULL::integer AS role_id,
                        t.date_deadline AS date, t.date_deadline AS date_end,
                        t.id AS task_id, NULL::integer AS booking_id, NULL::integer AS shift_id,
-                       NULL::varchar AS event_type, FALSE AS open_slot, t.company_id
+                       NULL::varchar AS event_type, FALSE AS open_slot, t.company_id,
+                       NULL::integer AS activity_id, NULL::integer AS activity_type_id,
+                       t.date_deadline AS late_from
                   FROM open_task t
                   JOIN project_task_user_rel rel ON rel.task_id = t.id
             UNION ALL
-                SELECT t.id::bigint * 4 + 1,
+                SELECT t.id::bigint * 8 + 1,
                        'task', t.name, t.case_id, NULL,
                        NULL, NULL,
                        t.date_deadline, t.date_deadline,
                        t.id, NULL, NULL,
-                       NULL, FALSE, t.company_id
+                       NULL, FALSE, t.company_id,
+                       NULL, NULL, t.date_deadline
                   FROM open_task t
                  WHERE NOT EXISTS (SELECT 1 FROM project_task_user_rel rel WHERE rel.task_id = t.id)
             UNION ALL
                 -- Employee shifts of the operations; an empty one is a slot to fill.
-                SELECT s.id::bigint * 4 + 2,
+                SELECT s.id::bigint * 8 + 2,
                        CASE WHEN o.event_type = 'transfer' THEN 'transfer' ELSE 'operation' END,
                        o.name, o.case_id, s.user_id,
                        s.employee_id, s.role_id,
                        s.date_start, s.date_end,
                        NULL, o.id, s.id,
-                       o.event_type, s.employee_id IS NULL, o.company_id
+                       o.event_type, s.employee_id IS NULL, o.company_id,
+                       NULL, NULL, s.date_start
                   FROM operation o
                   JOIN ofunero_shift s ON s.booking_id = o.id AND s.resource_type = 'employee'
             UNION ALL
                 -- An operation without employee shift falls to its manager.
-                SELECT o.id::bigint * 4 + 3,
+                SELECT o.id::bigint * 8 + 3,
                        CASE WHEN o.event_type = 'transfer' THEN 'transfer' ELSE 'operation' END,
                        o.name, o.case_id, o.user_id,
                        NULL, NULL,
                        o.date_start, o.date_end,
                        NULL, o.id, NULL,
-                       o.event_type, FALSE, o.company_id
+                       o.event_type, FALSE, o.company_id,
+                       NULL, NULL, o.date_start
                   FROM operation o
                  WHERE NOT EXISTS (
                      SELECT 1 FROM ofunero_shift s WHERE s.booking_id = o.id AND s.resource_type = 'employee')
+            UNION ALL
+                -- Open activities (reminders, automatic alerts) of a case or of one of its documents.
+                SELECT a.id::bigint * 8 + 4,
+                       'activity', COALESCE(NULLIF(a.summary, ''), a.res_name), d.case_id, a.user_id,
+                       NULL, NULL,
+                       a.date_deadline::timestamp, NULL,
+                       NULL, NULL, NULL,
+                       NULL, FALSE, c.company_id,
+                       a.id, a.activity_type_id, (a.date_deadline + 1)::timestamp
+                  FROM mail_activity a
+                  JOIN case_document d ON d.res_model = a.res_model AND d.res_id = a.res_id
+                  JOIN ofunero_funeral_case c ON c.id = d.case_id
+                 WHERE a.active
                 ) item
             )
-        """, table=SQL.identifier(self._table)))
+        """, table=SQL.identifier(self._table), case_documents=self._case_documents_query()))
+
+    def _case_documents_query(self):
+        """(res_model, res_id, case_id) of the documents that can carry an activity of a case.
+
+        Read from the registry when the view is created: a module installed later that adds
+        such a document needs an update of funeral_staffing to show its activities.
+        """
+        queries = [SQL(
+            "SELECT 'ofunero.funeral.case'::varchar AS res_model, id AS res_id, id AS case_id "
+            "FROM ofunero_funeral_case")]
+        for model_name in sorted(self.env.registry):
+            model = self.env[model_name]
+            field = model._fields.get('case_id')
+            if (model._abstract or model._transient or not model._auto or 'activity_ids' not in model._fields
+                    or not field or field.type != 'many2one' or field.comodel_name != 'ofunero.funeral.case'
+                    or not field.store):
+                continue
+            queries.append(SQL(
+                "SELECT %s::varchar, id, case_id FROM %s WHERE case_id IS NOT NULL",
+                model_name, SQL.identifier(model._table)))
+        return SQL(" UNION ALL ").join(queries)
 
     def action_open_source(self):
-        """Open the task or the operation of the line: assignment is done there."""
+        """Open the task, the operation or the document of the reminder: assignment is done there."""
         self.ensure_one()
+        if self.activity_id:
+            return self.activity_id.action_open_document()
         record = self.task_id or self.booking_id
         return {
             'type': 'ir.actions.act_window',
@@ -117,3 +166,8 @@ class OfuneroWorkItem(models.Model):
             'views': [(False, 'form')],
             'target': 'current',
         }
+
+    def action_activity_done(self):
+        """Mark the reminders of the lines as done, with the rights of the user."""
+        self.activity_id.action_done()
+        return True

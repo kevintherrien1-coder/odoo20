@@ -27,6 +27,7 @@
                 <filter name="filter_task" string="Tâches" domain="[('item_type', '=', 'task')]"/>
                 <filter name="filter_transfer" string="Transferts" domain="[('item_type', '=', 'transfer')]"/>
                 <filter name="filter_operation" string="Opérations" domain="[('item_type', '=', 'operation')]"/>
+                <filter name="filter_activity" string="Rappels" domain="[('item_type', '=', 'activity')]"/>
                 <group>
                     <filter name="groupby_user" string="Responsable" context="{'group_by': 'user_id'}"/>
                     <filter name="groupby_case" string="Dossier" context="{'group_by': 'case_id'}"/>
@@ -46,11 +47,16 @@
                   decoration-danger="is_late" decoration-warning="open_slot or not user_id">
                 <field name="date" widget="datetime"/>
                 <field name="item_type" widget="badge"
-                       decoration-info="item_type == 'task'" decoration-success="item_type == 'transfer'"/>
+                       decoration-info="item_type == 'task'" decoration-success="item_type == 'transfer'"
+                       decoration-warning="item_type == 'activity'"/>
                 <field name="name"/>
                 <field name="case_id"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="role_id" optional="show"/>
+                <field name="activity_type_id" optional="hide"/>
+                <field name="activity_id" column_invisible="True"/>
+                <button name="action_activity_done" type="object" string="Fait" icon="fa-check"
+                        class="btn-link" invisible="not activity_id"/>
                 <field name="event_type" optional="hide"/>
                 <field name="date_end" optional="hide"/>
                 <field name="is_late" column_invisible="True"/>
@@ -111,6 +117,9 @@
                 <header>
                     <button name="action_open_source" type="object" class="btn-primary"
                             string="Ouvrir pour assigner"/>
+                    <field name="activity_id" invisible="1"/>
+                    <button name="action_activity_done" type="object" string="Marquer fait"
+                            invisible="not activity_id"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -131,6 +140,7 @@
                             <field name="task_id" invisible="not task_id"/>
                             <field name="booking_id" invisible="not booking_id"/>
                             <field name="event_type" invisible="not event_type"/>
+                            <field name="activity_type_id" invisible="not activity_type_id"/>
                         </group>
                     </group>
                 </sheet>
@@ -146,8 +156,8 @@
         <field name="context">{'search_default_filter_today': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Rien de prévu pour cette période.</p>
-            <p>Les tâches ouvertes des dossiers et les opérations réservées (transferts, cérémonies...)
-               apparaissent ici, une ligne par personne assignée.</p>
+            <p>Les tâches ouvertes des dossiers, les opérations réservées (transferts, cérémonies...)
+               et les rappels des dossiers apparaissent ici, une ligne par personne assignée.</p>
         </field>
     </record>
 </odoo>

@@ -8,18 +8,28 @@
                 <group>
                     <field name="case_id"/>
                 </group>
-                <p class="text-muted">
-                    Seuls les proches ayant un rôle dans le portail peuvent être invités.
+                <p class="text-muted mb-1">
+                    Cochez les proches qui recevront ce courriel. Un proche déjà invité reçoit le
+                    bouton « Ouvrir l'espace famille » ; son compte n'est pas recréé.
                 </p>
-                <field name="member_ids" options="{'no_create': True}">
-                    <list>
-                        <field name="display_name" string="Proche"/>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0"
+                          decoration-muted="blocker" decoration-danger="blocker">
+                        <field name="selected" widget="boolean_toggle" readonly="blocker"/>
+                        <field name="member_id" options="{'no_open': True}"/>
                         <field name="relation"/>
                         <field name="email"/>
-                        <field name="portal_role"/>
+                        <field name="portal_role" optional="hide"/>
+                        <field name="portal_account_state" widget="badge"
+                               decoration-success="portal_account_state == 'active'"
+                               decoration-warning="portal_account_state == 'invited'"/>
                         <field name="invitation_date"/>
+                        <field name="blocker" optional="show"/>
                     </list>
                 </field>
+                <p class="text-muted fst-italic" invisible="not excluded_note">
+                    <field name="excluded_note" class="d-inline"/>
+                </p>
                 <group>
                     <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
                     <field name="subject"/>

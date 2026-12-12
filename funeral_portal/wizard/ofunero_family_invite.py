@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 
@@ -7,14 +7,13 @@ class OfuneroFamilyInvite(models.TransientModel):
     _description = 'Inviter la famille au portail'
 
     case_id = fields.Many2one('ofunero.funeral.case', string='Dossier funéraire', required=True, readonly=True)
+    line_ids = fields.One2many(
+        'ofunero.family.invite.line', 'wizard_id', string='Proches',
+        compute='_compute_line_ids', store=True, readonly=False, precompute=True)
     member_ids = fields.Many2many(
-        'ofunero.family.member',
-        string='Proches à inviter',
-        compute='_compute_member_ids',
-        store=True,
-        readonly=False,
-        domain="[('case_id', '=', case_id), ('portal_role', '!=', 'none')]",
-    )
+        'ofunero.family.member', string='Proches à inviter',
+        compute='_compute_member_ids', inverse='_inverse_member_ids')
+    excluded_note = fields.Char(compute='_compute_line_ids', store=True, precompute=True)
     template_id = fields.Many2one(
         'mail.template',
         string='Modèle de courriel',
@@ -41,11 +40,35 @@ class OfuneroFamilyInvite(models.TransientModel):
         help="Le courriel tel que le premier proche choisi le recevra (le lien n'est pas montré).")
 
     @api.depends('case_id')
-    def _compute_member_ids(self):
-        # Proposed: the relatives with a role who were never invited.
+    def _compute_line_ids(self):
+        # Every relative with a role, so that someone already invited can get
+        # another email (e.g. the meeting confirmation); never invited ones
+        # are checked.
         for wizard in self:
-            wizard.member_ids = wizard.case_id.family_member_ids.filtered(
-                lambda member: member.portal_role != 'none' and not member.invitation_date)
+            members = wizard.case_id.family_member_ids
+            with_role = members.filtered(lambda member: member.portal_role != 'none')
+            wizard.line_ids = [Command.clear()] + [
+                Command.create({
+                    'member_id': member.id,
+                    'selected': not (member.invitation_date or member._get_invitation_error()),
+                })
+                for member in with_role
+            ]
+            without_role = members - with_role
+            wizard.excluded_note = without_role and self.env._(
+                "Sans rôle dans le portail, donc pas dans la liste : %s. "
+                "Donnez-leur un rôle dans l'onglet Famille pour les inviter.",
+                ', '.join(without_role.mapped('display_name'))) or False
+
+    @api.depends('line_ids.selected')
+    def _compute_member_ids(self):
+        for wizard in self:
+            wizard.member_ids = wizard.line_ids.filtered('selected').member_id
+
+    def _inverse_member_ids(self):
+        for wizard in self:
+            for line in wizard.line_ids:
+                line.selected = line.member_id in wizard.member_ids
 
     def _get_message_member(self):
         """The relative the template is rendered on: the text is the same for all."""
@@ -62,7 +85,7 @@ class OfuneroFamilyInvite(models.TransientModel):
                 continue
             wizard.subject, wizard.body = member._render_invitation_message(wizard.template_id)
 
-    @api.depends('body', 'member_ids', 'case_id')
+    @api.depends('body', 'line_ids.selected', 'case_id')
     def _compute_preview_html(self):
         for wizard in self:
             member = wizard._get_message_member()
@@ -81,6 +104,8 @@ class OfuneroFamilyInvite(models.TransientModel):
             raise AccessError(self.env._("Seuls les gestionnaires de contacts peuvent inviter au portail."))
         if not self.member_ids:
             raise UserError(self.env._("Choisissez au moins un proche."))
+        if blocked := self.line_ids.filtered(lambda line: line.selected and line.blocker):
+            raise UserError(blocked[0].blocker)
         if self.member_ids.case_id != self.case_id:
             raise UserError(self.env._("Un proche choisi n'est pas de la famille de ce défunt."))
         self.member_ids._send_portal_invitation(
@@ -94,3 +119,23 @@ class OfuneroFamilyInvite(models.TransientModel):
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
+
+
+class OfuneroFamilyInviteLine(models.TransientModel):
+    _name = 'ofunero.family.invite.line'
+    _description = 'Proche à inviter'
+
+    wizard_id = fields.Many2one('ofunero.family.invite', required=True, ondelete='cascade')
+    member_id = fields.Many2one('ofunero.family.member', string='Proche', required=True, readonly=True)
+    selected = fields.Boolean(string='Envoyer')
+    relation = fields.Selection(related='member_id.relation')
+    email = fields.Char(related='member_id.email')
+    portal_role = fields.Selection(related='member_id.portal_role')
+    portal_account_state = fields.Selection(related='member_id.portal_account_state')
+    invitation_date = fields.Datetime(related='member_id.invitation_date')
+    blocker = fields.Char(string='À corriger', compute='_compute_blocker')
+
+    @api.depends('member_id')
+    def _compute_blocker(self):
+        for line in self:
+            line.blocker = line.member_id._get_invitation_error() or False

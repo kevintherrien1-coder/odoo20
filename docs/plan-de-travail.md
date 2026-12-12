@@ -15,6 +15,8 @@ On commite après chaque étape. Tests :
   Ensuite (choix de Kevin « Une boîte Message + aperçu ») : l'objet et le message du modèle
   s'affichent remplis pour le dossier, modifiables, avec un aperçu ; « Bonjour », le bouton
   d'accès et la signature restent ajoutés pour chaque proche.
+  Les proches à inviter sont une liste à cocher (plus de boîte « Ajouter une ligne », qui
+  n'affichait que l'ID faute de vue liste) ; un proche déjà invité peut recevoir la confirmation.
   À relire par Kevin.
 
 - **Infolettre des avis de décès** (`funeral_obituary_newsletter`, 12 décembre) : chaque jour à

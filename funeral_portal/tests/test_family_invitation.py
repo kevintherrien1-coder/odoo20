@@ -232,3 +232,37 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         self.assertNotIn('marc@example.com</p>', mail.body_html)
         self.assertNotIn('<script', mail.body_html)
         self.assertIn('/web/signup', mail.body_html)
+
+    def test_wizard_lists_every_relative_with_a_role(self):
+        user, invited = self._create_portal_relative('claire', 'reader')
+        invited.invitation_date = '2026-12-01 10:00:00'
+        new = self._add_relative()
+        no_email = self._add_relative(email=False, name='Sans Courriel')
+        no_role = self._add_relative(role='none', email='nobody@example.com', name='Paul Sansrole')
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
+        lines = {line.member_id: line for line in wizard.line_ids}
+        self.assertNotIn(no_role, lines)
+        self.assertIn('Paul Sansrole', wizard.excluded_note)
+        self.assertTrue(lines[new].selected)
+        self.assertFalse(lines[invited].selected, "Already invited: shown, not checked.")
+        self.assertFalse(lines[no_email].selected)
+        self.assertTrue(lines[no_email].blocker)
+        self.assertEqual(wizard.member_ids, new)
+
+        # The already invited relative can get another email: no new account.
+        user.with_user(user).sudo()._update_last_login()
+        lines[invited].selected = True
+        lines[new].selected = False
+        wizard.action_send()
+        mail = self._mails_to(user.partner_id)
+        self.assertIn("Ouvrir l'espace famille", mail.body_html.replace('&#39;', "'"))
+        self.assertNotIn('token=', mail.body_html)
+        self.assertEqual(invited.partner_id.user_ids, user)
+        self.assertFalse(self._mails_to(new.partner_id))
+
+    def test_checked_relative_without_email_is_refused(self):
+        member = self._add_relative(email=False)
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
+        wizard.line_ids.filtered(lambda line: line.member_id == member).selected = True
+        with self.assertRaises(UserError):
+            wizard.action_send()

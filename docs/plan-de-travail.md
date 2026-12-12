@@ -192,6 +192,9 @@ On commite après chaque étape. Tests :
   (20.0.1.3.3).
   Ouverture sur « Mon tableau » (mes éléments en retard ou d'aujourd'hui), sous-menu « Tout le
   monde » groupé par responsable pour répartir (20.0.1.3.4).
+- **Alertes au conseiller du dossier** (12 décembre) : les activités automatiques (fleurs, rencontre,
+  fidéicommis, préarrangement en ligne, signature, espace famille) vont au conseiller du dossier,
+  sinon au vendeur du contrat ; l'admin en dernier recours (`_get_alert_user` dans `funeral_deceased`).
 
 ### Reste à faire
 

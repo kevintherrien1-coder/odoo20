@@ -243,7 +243,7 @@ class SaleOrder(models.Model):
         self._check_buyer_can_act()
         self.paper_requested_date = fields.Datetime.now()
         self.activity_schedule(
-            'mail.mail_activity_data_todo', user_id=self.user_id.id or self.env.ref('base.user_admin').id,
+            'mail.mail_activity_data_todo', user_id=self.case_id._get_alert_user(self.user_id).id,
             summary=self.env._("Contrat à signer sur papier"),
             note=self.env._("%s préfère signer le contrat sur papier. Communiquez avec lui ou elle.",
                             self.partner_id.name))
@@ -345,7 +345,7 @@ class SaleOrder(models.Model):
             raise UserError(self.env._("Écrivez ce qu'il faut corriger."))
         self.correction_request = text
         self.activity_schedule(
-            'mail.mail_activity_data_todo', user_id=self.user_id.id or self.env.ref('base.user_admin').id,
+            'mail.mail_activity_data_todo', user_id=self.case_id._get_alert_user(self.user_id).id,
             summary=self.env._("Correction demandée au contrat"), note=text)
         self.message_post(body=self.env._("Correction demandée par l'acheteur : %s", text))
 
@@ -412,7 +412,7 @@ class SaleOrder(models.Model):
         except UserError as error:
             account.activity_schedule(
                 'mail.mail_activity_data_todo',
-                user_id=self.user_id.id or self.env.ref('base.user_admin').id,
+                user_id=self.case_id._get_alert_user(self.user_id).id,
                 summary=self.env._("Avis de résolution reçu en ligne : à terminer"),
                 note=self.env._("Le contrat est résolu depuis l'envoi de l'avis (art. 11 et 15). "
                                 "Terminez la résolution du registre : %s", error.args[0]))

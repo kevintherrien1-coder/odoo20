@@ -1,2 +1,3 @@
 from . import test_obituary
 from . import test_funeral_case
+from . import test_alert_user

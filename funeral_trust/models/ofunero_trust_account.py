@@ -640,7 +640,7 @@ class OfuneroTrustAccount(models.Model):
     # ------------------------------------------------------------------
 
     def _schedule_deadline(self, summary, date_deadline, note=''):
-        """Schedule a to-do once per summary, for the salesperson of the contract."""
+        """Schedule a to-do once per summary, for the user in charge of the case."""
         self.ensure_one()
         if self.activity_ids.filtered(lambda act: act.summary == summary):
             return
@@ -649,7 +649,7 @@ class OfuneroTrustAccount(models.Model):
             date_deadline=date_deadline,
             summary=summary,
             note=note,
-            user_id=self.order_id.user_id.id or self.env.user.id,
+            user_id=self.case_id._get_alert_user(self.order_id.user_id, self.env.user).id,
         )
 
     def _check_deadlines(self):

@@ -208,6 +208,21 @@ class OfuneroFuneralCase(models.Model):
             'target': 'new',
         }
 
+    def _get_alert_user(self, *fallbacks):
+        """User who receives the automatic alerts (activities) of the case.
+
+        The advisor in charge of the case, else the salesperson of its contract, else the
+        given fallbacks, else the administrator. Only active internal users count: a case
+        created from the website or by a cron can carry a public or system user.
+        """
+        case = self[:1]
+        # sudo: the contract is restricted to sales users, only its salesperson is read.
+        orders = case.sudo().sale_order_ids.filtered(lambda order: order.state != 'cancel').sorted('id')
+        for user in (case.user_id, *orders.user_id, *fallbacks):
+            if user and user.active and not user.share:
+                return user.with_env(self.env)
+        return self.env.ref('base.user_admin')
+
     def action_view_sale_orders(self):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('sale.action_quotations_with_onboarding')

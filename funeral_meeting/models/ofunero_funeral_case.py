@@ -208,7 +208,7 @@ class OfuneroFuneralCase(models.Model):
                     date_deadline=fields.Date.context_today(case) + timedelta(days=1),
                     summary=self.env._("Rencontre : %s point(s) à compléter", len(missing)),
                     note=Markup('<ul>%s</ul>') % Markup().join(Markup('<li>%s</li>') % label for label in missing),
-                    user_id=case.user_id.id or self.env.uid,
+                    user_id=case._get_alert_user(self.env.user).id,
                 )
             case.message_post(body=self.env._("Rencontre avec la famille terminée."))
         if len(self) == 1:

@@ -194,5 +194,5 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if self.activity_ids.filtered(lambda activity: activity.summary == summary):
             return
-        user = self.funeral_booking_id.user_id or self.user_id or self.env.ref('base.user_admin')
+        user = self.case_id._get_alert_user(self.funeral_booking_id.user_id, self.user_id)
         self.activity_schedule('mail.mail_activity_data_todo', summary=summary, note=note, user_id=user.id)

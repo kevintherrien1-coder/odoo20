@@ -300,7 +300,7 @@ class OfuneroFamilyMember(models.Model):
             'mail.mail_activity_data_todo',
             summary=summary,
             note=escape(note),
-            user_id=(self.case_id.user_id or self.env.ref('base.user_admin')).id,
+            user_id=self.case_id._get_alert_user().id,
         )
 
     def _manager_invite_relative(self, post):

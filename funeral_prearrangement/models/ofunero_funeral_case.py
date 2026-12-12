@@ -134,7 +134,7 @@ class OfuneroFuneralCase(models.Model):
 
         case.activity_schedule(
             'mail.mail_activity_data_todo',
-            user_id=case.user_id.id,
+            user_id=case._get_alert_user().id,
             summary=self.env._("Demande de préarrangement en ligne"),
             note=self.env._("Valider le devis %(order)s avec le client puis l'envoyer pour signature.",
                             order=order.name),

@@ -7,6 +7,13 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Modèles de l'invitation de la famille** (12 décembre, choix de Kevin « Choix + heure et lieu
+  du rendez-vous ») : le dossier garde l'heure et le lieu de la rencontre (`funeral_meeting`) ;
+  « Inviter la famille » offre un « Modèle de courriel » (`funeral_portal`) ; le pont
+  `funeral_meeting_portal` ajoute « invitation + confirmation de la rencontre » et « invitation +
+  documents à apporter ». Les boutons Inviter / Renvoyer par proche gardent l'invitation habituelle.
+  À relire par Kevin.
+
 - **Infolettre des avis de décès** (`funeral_obituary_newsletter`, 12 décembre) : chaque jour à
   l'heure du salon (18 h par défaut), les avis publiés depuis la dernière infolettre partent à la
   liste choisie (onglet « Infolettre des avis » de la société) ; rien sans nouvel avis. Installe

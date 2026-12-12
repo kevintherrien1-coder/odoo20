@@ -34,6 +34,22 @@ class TestMeeting(BaseCommon):
             self.env.ref('funeral_meeting.ofunero_funeral_case_view_form_meeting_prearrangement').id)
         self.assertEqual(set(self.prearrangement.meeting_check_ids.mapped('meeting_type')), {'prearrangement'})
 
+    def test_meeting_when_label(self):
+        self.assertFalse(self.case.meeting_when_label)
+        self.case.meeting_date = '2027-01-14'
+        self.assertEqual(self.case.meeting_when_label, 'jeudi 14 janvier 2027')
+        self.case.meeting_time = 14.0
+        self.assertEqual(self.case.meeting_when_label, 'jeudi 14 janvier 2027 à 14 h')
+        self.case.meeting_time = 9.5
+        self.assertEqual(self.case.meeting_when_label, 'jeudi 14 janvier 2027 à 9 h 30')
+
+    def test_meeting_location_is_a_gathering_place(self):
+        place = self.env['res.partner'].create({
+            'name': 'Salon Les Trois-Saules', 'is_funeral_location': True, 'funeral_location_type': 'funeral_home'})
+        self.case.meeting_location_id = place
+        self.assertIn(
+            place, self.env['res.partner'].search(self.case._fields['meeting_location_id'].domain))
+
     def test_missing_at_need(self):
         self.case.action_open_meeting()
         missing = self.case._get_meeting_missing('1')

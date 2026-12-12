@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from babel.dates import format_date as babel_format_date
 from markupsafe import Markup
 
 from odoo import Command, api, fields, models
@@ -11,6 +12,15 @@ class OfuneroFuneralCase(models.Model):
     _inherit = 'ofunero.funeral.case'
 
     meeting_date = fields.Date(string='Date de la rencontre', copy=False)
+    meeting_time = fields.Float(
+        string='Heure de la rencontre', copy=False,
+        help="Heure locale. Laissez vide si elle n'est pas encore fixée.")
+    meeting_location_id = fields.Many2one(
+        'res.partner', string='Lieu de la rencontre', copy=False, ondelete='set null',
+        domain=[('is_funeral_location', '=', True)])
+    meeting_when_label = fields.Char(
+        string='Quand (texte)', compute='_compute_meeting_when_label',
+        help="Ex. « jeudi 14 janvier 2027 à 14 h », pour les courriels à la famille.")
     meeting_done_date = fields.Date(string='Rencontre terminée le', readonly=True, copy=False)
     will_status = fields.Selection(
         [('yes', 'Oui'), ('no', 'Non'), ('unknown', 'Ne sait pas')],
@@ -160,6 +170,19 @@ class OfuneroFuneralCase(models.Model):
             if todo:
                 self.env['ofunero.meeting.check'].create([
                     {'case_id': case.id, 'item_id': item.id} for item in todo])
+
+    @api.depends('meeting_date', 'meeting_time')
+    def _compute_meeting_when_label(self):
+        for case in self:
+            if not case.meeting_date:
+                case.meeting_when_label = False
+                continue
+            # Emails to the families are written in French: Quebec date and hour.
+            label = babel_format_date(case.meeting_date, 'EEEE d MMMM y', locale='fr_CA')
+            if case.meeting_time:
+                hours, minutes = divmod(round(case.meeting_time * 60), 60)
+                label += ' à %d h %02d' % (hours, minutes) if minutes else ' à %d h' % hours
+            case.meeting_when_label = label
 
     def action_open_meeting(self):
         """Open the guided screen of the meeting that fits the case."""

@@ -15,6 +15,8 @@
                     <group>
                         <group>
                             <field name="meeting_date"/>
+                            <field name="meeting_time" widget="float_time"/>
+                            <field name="meeting_location_id" options="{'no_create': True}"/>
                             <field name="meeting_done_date"/>
                             <field name="will_status"/>
                             <field name="notary"/>

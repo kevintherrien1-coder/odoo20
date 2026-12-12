@@ -74,6 +74,7 @@ class TestTaskAssist(TransactionCase):
             {'meeting_datetime': '2099-03-02 15:00:00'})
         wizard.action_confirm()
         self.assertTrue(self.case.meeting_date)
+        self.assertTrue(self.case.meeting_time, "The hour is kept with the date.")
         self.assertEqual(meeting.state, '1_done')
         self.assertTrue(self.case.activity_ids.filtered(lambda a: 'Rencontre avec la famille' in a.summary))
 

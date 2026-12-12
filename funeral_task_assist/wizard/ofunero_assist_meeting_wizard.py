@@ -22,7 +22,10 @@ class OfuneroAssistMeetingWizard(models.TransientModel):
         """Note the meeting on the case and put it on the advisor's daily board."""
         self.ensure_one()
         local = fields.Datetime.context_timestamp(self, self.meeting_datetime)
-        self.case_id.meeting_date = local.date()
+        self.case_id.write({
+            'meeting_date': local.date(),
+            'meeting_time': local.hour + local.minute / 60,
+        })
         self.case_id.activity_schedule(
             'mail.mail_activity_data_meeting',
             date_deadline=local.date(),

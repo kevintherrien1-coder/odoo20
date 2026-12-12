@@ -43,6 +43,9 @@
                         </group>
                         <group>
                             <field name="meeting_date"/>
+                            <field name="meeting_time" widget="float_time" invisible="not meeting_date"/>
+                            <field name="meeting_location_id" invisible="not meeting_date"
+                                   options="{'no_create': True}"/>
                             <field name="converted_date" invisible="not converted_date"
                                    string="Préarrangement converti le"/>
                             <field name="prearrangement_wishes" invisible="not prearrangement_wishes" readonly="1"/>
@@ -242,6 +245,9 @@
                         <group string="Acheteur">
                             <field name="responsible_partner_id" string="Acheteur (signe et paie)"/>
                             <field name="meeting_date"/>
+                            <field name="meeting_time" widget="float_time" invisible="not meeting_date"/>
+                            <field name="meeting_location_id" invisible="not meeting_date"
+                                   options="{'no_create': True}"/>
                         </group>
                         <group string="Adresse du bénéficiaire">
                             <field name="street" string="Rue"/>

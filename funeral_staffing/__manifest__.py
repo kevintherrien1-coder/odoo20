@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.3.4',
+    'version': '20.0.1.3.5',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """

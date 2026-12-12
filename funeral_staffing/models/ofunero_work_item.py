@@ -7,7 +7,7 @@ from odoo.tools import SQL
 #   1: open task without assignee            task_id * 8 + 1
 #   2: employee shift of an operation        shift_id * 8 + 2
 #   3: operation without employee shift      booking_id * 8 + 3
-#   4: open activity of a case document      activity_id * 8 + 4
+#   4: open activity                         activity_id * 8 + 4
 # A user id stays below 2**20 (one million users), so two assignees never share an id.
 
 
@@ -116,7 +116,8 @@ class OfuneroWorkItem(models.Model):
                  WHERE NOT EXISTS (
                      SELECT 1 FROM ofunero_shift s WHERE s.booking_id = o.id AND s.resource_type = 'employee')
             UNION ALL
-                -- Open activities (reminders, automatic alerts) of a case or of one of its documents.
+                -- Open activities (reminders, automatic alerts). Those of a case or of one of its
+                -- documents are for everyone; the others only for their user (see ir.access).
                 SELECT a.id::bigint * 8 + 4,
                        'activity', COALESCE(NULLIF(a.summary, ''), a.res_name), d.case_id, a.user_id,
                        NULL, NULL,
@@ -127,8 +128,8 @@ class OfuneroWorkItem(models.Model):
                        a.id, a.activity_type_id,
                        ((a.date_deadline + 1)::timestamp AT TIME ZONE COALESCE(a.user_tz, 'UTC')) AT TIME ZONE 'UTC'
                   FROM mail_activity a
-                  JOIN case_document d ON d.res_model = a.res_model AND d.res_id = a.res_id
-                  JOIN ofunero_funeral_case c ON c.id = d.case_id
+             LEFT JOIN case_document d ON d.res_model = a.res_model AND d.res_id = a.res_id
+             LEFT JOIN ofunero_funeral_case c ON c.id = d.case_id
                  WHERE a.active
                 ) item
             )

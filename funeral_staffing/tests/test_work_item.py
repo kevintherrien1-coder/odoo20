@@ -104,6 +104,11 @@ class TestWorkItem(TransactionCase):
         self.assertEqual(order_line.user_id, self.ben)
         self.assertEqual(order_line.case_id, self.case)
         self.assertNotIn(self.other_reminder, self.reminders.activity_id)
+        # A reminder outside the cases is on the board of its user only.
+        WorkItem = self.env['ofunero.work.item']
+        own = [('activity_id', '=', self.other_reminder.id)]
+        self.assertEqual(WorkItem.with_user(self.ann).search(own).user_id, self.ann)
+        self.assertFalse(WorkItem.with_user(self.ben).search(own))
         action = order_line.action_open_source()
         self.assertEqual((action['res_model'], action['res_id']), ('sale.order', self.order_reminder.res_id))
         self.case_reminder.date_deadline = '2026-01-01'

@@ -5,6 +5,14 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
+            <!-- The package is the starting point of a funeral contract: shown at the top, not in Other info. -->
+            <xpath expr="//group[@name='partner_details']" position="inside">
+                <field name="sale_order_template_id" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='sale_order_template_id']" position="attributes">
+                <attribute name="string">Forfait</attribute>
+                <attribute name="placeholder">Choisir un forfait pour remplir le devis…</attribute>
+            </xpath>
             <xpath expr="//page[@name='other_information']" position="before">
                 <page string="Préarrangement" name="prearrangement" invisible="not case_id and not is_prearrangement">
                     <group>

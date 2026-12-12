@@ -59,7 +59,8 @@
                         <group>
                             <field name="location_id" options="{'no_create': True}"/>
                             <field name="room_id" options="{'no_create': True}"
-                                   domain="[('location_id', '=?', location_id)]"/>
+                                   domain="[('location_id', '=?', location_id)]"
+                                   context="{'availability_start': date_start, 'availability_end': date_end, 'availability_booking_id': id}"/>
                             <field name="date_start"/>
                             <field name="date_end" required="room_id"/>
                         </group>
@@ -99,6 +100,8 @@
                 <field name="location_id"/>
                 <filter name="filter_confirmed" string="Réservées" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="filter_cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="filter_with_room" string="Avec une salle" domain="[('room_id', '!=', False)]"/>
                 <separator/>
                 <filter name="filter_obituary" string="Sur l'avis de décès" domain="[('show_on_obituary', '=', True)]"/>
                 <separator/>

@@ -113,15 +113,23 @@
                             <field name="funeral_place"/>
                         </group>
                     </group>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <button name="action_view_room_calendar" type="object" icon="calendar_today"
+                                class="btn-secondary" string="Voir les disponibilités des salles"/>
+                        <span class="text-muted">Choisissez la date et les heures, puis la salle : la liste dit si chaque salle est libre.</span>
+                    </div>
                     <field name="operation_ids" context="{'default_case_id': id}">
-                        <list editable="bottom">
+                        <list editable="bottom" decoration-danger="conflict_booking_ids">
                             <field name="event_type"/>
                             <field name="name"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                             <field name="location_id" options="{'no_create': True}"/>
                             <field name="room_id" options="{'no_create': True}"
-                                   domain="[('location_id', '=?', location_id)]"/>
+                                   domain="[('location_id', '=?', location_id)]"
+                                   context="{'availability_start': date_start, 'availability_end': date_end, 'availability_booking_id': id}"/>
+                            <field name="conflict_booking_ids" widget="many2many_tags" string="Salle déjà prise par"
+                                   readonly="1"/>
                         </list>
                     </field>
 

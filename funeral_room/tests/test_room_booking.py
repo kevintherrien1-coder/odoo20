@@ -157,3 +157,31 @@ class TestRoomBooking(BaseCommon):
     def test_room_booking_count(self):
         self.assertEqual(self.salon.booking_count, 1)
         self.assertEqual(self.chapel.booking_count, 0)
+
+    def _room_choices(self, start, end=False, booking=False):
+        Room = self.env['ofunero.room'].with_context(
+            tz='America/Montreal', availability_start=start, availability_end=end,
+            availability_booking_id=booking and booking.id, formatted_display_name=True)
+        return Room.name_search('', [('location_id', '=', self.home.id)])
+
+    def test_room_dropdown_says_which_room_is_free(self):
+        # 15 h to 16 h UTC is 10 h to 11 h in Montréal, during the Tremblay exposition.
+        choices = self._room_choices('2099-12-03 15:00:00', '2099-12-03 16:00:00')
+        self.assertEqual([room_id for room_id, _name in choices], [self.chapel.id, self.salon.id])
+        labels = dict(choices)
+        self.assertIn('**Libre**', labels[self.chapel.id])
+        self.assertIn('!!Occupée de 9 h à 13 h!!', labels[self.salon.id])
+
+    def test_room_dropdown_without_end_shows_the_day(self):
+        labels = dict(self._room_choices('2099-12-03 16:00:00'))
+        self.assertIn('Libre toute la journée', labels[self.chapel.id])
+        self.assertIn('Occupée de 9 h à 13 h', labels[self.salon.id])
+        self.assertIn('Libre toute la journée', dict(self._room_choices('2099-12-04 16:00:00'))[self.salon.id])
+
+    def test_room_dropdown_ignores_the_booking_being_edited(self):
+        labels = dict(self._room_choices('2099-12-03 15:00:00', '2099-12-03 16:00:00', booking=self.booking))
+        self.assertIn('**Libre**', labels[self.salon.id])
+
+    def test_room_name_is_plain_outside_the_dropdown(self):
+        room = self.salon.with_context(availability_start='2099-12-03 15:00:00')
+        self.assertEqual(room.display_name, 'Salon funéraire ABC / Salon Aurore')

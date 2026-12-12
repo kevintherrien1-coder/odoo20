@@ -60,8 +60,14 @@ class OfuneroFuneralCase(models.Model):
             case.room_booking_count = counts.get(case, 0)
 
     def action_view_room_calendar(self):
-        # No domain: every booking is shown, to see which rooms are free.
+        # No case domain: every room booking is shown, to see which rooms are free. A click
+        # on a free slot books it for this case.
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('funeral_room.ofunero_room_booking_action')
-        action['context'] = {'search_default_filter_confirmed': 1, 'default_case_id': self.id}
+        action['name'] = action['display_name'] = self.env._("Disponibilités des salles")
+        action['context'] = {
+            'search_default_filter_confirmed': 1,
+            'search_default_filter_with_room': 1,
+            'default_case_id': self.id,
+        }
         return action

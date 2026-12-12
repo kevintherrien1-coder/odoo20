@@ -50,6 +50,12 @@ class TestOfuneroMenus(TransactionCase):
             self.assertIn(self.env.ref(xmlid), roots, xmlid)
         self.assertNotIn(self.env.ref('base.menu_management'), roots)
 
+    def test_todo_app_is_hidden(self):
+        todo = self.env.ref('project_todo.menu_todo_todos', raise_if_not_found=False)
+        if todo:
+            self.assertFalse(todo.active)
+            self.assertNotIn(todo, self._roots(self.manager))
+
     def test_my_day_keeps_its_submenus(self):
         my_day = self.env.ref('funeral_room.ofunero_room_menu_root')
         self.assertEqual(self.env.ref('funeral_staffing.ofunero_task_menu_root').parent_id, my_day)

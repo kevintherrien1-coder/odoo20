@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- The apps button opens a grid of tiles in two groups instead of a long list. -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="attributes">
+            <attribute name="menuClass">'o_ofunero_app_grid'</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]//t[@t-set-slot='content']" position="replace">
+            <t t-set-slot="content">
+                <section t-foreach="this.ofuneroAppGroups" t-as="group" t-key="group.key"
+                         t-attf-class="o_ofunero_app_group o_ofunero_app_group_{{group.key}}">
+                    <h6 class="o_ofunero_app_group_title" t-out="group.title"/>
+                    <div class="o_ofunero_app_tiles">
+                        <DropdownItem
+                            t-foreach="group.apps"
+                            t-as="app"
+                            t-key="app.id"
+                            class="{ 'o_app o_ofunero_app_tile': true, active: this.menuService.getCurrentApp() === app, 'o_disabled_offline': !this._isAvailable(app) }"
+                            onSelected="() => this.onNavBarDropdownItemSelection(app)"
+                            attrs="{ href: this.getMenuItemHref(app), 'data-menu-xmlid': app.xmlid, 'data-section': app.id }">
+                            <span t-if="this.ofuneroIcon(app)" class="o_ofunero_app_icon o_ofunero_app_letter">
+                                <i class="oi" t-att-data-icon="this.ofuneroIcon(app)"/>
+                            </span>
+                            <img t-elif="this.ofuneroHasIcon(app)" class="o_ofunero_app_icon" t-att-src="app.webIconData" alt=""/>
+                            <span t-else="" class="o_ofunero_app_icon o_ofunero_app_letter" t-out="app.name[0]"/>
+                            <span class="o_ofunero_app_name" t-out="app.name"/>
+                        </DropdownItem>
+                    </div>
+                </section>
+            </t>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,65 @@
+// Grid of apps under the apps button.
+.o-dropdown--menu.o_ofunero_app_grid {
+    width: 42rem;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+
+    .o_ofunero_app_group + .o_ofunero_app_group {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid $border-color;
+    }
+    .o_ofunero_app_group_title {
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        font-size: .72rem;
+        color: $text-muted;
+        margin-bottom: .5rem;
+    }
+    .o_ofunero_app_tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+        gap: .25rem;
+    }
+    .o_ofunero_app_tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .4rem;
+        padding: .75rem .25rem;
+        border-radius: .5rem;
+        text-align: center;
+        white-space: normal;
+
+        &.active {
+            background-color: rgba($primary, .08);
+        }
+    }
+    .o_ofunero_app_icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: .75rem;
+        object-fit: cover;
+    }
+    .o_ofunero_app_letter {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: $primary;
+        color: $white;
+        font-size: 1.4rem;
+        font-weight: 600;
+
+        .oi { font-size: 1.6rem; }
+    }
+    .o_ofunero_app_group_salon .o_ofunero_app_name {
+        font-weight: 600;
+    }
+    .o_ofunero_app_group_tools {
+        .o_ofunero_app_icon { width: 2.25rem; height: 2.25rem; }
+        .o_ofunero_app_letter { font-size: 1.05rem; background-color: $gray-500; }
+        .o_ofunero_app_name { font-size: .85rem; }
+    }
+}

@@ -5,13 +5,17 @@ from odoo.fields import Command
 # Looked up by XML id so that a missing optional module is simply skipped.
 DIRECTION_ONLY_MENUS = (
     'mail.menu_root_discuss',
-    'project_todo.menu_todo_todos',
     'contacts.menu_contacts',
     'sale.sale_menu_root',
     'spreadsheet_dashboard.spreadsheet_dashboard_menu_root',
     'project.menu_main_pm',
     'website.menu_website_configuration',
     'hr.menu_hr_root',
+)
+# Apps that repeat Ma journée (personal to-dos next to the tasks and reminders of the
+# cases): hidden for everyone. The to-dos stay reachable from the activities menu.
+HIDDEN_MENUS = (
+    'project_todo.menu_todo_todos',
 )
 # Technical apps: administrators only.
 SYSTEM_ONLY_MENUS = (
@@ -38,3 +42,7 @@ class IrUiMenu(models.Model):
                 menu = self.env.ref(xmlid, raise_if_not_found=False)
                 if menu:
                     menu.group_ids = [Command.set(groups.ids)]
+        for xmlid in HIDDEN_MENUS:
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            if menu:
+                menu.active = False

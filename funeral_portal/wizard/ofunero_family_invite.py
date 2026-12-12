@@ -15,6 +15,15 @@ class OfuneroFamilyInvite(models.TransientModel):
         readonly=False,
         domain="[('case_id', '=', case_id), ('portal_role', '!=', 'none')]",
     )
+    template_id = fields.Many2one(
+        'mail.template',
+        string='Modèle de courriel',
+        required=True,
+        default=lambda self: self.env.ref('funeral_portal.mail_template_family_invitation', raise_if_not_found=False),
+        domain="[('model', '=', 'ofunero.family.member'), ('is_family_invitation', '=', True)]",
+        help="Tous les modèles gardent le bouton d'accès à l'espace famille. Le salon les modifie "
+             "dans Paramètres > Technique > Modèles de courriel.",
+    )
     welcome_message = fields.Text(
         string='Message de bienvenue',
         required=True,
@@ -46,7 +55,7 @@ class OfuneroFamilyInvite(models.TransientModel):
             raise UserError(self.env._("Choisissez au moins un proche."))
         if self.member_ids.case_id != self.case_id:
             raise UserError(self.env._("Un proche choisi n'est pas de la famille de ce défunt."))
-        self.member_ids._send_portal_invitation(self.welcome_message)
+        self.member_ids._send_portal_invitation(self.welcome_message, template=self.template_id)
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',

@@ -20,6 +20,9 @@
                         <field name="invitation_date"/>
                     </list>
                 </field>
+                <group>
+                    <field name="template_id" options="{'no_create': True, 'no_open': True}"/>
+                </group>
                 <group string="Message de bienvenue">
                     <field name="welcome_message" nolabel="1" colspan="2"/>
                 </group>

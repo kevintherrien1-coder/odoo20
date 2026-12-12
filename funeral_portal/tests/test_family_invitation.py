@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -132,3 +132,59 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
         with self.assertRaises(AccessError):
             wizard.with_user(employee).action_send()
         self.assertFalse(member.partner_id.user_ids)
+
+    def _invitation_template(self, **values):
+        # sudo: marking a template as an invitation is for template editors.
+        return self.env['mail.template'].sudo().create({
+            'name': 'Invitation + rendez-vous',
+            'model_id': self.env['ir.model']._get_id('ofunero.family.member'),
+            'is_family_invitation': True,
+            'subject': 'Votre rendez-vous',
+            'partner_to': '{{ object.partner_id.id }}',
+            'use_default_to': False,
+            'body_html': '<p>Rendez-vous.</p><a t-att-href="ctx.get(\'invitation_url\')">Accès</a>',
+            **values,
+        })
+
+    def test_wizard_uses_the_standard_invitation_by_default(self):
+        member = self._add_relative()
+        wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
+        self.assertEqual(wizard.template_id, self.env.ref('funeral_portal.mail_template_family_invitation'))
+        self.assertTrue(wizard.template_id.is_family_invitation)
+        self._invite(member)
+        self.assertIn('Espace famille', self._mails_to(member.partner_id).subject)
+
+    def test_invitation_with_another_template(self):
+        template = self._invitation_template()
+        member = self._add_relative()
+        self._invite(member, template_id=template.id)
+        mail = self._mails_to(member.partner_id)
+        self.assertEqual(mail.subject, 'Votre rendez-vous')
+        self.assertIn('Rendez-vous.', mail.body_html)
+        self.assertIn('/web/signup', mail.body_html, "The access link is still sent.")
+        self.assertTrue(member.partner_id.user_ids)
+        self.assertTrue(member.invitation_date)
+
+    def test_template_that_is_not_an_invitation_is_refused(self):
+        template = self._invitation_template(is_family_invitation=False)
+        member = self._add_relative()
+        with self.assertRaises(UserError):
+            self._invite(member, template_id=template.id)
+        self.assertFalse(member.invitation_date)
+        with self.assertRaises(UserError):
+            member._send_portal_invitation(template=self.env.ref('funeral_portal.mail_template_obituary_approval'))
+
+    def test_invitation_template_must_be_on_the_relatives(self):
+        with self.assertRaises(ValidationError):
+            self._invitation_template(model_id=self.env['ir.model']._get_id('res.partner'))
+
+    def test_only_template_editors_mark_invitations(self):
+        # The "restrict template rendering" setting takes the editor group away from employees.
+        editors = self.env.ref('mail.group_mail_template_editor')
+        self.env.ref('base.group_user').sudo().implied_ids -= editors
+        employee = new_test_user(self.env, login='writer', groups='base.group_user')
+        self.assertFalse(employee.has_group('mail.group_mail_template_editor'))
+        template = self._invitation_template(is_family_invitation=False)
+        with self.assertRaises(AccessError):
+            self.env['mail.template'].with_user(employee).create({
+                'name': 'Faux', 'model_id': template.model_id.id, 'is_family_invitation': True})

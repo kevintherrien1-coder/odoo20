@@ -1,6 +1,6 @@
 {
     'name': 'Portail famille',
-    'version': '20.0.1.6.1',
+    'version': '20.0.1.7.0',
     'category': 'Website/Website',
     'summary': 'Espace privé des proches du défunt : accès, rassemblements et messages',
     'description': """
@@ -25,6 +25,7 @@ annonce les nouveautés.
         'data/family_digest_data.xml',
         'data/obituary_approval_data.xml',
         'wizard/ofunero_family_invite_views.xml',
+        'views/mail_template_views.xml',
         'views/ofunero_funeral_case_views.xml',
         'views/portal_templates.xml',
         'views/portal_declaration_templates.xml',

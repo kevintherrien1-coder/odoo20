@@ -244,13 +244,20 @@ class OfuneroFamilyMember(models.Model):
         ]})
         return user
 
-    def _send_portal_invitation(self, welcome_message=None, subpath=''):
+    def _send_portal_invitation(self, welcome_message=None, subpath='', template=None):
         """Create the missing accounts and email each relative their access.
 
         ``subpath`` leads to a page of the family space (``/declaration``).
+        ``template`` is an invitation template (``is_family_invitation``),
+        the standard invitation by default.
         Callers must have checked that the current user may invite them.
         """
-        template = self.env.ref('funeral_portal.mail_template_family_invitation')
+        default = self.env.ref('funeral_portal.mail_template_family_invitation')
+        template = template or default
+        if template != default and not (
+                template.is_family_invitation and template.model == self._name):
+            raise UserError(self.env._(
+                "Le modèle « %s » n'est pas une invitation à l'espace famille.", template.name))
         for member in self:
             if error := member._get_invitation_error():
                 raise UserError(error)

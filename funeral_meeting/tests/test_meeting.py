@@ -206,3 +206,15 @@ class TestMeetingContract(BaseCommon):
         self.case.action_open_meeting_contract()
         self.assertEqual(order.sale_order_template_id, self.cremation_package)
         self.assertEqual(set(order.order_line.product_id.ids), {self.cremation.id, self.urn.id})
+
+    def test_item_refused_by_the_family_is_flagged(self):
+        self.case.write({'meeting_package_id': self.cremation_package.id, 'exposition_kind': 'body'})
+        order = self.env['sale.order'].browse(self.case.action_open_meeting_contract()['res_id'])
+        self.assertFalse(order.meeting_refusal_warning)
+        self.case.exposition_kind = 'none'
+        self.assertIn('Exposition', order.meeting_refusal_warning)
+        self.assertEqual(self.case.meeting_refusal_warning, order.meeting_refusal_warning)
+        self.case.exposition_kind = 'body'
+        self.case.embalming = 'no'
+        order.order_line = [Command.create({'product_id': self.embalming.id})]
+        self.assertIn('Embaumement', order.meeting_refusal_warning)

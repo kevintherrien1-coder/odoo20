@@ -179,6 +179,9 @@
                                         help="Ajoute au devis les items liés aux choix faits plus haut (embaumement, exposition, cérémonie, cendres...) qu'il n'a pas encore."/>
                             </group>
                         </group>
+                        <div class="alert alert-warning" role="alert" invisible="not meeting_refusal_warning">
+                            <field name="meeting_refusal_warning" readonly="1"/>
+                        </div>
 
                     </div>
 
@@ -290,6 +293,9 @@
                                         help="Ajoute au devis les items liés aux choix faits plus haut (exposition, cérémonie, cendres...) qu'il n'a pas encore."/>
                             </group>
                         </group>
+                        <div class="alert alert-warning" role="alert" invisible="not meeting_refusal_warning">
+                            <field name="meeting_refusal_warning" readonly="1"/>
+                        </div>
 
                         <div invisible="meeting_order_id" class="alert alert-info" role="status">
                             Créez le devis à l'étape 3 : les étapes 4 à 7 s'y rattachent.

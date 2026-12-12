@@ -10,4 +10,17 @@
             </field>
         </field>
     </record>
+
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.funeral.meeting</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not meeting_refusal_warning">
+                    <field name="meeting_refusal_warning" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
 </odoo>

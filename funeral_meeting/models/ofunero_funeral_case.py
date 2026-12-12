@@ -67,6 +67,7 @@ class OfuneroFuneralCase(models.Model):
     meeting_copy_waived = fields.Boolean(
         related='meeting_order_id.copy_waived', readonly=False, groups=SALESMAN)
     meeting_amount_total = fields.Monetary(related='meeting_order_id.amount_total', groups=SALESMAN)
+    meeting_refusal_warning = fields.Char(related='meeting_order_id.meeting_refusal_warning', groups=SALESMAN)
     meeting_amount_trust = fields.Monetary(related='meeting_order_id.amount_trust', groups=SALESMAN)
 
     @api.depends('sale_order_ids.state', 'sale_order_ids.is_prearrangement', 'case_type')
@@ -199,6 +200,25 @@ class OfuneroFuneralCase(models.Model):
             'ashes_scattered': self.disposition_type == 'cremation' and self.ashes_destination == 'scattered',
         }
         return {trigger for trigger, chosen in triggers.items() if chosen}
+
+    def _get_meeting_refusals(self):
+        """Return the choices the family turned down: their items do not belong in the contract."""
+        self.ensure_one()
+        exposition = self.exposition_kind
+        ceremony = self.ceremony_kind
+        ashes = self.ashes_destination if self.ashes_destination != 'undecided' else False
+        refused = {
+            'embalming': self.embalming == 'no' or exposition in ('urn', 'none'),
+            'exposition_body': exposition in ('urn', 'none'),
+            'exposition_urn': exposition in ('body', 'none'),
+            'ceremony_religious': ceremony in ('secular', 'none'),
+            'ceremony_secular': ceremony in ('religious', 'none'),
+            'plot_to_buy': self.plot_status in ('owned', 'none'),
+            'ashes_columbarium': bool(ashes) and ashes != 'columbarium',
+            'ashes_buried': bool(ashes) and ashes != 'buried',
+            'ashes_scattered': bool(ashes) and ashes != 'scattered',
+        }
+        return {trigger for trigger, no in refused.items() if no}
 
     def _add_meeting_items(self, order):
         """Add to the quotation the items of the meeting choices it lacks.

@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.5.0',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """
@@ -15,6 +15,9 @@ Planning du personnel et des véhicules
 - Menu « Horaire » : calendrier, « Mon horaire », postes à combler.
 - Transferts : bouton « Transfert complété » (état Complété, date et auteur),
   « Rouvrir », filtres « À faire » (aujourd'hui et jours passés) et « En retard ».
+- Tâches : un modèle de tâche nomme un rôle responsable (Conseiller : le conseiller
+  du dossier ; autre rôle : « À prendre » des employés de ce rôle) et ce qui la ferme
+  (opération terminée, avis publié).
 - Menu « Tâches » : tâches de tous les dossiers, par assigné, pour les assigner.
 - « Tableau du jour » : tâches et opérations (transferts, cérémonies) en une liste,
   une ligne par personne, postes à combler, rappels des dossiers et retards.
@@ -24,6 +27,7 @@ Planning du personnel et des véhicules
     'data': [
         'security/ir.access.csv',
         'data/ofunero_staff_role_data.xml',
+        'data/ir_cron_data.xml',
         'views/ofunero_shift_views.xml',
         'views/ofunero_staff_role_views.xml',
         'views/hr_employee_views.xml',

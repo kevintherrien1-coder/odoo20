@@ -65,6 +65,7 @@ class OfuneroRoomBooking(models.Model):
         if not all(self.mapped('can_mark_done')):
             raise UserError(self.env._("Seul un transfert réservé peut être marqué comme complété."))
         self.write({'state': 'done', 'done_date': fields.Datetime.now(), 'done_user_id': self.env.uid})
+        self.env['project.task']._cron_auto_close_bookings(cases=self.case_id)
         return True
 
     def action_reopen(self):

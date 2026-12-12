@@ -19,6 +19,20 @@
         </field>
     </record>
 
+    <record id="project_task_view_form_inherit_staffing" model="ir.ui.view">
+        <field name="name">project.task.view.form.inherit.staffing</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="funeral_project.project_task_view_form_inherit_funeral"/>
+        <field name="arch" type="xml">
+            <field name="booking_event_type" position="before">
+                <field name="staff_role_id" invisible="not is_template and not case_id"
+                       options="{'no_create': True}"/>
+                <field name="auto_close" invisible="not is_template and not auto_close"
+                       readonly="not is_template"/>
+            </field>
+        </field>
+    </record>
+
     <!-- Card with the case. The assignee avatars stay editable: a click opens the user picker. -->
     <record id="project_task_view_card_staffing" model="ir.ui.view">
         <field name="name">project.task.view.card.staffing</field>
@@ -67,6 +81,9 @@
             </list>
             <field name="name" position="before">
                 <field name="case_id" readonly="1" optional="show"/>
+            </field>
+            <field name="name" position="after">
+                <field name="staff_role_id" optional="show" options="{'no_create': True}"/>
             </field>
             <field name="project_id" position="attributes">
                 <attribute name="optional">hide</attribute>

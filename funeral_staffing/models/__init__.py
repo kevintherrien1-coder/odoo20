@@ -6,3 +6,6 @@ from . import ofunero_staff_role
 from . import product_template
 from . import res_partner
 from . import ofunero_work_item
+from . import project_task
+from . import ofunero_funeral_case
+from . import sale_order_line

@@ -74,3 +74,17 @@ class TestOfuneroContract(TransactionCase):
         self.assertEqual(action['views'], [(form.id, 'form')])
         arch = self.env['sale.order'].get_views([(form.id, 'form')])['views']['form']['arch']
         self.assertIn('contract_sign_state', arch)
+
+
+@tagged('post_install', '-at_install')
+class TestOfuneroAutoClose(TransactionCase):
+
+    def test_declaration_closes_its_task(self):
+        partner = self.env['res.partner'].create({'name': 'Défunt déclaration'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id})
+        project = self.env['project.project'].create({'name': 'Dossier', 'case_id': case.id})
+        task = self.env['project.task'].create({
+            'name': 'Démarches', 'project_id': project.id, 'auto_close': 'declaration'})
+        declaration = self.env['ofunero.death.declaration'].create({'case_id': case.id})
+        declaration.state = 'validated'
+        self.assertEqual(task.state, '1_done')

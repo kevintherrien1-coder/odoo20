@@ -158,6 +158,7 @@
         <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_cremation" model="product.product">
+        <field name="funeral_disposition_type">cremation</field>
         <field name="name">Crémation</field>
         <field name="type">service</field>
         <field name="funeral_item_type">service</field>
@@ -362,6 +363,7 @@
         <field name="taxes_id" eval="[Command.clear()]"/>
     </record>
     <record id="product_cemetery_fees" model="product.product">
+        <field name="funeral_disposition_type">burial</field>
         <field name="name">Frais de cimetière : ouverture et fermeture de la fosse</field>
         <field name="type">service</field>
         <field name="funeral_item_type">disbursement</field>

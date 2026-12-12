@@ -114,6 +114,9 @@ class OfuneroFuneralCase(models.Model):
     # Contract and purchases
     # Restricted: an employee without sales or purchase rights still opens the case.
     sale_order_ids = fields.One2many('sale.order', 'case_id', string='Contrat', groups='sales_team.group_sale_salesman')
+    disposition_warning = fields.Char(
+        string='Item hors disposition', compute='_compute_disposition_warning',
+        groups='sales_team.group_sale_salesman')
     purchase_order_ids = fields.One2many('purchase.order', 'case_id', string='Achats', groups='purchase.group_purchase_user')
     contract_amount = fields.Monetary(
         string='Montant du contrat', compute='_compute_contract', groups='sales_team.group_sale_salesman')
@@ -149,6 +152,12 @@ class OfuneroFuneralCase(models.Model):
     def _compute_has_obituary(self):
         for case in self:
             case.has_obituary = not is_html_empty(case.obituary_html)
+
+    @api.depends('sale_order_ids.state', 'sale_order_ids.disposition_warning')
+    def _compute_disposition_warning(self):
+        for case in self:
+            orders = case.sale_order_ids.filtered(lambda order: order.state != 'cancel')
+            case.disposition_warning = ' '.join(filter(None, orders.mapped('disposition_warning'))) or False
 
     @api.depends('sale_order_ids.state', 'sale_order_ids.amount_total', 'sale_order_ids.invoice_ids.payment_state')
     def _compute_contract(self):

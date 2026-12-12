@@ -37,6 +37,9 @@ class OfuneroWorkItem(models.Model):
         selection=lambda self: self.env['ofunero.room.booking']._fields['event_type']._description_selection(self.env),
         string="Type d'opération", readonly=True)
     when = fields.Char(string='Quand', compute='_compute_when')
+    to_take = fields.Boolean(
+        string='À prendre', compute='_compute_to_take', search='_search_to_take',
+        help="Sans responsable, pour un rôle de l'employé connecté.")
     is_late = fields.Boolean(string='En retard', readonly=True)
     open_slot = fields.Boolean(string='À combler', readonly=True)
     company_id = fields.Many2one('res.company', string='Société', readonly=True)
@@ -58,7 +61,28 @@ class OfuneroWorkItem(models.Model):
                 hour = '%d h %02d' % (local.hour, local.minute)
                 item.when = hour if local.date() == today else '%s, %s' % (day, hour)
 
+    def _my_role_ids(self):
+        # sudo: an employee without HR rights cannot read hr.employee, only their own roles are read.
+        employees = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.uid)])
+        return employees.funeral_role_ids.ids
+
+    @api.depends_context('uid')
+    @api.depends('user_id', 'role_id')
+    def _compute_to_take(self):
+        roles = self._my_role_ids()
+        for item in self:
+            item.to_take = not item.user_id and item.role_id.id in roles
+
+    def _search_to_take(self, operator, value):
+        if operator not in ('=', '!=') or not isinstance(value, bool):
+            return NotImplemented
+        domain = [('user_id', '=', False), ('role_id', 'in', self._my_role_ids())]
+        return domain if (operator == '=') == value else ['!', *domain]
+
     def init(self):
+        # Models are set up one by one: the task columns of this module may not exist yet.
+        if not tools.sql.column_exists(self.env.cr, 'project_task', 'staff_role_id'):
+            self.env['project.task']._auto_init()
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute(SQL("""
             CREATE OR REPLACE VIEW %(table)s AS (
@@ -69,7 +93,7 @@ class OfuneroWorkItem(models.Model):
                 -- Open case tasks, one line per assignee. Templates (and sub-tasks of a
                 -- template), archived and closed tasks are left out.
                 WITH open_task AS (
-                    SELECT t.id, t.name, t.case_id, t.date_deadline, t.company_id
+                    SELECT t.id, t.name, t.case_id, t.date_deadline, t.company_id, t.staff_role_id
                       FROM project_task t
                  LEFT JOIN project_task parent ON parent.id = t.parent_id
                      WHERE t.case_id IS NOT NULL
@@ -99,7 +123,7 @@ class OfuneroWorkItem(models.Model):
                 )
                 SELECT ((t.id::bigint << 20) + rel.user_id) * 8 AS id,
                        'task' AS item_type, t.name, t.case_id, rel.user_id,
-                       NULL::integer AS employee_id, NULL::integer AS role_id,
+                       NULL::integer AS employee_id, t.staff_role_id AS role_id,
                        t.date_deadline AS date, t.date_deadline AS date_end,
                        t.id AS task_id, NULL::integer AS booking_id, NULL::integer AS shift_id,
                        NULL::varchar AS event_type, FALSE AS open_slot, t.company_id,
@@ -110,7 +134,7 @@ class OfuneroWorkItem(models.Model):
             UNION ALL
                 SELECT t.id::bigint * 8 + 1,
                        'task', t.name, t.case_id, NULL,
-                       NULL, NULL,
+                       NULL, t.staff_role_id,
                        t.date_deadline, t.date_deadline,
                        t.id, NULL, NULL,
                        NULL, FALSE, t.company_id,

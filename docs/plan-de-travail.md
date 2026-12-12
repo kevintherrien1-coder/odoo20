@@ -19,7 +19,11 @@ On commite après chaque étape. Tests :
   Lot 3 (12 décembre), partie vue : contrat lisible ouvert depuis le dossier
   (`ofunero_roles.sale_order_view_form_contract`), fiche dossier à 5 onglets, date et lieu des
   funérailles repris de la cérémonie, étape du dossier avancée par une tâche planifiée
-  (Arrangements → Service → Disposition). Reste du lot 3 : tâches conditionnelles (plan à valider).
+  (Arrangements → Service → Disposition). Tâches (lot 3, même jour) : `project.task.staff_role_id` (Conseiller → conseiller du
+  dossier ; autre rôle → filtre « À prendre (mes rôles) » de Ma journée) et `auto_close`
+  (opération finie ou transfert complété, avis publié ; déclaration validée et formulaires
+  remis via `ofunero_roles`), cron horaire ; bandeau quand un item du contrat
+  (`product.template.funeral_disposition_type`) ne correspond pas à la disposition.
   Lot 4 à faire. Non fait : « 3 records » vient du client web d'Odoo (fr_CA).
 - **Étape 1 (audit)** : faite. Les 3 corrections prioritaires sont appliquées :
   - formulaire public sécurisé : plus aucun `res.partner` créé ni cherché, nom et courriel

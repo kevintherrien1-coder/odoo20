@@ -30,6 +30,8 @@
 
     <!-- Task templates of the funeral items: sub-tasks are the checklist. -->
     <record id="task_template_transfer" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_driver"/>
+        <field name="auto_close">booking</field>
         <field name="name">Transfert du défunt</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -41,6 +43,7 @@
         ]"/>
     </record>
     <record id="task_template_paperwork" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Démarches administratives</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -51,6 +54,7 @@
         ]"/>
     </record>
     <record id="task_template_coordination" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Coordination du dossier</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -61,6 +65,8 @@
         ]"/>
     </record>
     <record id="task_template_embalming" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_embalmer"/>
+        <field name="auto_close">booking</field>
         <field name="name">Thanatopraxie</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -72,6 +78,7 @@
         ]"/>
     </record>
     <record id="task_template_presentation" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_embalmer"/>
         <field name="name">Soins de présentation</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -82,6 +89,8 @@
         ]"/>
     </record>
     <record id="task_template_visitation" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">booking</field>
         <field name="name">Exposition au salon</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -93,6 +102,8 @@
         ]"/>
     </record>
     <record id="task_template_visitation_extra" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">booking</field>
         <field name="name">Journée d'exposition supplémentaire</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -103,6 +114,8 @@
         ]"/>
     </record>
     <record id="task_template_ceremony_room" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">booking</field>
         <field name="name">Cérémonie en salle</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -115,6 +128,8 @@
         ]"/>
     </record>
     <record id="task_template_ceremony_church" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">booking</field>
         <field name="name">Cérémonie à l'église</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -126,6 +141,8 @@
         ]"/>
     </record>
     <record id="task_template_cremation" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_embalmer"/>
+        <field name="auto_close">booking</field>
         <field name="name">Crémation</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -138,6 +155,7 @@
         ]"/>
     </record>
     <record id="task_template_hearse" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_driver"/>
         <field name="name">Corbillard</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -147,6 +165,7 @@
         ]"/>
     </record>
     <record id="task_template_family_car" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_driver"/>
         <field name="name">Voiture de famille</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -156,6 +175,8 @@
         ]"/>
     </record>
     <record id="task_template_online_notice" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">obituary</field>
         <field name="name">Avis de décès en ligne</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -166,6 +187,7 @@
         ]"/>
     </record>
     <record id="task_template_tribute_video" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Vidéo hommage</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -176,6 +198,7 @@
         ]"/>
     </record>
     <record id="task_template_webcast" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Webdiffusion</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -185,6 +208,8 @@
         ]"/>
     </record>
     <record id="task_template_reception" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_reception"/>
+        <field name="auto_close">booking</field>
         <field name="name">Réception</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -196,6 +221,7 @@
         ]"/>
     </record>
     <record id="task_template_death_certificate" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Copies de l'acte de décès</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -205,6 +231,7 @@
         ]"/>
     </record>
     <record id="task_template_newspaper_notice" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Avis dans le journal</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -214,6 +241,8 @@
         ]"/>
     </record>
     <record id="task_template_cemetery_fees" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
+        <field name="auto_close">booking</field>
         <field name="name">Cimetière</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>
@@ -224,6 +253,7 @@
         ]"/>
     </record>
     <record id="task_template_parish_fees" model="project.task">
+        <field name="staff_role_id" ref="funeral_staffing.role_counselor"/>
         <field name="name">Offrande à la paroisse</field>
         <field name="is_template" eval="True"/>
         <field name="company_id" ref="base.main_company"/>

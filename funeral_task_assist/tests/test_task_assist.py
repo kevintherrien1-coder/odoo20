@@ -88,3 +88,54 @@ class TestTaskAssist(TransactionCase):
         self.assertEqual(summary.state, '1_done')
         mail = self.env['mail.mail'].search([('recipient_ids', 'in', self.payer.ids)], limit=1, order='id desc')
         self.assertIn('Exposition au salon', mail.body_html)
+
+    def _parent_with(self, *steps, booking_event_type=False):
+        return self.env['project.task'].create({
+            'name': 'Exposition au salon', 'project_id': self.task.project_id.id,
+            'booking_event_type': booking_event_type,
+            'child_ids': [Command.create({'name': name, 'project_id': self.task.project_id.id, 'sequence': i, **vals})
+                          for i, (name, vals) in enumerate(steps)],
+        })
+
+    def test_operation_steps(self):
+        parent = self._parent_with(
+            ('Réserver la salle', {'assist_step': 'book_operation'}),
+            ('Vérifier les heures', {'assist_step': 'obituary_hours'}),
+            ('Installer le registre', {}),
+            booking_event_type='visitation')
+        book, hours, manual = parent.child_ids.sorted('sequence')
+        action = parent.action_assist_run()
+        self.assertEqual(action['context']['default_event_type'], 'visitation')
+        self.env['ofunero.room.booking'].with_context(action['context']).create({
+            'date_start': '2099-03-05 18:00:00', 'date_end': '2099-03-05 22:00:00'})
+        self.assertEqual(book.state, '1_done')
+        self.assertEqual(parent.assist_next_id, hours)
+        self.case.operation_ids.show_on_obituary = True
+        self.assertEqual(hours.state, '1_done')
+        self.assertEqual(parent.assist_next_id, manual)
+        self.assertFalse(parent.assist_button_label, "a step done by hand only has « Marquer fait »")
+        parent.action_assist_mark_done()
+        self.assertEqual(manual.state, '1_done')
+        self.assertEqual(parent.state, '1_done')
+
+    def test_form_step(self):
+        form_type = self.env.ref('funeral_forms.form_type_cremation_authorization')
+        parent = self._parent_with(('Autorisation', {'assist_step': 'form', 'assist_form_type_id': form_type.id}))
+        action = parent.action_assist_run()
+        form = self.env['ofunero.form'].browse(action['res_id'])
+        self.assertEqual(form.type_id, form_type)
+        form.write({'done_date': '2099-01-01'})
+        self.assertEqual(parent.child_ids.state, '1_done')
+
+    def test_obituary_steps(self):
+        parent = self._parent_with(
+            ('Rédiger', {'assist_step': 'obituary_edit'}),
+            ('Publier', {'assist_step': 'obituary_publish'}))
+        edit, publish = parent.child_ids.sorted('sequence')
+        action = parent.action_assist_run()
+        self.assertEqual(action['res_id'], self.case.id)
+        self.case.obituary_html = '<p>Paul nous a quittés.</p>'
+        self.assertEqual(edit.state, '1_done')
+        parent.action_assist_run()
+        self.assertTrue(self.case.obituary_published)
+        self.assertEqual(publish.state, '1_done')

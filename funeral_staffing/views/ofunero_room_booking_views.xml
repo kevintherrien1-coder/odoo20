@@ -108,13 +108,39 @@
         </field>
     </record>
 
+    <!-- What a driver needs: when, who, where to pick up, with whom and which vehicle. -->
+    <record id="ofunero_room_booking_view_list_transfer" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.list.transfer</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Transferts" decoration-danger="is_late" decoration-muted="state in ('cancelled', 'done')">
+                <field name="is_late" column_invisible="1"/>
+                <field name="can_mark_done" column_invisible="1"/>
+                <field name="date_start" string="Quand"/>
+                <field name="case_deceased_name"/>
+                <field name="location_id" string="Prise en charge"/>
+                <field name="staff_names"/>
+                <field name="vehicle_names"/>
+                <field name="case_id" string="Dossier" optional="hide"/>
+                <field name="notes" optional="hide"/>
+                <field name="state" string="État" widget="badge" decoration-info="state == 'done'"
+                       decoration-success="state == 'confirmed'"/>
+                <button name="action_mark_done" type="object" string="Complété" icon="fa-check"
+                        class="btn-link" invisible="not can_mark_done"/>
+            </list>
+        </field>
+    </record>
+
     <record id="ofunero_room_booking_action_transfer" model="ir.actions.act_window">
         <field name="name">Transferts</field>
         <field name="res_model">ofunero.room.booking</field>
         <field name="view_mode">list,calendar,form</field>
-        <field name="context">{'search_default_filter_confirmed': 1, 'search_default_filter_transfer': 1, 'search_default_filter_upcoming': 1, 'default_event_type': 'transfer'}</field>
+        <field name="view_id" ref="ofunero_room_booking_view_list_transfer"/>
+        <!-- Every transfer not done yet, late ones first in red: the filter "À venir" hid them. -->
+        <field name="context">{'search_default_filter_confirmed': 1, 'search_default_filter_transfer': 1, 'default_event_type': 'transfer'}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun transfert à venir.</p>
+            <p class="o_view_nocontent_smiling_face">Aucun transfert à faire.</p>
             <p>Le lieu d'un transfert est le lieu de prise en charge : hôpital, résidence ou domicile.</p>
         </field>
     </record>

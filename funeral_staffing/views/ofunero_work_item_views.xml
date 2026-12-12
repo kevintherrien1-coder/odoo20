@@ -45,7 +45,8 @@
             <list string="Tableau du jour" create="0" edit="0" delete="0" default_group_by="date:day" expand="1"
                   action="action_open_source" type="object"
                   decoration-danger="is_late" decoration-warning="open_slot or not user_id">
-                <field name="date" widget="datetime"/>
+                <field name="date" column_invisible="True"/>
+                <field name="when"/>
                 <field name="item_type" widget="badge"
                        decoration-info="item_type == 'task'" decoration-success="item_type == 'transfer'"
                        decoration-warning="item_type == 'activity'"/>
@@ -83,7 +84,7 @@
                         </div>
                         <field name="case_id" class="text-muted"/>
                         <div t-att-class="record.is_late.raw_value ? 'text-danger' : ''">
-                            <field name="date"/>
+                            <field name="when"/>
                         </div>
                         <div t-if="record.role_id.raw_value or record.open_slot.raw_value" class="small">
                             <field name="role_id"/>

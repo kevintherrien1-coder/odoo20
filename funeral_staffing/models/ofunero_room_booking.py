@@ -18,9 +18,18 @@ class OfuneroRoomBooking(models.Model):
     done_date = fields.Datetime(string='Complété le', readonly=True, copy=False)
     done_user_id = fields.Many2one('res.users', string='Complété par', readonly=True, copy=False)
     can_mark_done = fields.Boolean(string='Peut être complété', compute='_compute_can_mark_done')
+    staff_names = fields.Char(string='Personnel', compute='_compute_staff_names')
+    vehicle_names = fields.Char(string='Véhicule', compute='_compute_staff_names')
     is_late = fields.Boolean(
         string='En retard', compute='_compute_is_late', search='_search_is_late',
         help="Transfert encore à faire dont le jour est passé.")
+
+    @api.depends('shift_ids.employee_id', 'shift_ids.vehicle_id', 'shift_ids.resource_type')
+    def _compute_staff_names(self):
+        for booking in self:
+            shifts = booking.shift_ids
+            booking.staff_names = ', '.join(shifts.filtered(lambda s: s.resource_type == 'employee').employee_id.mapped('name'))
+            booking.vehicle_names = ', '.join(shifts.filtered(lambda s: s.resource_type == 'vehicle').vehicle_id.mapped('display_name'))
 
     @api.depends('state', 'event_type')
     def _compute_can_mark_done(self):

@@ -80,6 +80,40 @@ class TestWorkItem(TransactionCase):
         self.assertEqual(len(self.items), 6)
         self.assertEqual(len(set(self.items.ids)), 6)
 
+    def test_past_operation_leaves_the_board(self):
+        """An exposition of a past day is not late, it is gone; a forgotten transfer stays, late."""
+        Booking = self.env['ofunero.room.booking']
+        past = Booking.create({
+            'name': 'Exposition passée', 'event_type': 'visitation', 'case_id': self.case.id,
+            'location_id': self.place.id, 'date_start': '2020-01-01 18:00:00', 'date_end': '2020-01-01 21:00:00'})
+        old_transfer = Booking.create({
+            'name': 'Transfert oublié', 'event_type': 'transfer', 'case_id': self.case.id,
+            'location_id': self.place.id, 'date_start': '2020-01-01 10:00:00', 'date_end': '2020-01-01 11:00:00'})
+        self.env.flush_all()
+        items = self.env['ofunero.work.item'].search([('case_id', '=', self.case.id)])
+        self.assertNotIn(past, items.booking_id)
+        self.assertTrue(items.filtered(lambda i: i.booking_id == old_transfer).is_late)
+        self.assertFalse(items.filtered(lambda i: i.booking_id == self.ceremony).is_late)
+
+    def test_case_advisor_answers_for_operations(self):
+        partner = self.env['res.partner'].create({'name': 'Défunt conseiller'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id, 'user_id': self.ann.id})
+        booking = self.env['ofunero.room.booking'].create({
+            'name': 'Exposition', 'event_type': 'visitation', 'case_id': case.id, 'location_id': self.place.id,
+            'date_start': '2030-01-01 18:00:00', 'date_end': '2030-01-01 21:00:00'})
+        self.assertEqual(booking.user_id, self.ann)
+        # A line created by OdooBot (cron, import) falls to the advisor on the board.
+        booking.user_id = self.env.ref('base.user_root')
+        self.env.flush_all()
+        line = self.env['ofunero.work.item'].search([('booking_id', '=', booking.id)])
+        self.assertEqual(line.user_id, self.ann)
+
+    def test_when_label(self):
+        reminder = self.reminders.filtered(lambda i: i.activity_id == self.order_reminder)
+        self.assertNotIn(' h ', reminder.with_context(tz='America/Toronto').when, "A reminder has no hour.")
+        transfer = self.items.filtered(lambda i: i.booking_id == self.transfer)[0]
+        self.assertIn(' h ', transfer.with_context(tz='America/Toronto').when)
+
     def test_open_source(self):
         task_line = self.items.filtered(lambda i: i.task_id == self.task_none)
         action = task_line.action_open_source()

@@ -36,7 +36,9 @@ class OfuneroRoomBooking(models.Model):
         default='confirmed',
         required=True,
     )
-    user_id = fields.Many2one('res.users', string='Responsable', default=lambda self: self.env.user)
+    user_id = fields.Many2one(
+        'res.users', string='Responsable', compute='_compute_user_id', store=True, readonly=False,
+        precompute=True, help="Par défaut, le conseiller responsable du dossier.")
     case_id = fields.Many2one(
         'ofunero.funeral.case',
         string='Dossier funéraire',
@@ -79,6 +81,15 @@ class OfuneroRoomBooking(models.Model):
         # Without a room, the location is the one entered on the booking.
         for booking in self:
             booking.location_id = booking.room_id.location_id or booking.location_id
+
+    @api.depends('case_id')
+    def _compute_user_id(self):
+        # The case advisor answers for its operations, not whoever (or whatever cron) created them.
+        for booking in self:
+            if booking.case_id.user_id:
+                booking.user_id = booking.case_id.user_id
+            elif not booking.user_id:
+                booking.user_id = self.env.user
 
     @api.depends('event_type')
     def _compute_name(self):

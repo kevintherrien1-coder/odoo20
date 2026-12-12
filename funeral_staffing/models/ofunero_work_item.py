@@ -1,4 +1,5 @@
-from odoo import fields, models, tools
+from odoo import api, fields, models, tools
+from odoo.tools import format_date
 from odoo.tools import SQL
 
 # The id of a line must stay the same between two reads (selection, opened record, pager):
@@ -35,9 +36,27 @@ class OfuneroWorkItem(models.Model):
     event_type = fields.Selection(
         selection=lambda self: self.env['ofunero.room.booking']._fields['event_type']._description_selection(self.env),
         string="Type d'opération", readonly=True)
+    when = fields.Char(string='Quand', compute='_compute_when')
     is_late = fields.Boolean(string='En retard', readonly=True)
     open_slot = fields.Boolean(string='À combler', readonly=True)
     company_id = fields.Many2one('res.company', string='Société', readonly=True)
+
+    @api.depends_context('tz')
+    @api.depends('date', 'item_type')
+    def _compute_when(self):
+        """« 15 h 00 » today, « 6 déc., 15 h 00 » another day; a reminder is for its day, no hour."""
+        today = fields.Date.context_today(self)
+        for item in self:
+            if not item.date:
+                item.when = False
+                continue
+            local = fields.Datetime.context_timestamp(item, item.date)
+            day = self.env._("Aujourd'hui") if local.date() == today else format_date(self.env, local.date(), date_format='d MMM')
+            if item.item_type == 'activity':
+                item.when = day
+            else:
+                hour = '%d h %02d' % (local.hour, local.minute)
+                item.when = hour if local.date() == today else '%s, %s' % (day, hour)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -59,12 +78,20 @@ class OfuneroWorkItem(models.Model):
                        AND parent.is_template IS NOT TRUE
                        AND t.state NOT IN ('1_done', '1_canceled')
                 ),
+                -- A transfer stays until it is marked done (late from its start). Another
+                -- operation (exposition, ceremony) is never late: it leaves the board the day
+                -- after its end. Its manager is the case advisor when nobody real was set.
                 operation AS (
-                    SELECT b.id, b.name, b.case_id, b.user_id, b.date_start, b.date_end, b.event_type,
-                           c.company_id
+                    SELECT b.id, b.name, b.case_id,
+                           CASE WHEN b.user_id IS NULL OR b.user_id = %(robot)s THEN c.user_id
+                                ELSE b.user_id END AS user_id,
+                           b.date_start, b.date_end, b.event_type, c.company_id,
+                           CASE WHEN b.event_type = 'transfer' THEN b.date_start END AS late_from
                       FROM ofunero_room_booking b
                       JOIN ofunero_funeral_case c ON c.id = b.case_id
                      WHERE b.state = 'confirmed'
+                       AND (b.event_type = 'transfer'
+                            OR COALESCE(b.date_end, b.date_start) >= date_trunc('day', now() AT TIME ZONE 'UTC'))
                 ),
                 -- Documents linked to a case: the case itself and every model with a stored case_id.
                 case_document AS (
@@ -99,7 +126,7 @@ class OfuneroWorkItem(models.Model):
                        s.date_start, s.date_end,
                        NULL, o.id, s.id,
                        o.event_type, s.employee_id IS NULL, o.company_id,
-                       NULL, NULL, s.date_start
+                       NULL, NULL, CASE WHEN o.late_from IS NOT NULL THEN s.date_start END
                   FROM operation o
                   JOIN ofunero_shift s ON s.booking_id = o.id AND s.resource_type = 'employee'
             UNION ALL
@@ -111,7 +138,7 @@ class OfuneroWorkItem(models.Model):
                        o.date_start, o.date_end,
                        NULL, o.id, NULL,
                        o.event_type, FALSE, o.company_id,
-                       NULL, NULL, o.date_start
+                       NULL, NULL, o.late_from
                   FROM operation o
                  WHERE NOT EXISTS (
                      SELECT 1 FROM ofunero_shift s WHERE s.booking_id = o.id AND s.resource_type = 'employee')
@@ -133,7 +160,8 @@ class OfuneroWorkItem(models.Model):
                  WHERE a.active
                 ) item
             )
-        """, table=SQL.identifier(self._table), case_documents=self._case_documents_query()))
+        """, table=SQL.identifier(self._table), case_documents=self._case_documents_query(),
+            robot=self.env.ref('base.user_root').id))
 
     def _case_documents_query(self):
         """(res_model, res_id, case_id) of the documents that can carry an activity of a case.

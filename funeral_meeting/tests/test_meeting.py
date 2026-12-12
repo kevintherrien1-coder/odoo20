@@ -86,6 +86,14 @@ class TestMeeting(BaseCommon):
         self.assertEqual(len(activity), 1)
         self.assertIn('Mode de disposition', activity.note)
 
+    def test_finishing_again_keeps_one_reminder(self):
+        self.case.action_open_meeting()
+        self.case.action_finish_meeting()
+        self.case.action_finish_meeting()
+        self.assertEqual(len(self.case.activity_ids), 1, "The second end of meeting replaces the reminder.")
+        self.assertEqual(self.case.activity_ids.activity_type_id,
+                         self.env.ref('funeral_meeting.mail_activity_type_meeting_followup'))
+
     def test_finish_with_nothing_left_leaves_no_activity(self):
         self.prearrangement.action_open_meeting()
         self.prearrangement.meeting_check_ids.done = True

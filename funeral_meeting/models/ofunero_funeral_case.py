@@ -196,15 +196,27 @@ class OfuneroFuneralCase(models.Model):
 
         Never blocks: a counselor must not get stuck in front of the family.
         """
+        followup_type = self.env.ref('funeral_meeting.mail_activity_type_meeting_followup')
+        todo_type = self.env.ref('mail.mail_activity_data_todo')
+        legacy_prefix = self.env._("Rencontre : ")  # reminders created before the dedicated type
         for case in self:
             missing = case._get_meeting_missing('1') + case._get_meeting_missing('2')
             values = {'meeting_done_date': fields.Date.context_today(case)}
             if case.case_type == 'at_need' and case.stage in ('end_of_life', 'first_call'):
                 values['stage'] = 'arrangements'
             case.write(values)
+            # One reminder per case: the list of a previous end of meeting is outdated,
+            # replaced by the new one, or done when nothing is left.
+            previous = case.activity_ids.filtered(
+                lambda a: a.activity_type_id == followup_type or (
+                    a.activity_type_id == todo_type and (a.summary or '').startswith(legacy_prefix)))
+            if previous and not missing:
+                previous.action_done()
+            else:
+                previous.unlink()
             if missing:
                 case.activity_schedule(
-                    'mail.mail_activity_data_todo',
+                    'funeral_meeting.mail_activity_type_meeting_followup',
                     date_deadline=fields.Date.context_today(case) + timedelta(days=1),
                     summary=self.env._("Rencontre : %s point(s) à compléter", len(missing)),
                     note=Markup('<ul>%s</ul>') % Markup().join(Markup('<li>%s</li>') % label for label in missing),

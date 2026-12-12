@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The "Registre" tab: everything the register needs, in one place. What other tabs
+         already hold is shown here read only, with where to change it. -->
+    <record id="ofunero_funeral_case_view_form" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.form.funeral.register</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page name="register" string="Registre" invisible="not register_applicable">
+                    <field name="register_applicable" invisible="1"/>
+                    <field name="register_incomplete" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not register_incomplete">
+                        <strong>Registre incomplet.</strong> Il manque :
+                        <field name="register_missing" class="d-block" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="alert alert-success" role="status" invisible="register_incomplete">
+                        Le registre de ce dossier est complet.
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <button name="action_print_register" type="object" icon="fa-print"
+                                class="btn-secondary" string="Imprimer le registre"/>
+                        <span class="text-muted">Loi sur les activités funéraires, art. 16 ; règlement, art. 29 à 38. À garder 5 ans.</span>
+                    </div>
+
+                    <group>
+                        <group string="Partie générale (art. 32)" name="register_general">
+                            <field name="company_id" readonly="1" string="Entreprise"
+                                   help="Nom, adresse et n° de permis : fiche de la société."/>
+                            <field name="register_sex" help="Pris de la déclaration de décès (onglet Démarches et formulaires)."/>
+                            <field name="register_death_time" help="Pris de la déclaration de décès (onglet Démarches et formulaires)."/>
+                            <field name="death_certificate_number"/>
+                            <field name="coroner_file_number"/>
+                        </group>
+                        <group string="Transport de prise en charge (art. 33)" name="register_transport">
+                            <label for="register_transfer_id"/>
+                            <div class="d-flex gap-2">
+                                <field name="register_transfer_id" options="{'no_open': True}"/>
+                                <button name="action_open_register_transfer" type="object" class="btn-link p-0"
+                                        string="Ouvrir" icon="fa-external-link" invisible="not register_transfer_id"/>
+                            </div>
+                            <field name="register_pickup_location_id"/>
+                            <field name="register_pickup_date"/>
+                            <field name="register_transport_names"/>
+                            <field name="register_carrier_id"/>
+                            <div colspan="2" class="text-muted" invisible="register_transfer_id">
+                                Ajoutez un transfert dans l'onglet Services.
+                            </div>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Thanatopraxie (art. 34)" name="register_embalming">
+                            <field name="embalming"/>
+                            <field name="embalming_start" invisible="embalming != 'yes'"/>
+                            <field name="embalming_end" invisible="embalming != 'yes'"/>
+                            <field name="embalmer_name" invisible="embalming != 'yes'"/>
+                            <field name="embalmer_permit_number" invisible="embalming != 'yes'"/>
+                            <field name="embalmer_signature" widget="signature" invisible="embalming != 'yes'"/>
+                        </group>
+                        <group string="Crémation (art. 35)" name="register_cremation"
+                               invisible="register_disposition_mode != 'cremation' or disposition_outside_quebec">
+                            <field name="cremation_start"/>
+                            <field name="cremation_end"/>
+                            <field name="cremation_type"/>
+                            <field name="cremation_tag_number"/>
+                            <field name="cremation_operator_name"/>
+                        </group>
+                    </group>
+
+                    <separator string="Expositions (art. 36)"/>
+                    <field name="register_visitation_ids" readonly="1" nolabel="1">
+                        <list no_open="1">
+                            <field name="date_start" string="Début"/>
+                            <field name="date_end" string="Fin"/>
+                            <field name="register_duration" widget="float_time"/>
+                            <field name="location_id"/>
+                            <field name="room_id"/>
+                        </list>
+                    </field>
+                    <div class="text-muted mb-3">Les expositions viennent de l'onglet Services (type Exposition).</div>
+
+                    <group>
+                        <group string="Disposition (art. 37)" name="register_disposition">
+                            <field name="register_disposition_mode"
+                                   help="Type de disposition du dossier (en haut), sinon celui de la déclaration de décès."/>
+                            <field name="disposition_outside_quebec"/>
+                            <field name="outside_destination" invisible="not disposition_outside_quebec"/>
+                            <field name="outside_transfer_date" invisible="not disposition_outside_quebec"/>
+                            <field name="ashes_destination"
+                                   invisible="disposition_outside_quebec or register_disposition_mode != 'cremation'"/>
+                            <field name="cemetery_id" string="Cimetière ou columbarium"
+                                   invisible="disposition_outside_quebec or register_disposition_mode not in ('burial', 'cremation')"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="ashes_recipient_name"
+                                   invisible="disposition_outside_quebec or register_disposition_mode != 'cremation' or ashes_destination in ('columbarium', 'buried')"/>
+                            <field name="ashes_date"
+                                   invisible="disposition_outside_quebec or register_disposition_mode != 'cremation'"/>
+                            <field name="register_disposition_date" invisible="disposition_outside_quebec or register_disposition_mode == 'cremation'"/>
+                            <field name="register_disposition_place"
+                                   invisible="disposition_outside_quebec or register_disposition_mode in ('burial', 'cremation', False)"/>
+                        </group>
+                    </group>
+
+                    <separator string="Sous-traitance (art. 38)"/>
+                    <field name="register_subcontract_ids" nolabel="1" context="{'default_case_id': id}">
+                        <list editable="bottom">
+                            <field name="operation"/>
+                            <field name="direction"/>
+                            <field name="partner_id" context="{'default_is_company': True}"/>
+                            <field name="permit_number"/>
+                            <field name="notes" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_list_register" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.list.register</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Registre des activités funéraires" create="false" default_order="register_pickup_date desc"
+                  decoration-warning="register_incomplete">
+                <field name="register_pickup_date"/>
+                <field name="name" string="Dossier"/>
+                <field name="deceased_name" string="Défunt(e)"/>
+                <field name="death_date"/>
+                <field name="register_pickup_location_id" optional="show"/>
+                <field name="disposition_type" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="register_incomplete" string="Incomplet" widget="boolean" optional="show"/>
+                <field name="register_missing" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_search_register" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.view.search.register</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Registre des activités funéraires">
+                <field name="deceased_name" string="Défunt(e)"/>
+                <field name="name" string="Dossier"/>
+                <filter string="Registre incomplet" name="filter_register_incomplete"
+                        domain="[('register_incomplete', '=', True)]"/>
+                <filter string="Registre complet" name="filter_register_complete"
+                        domain="[('register_incomplete', '=', False)]"/>
+                <separator/>
+                <filter string="Prise en charge" name="filter_pickup_date" date="register_pickup_date"/>
+                <group>
+                    <filter string="Mois de la prise en charge" name="group_pickup_month"
+                            context="{'group_by': 'register_pickup_date:month'}"/>
+                    <filter string="Type de disposition" name="group_disposition"
+                            context="{'group_by': 'disposition_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_action_register" model="ir.actions.act_window">
+        <field name="name">Registre des activités funéraires</field>
+        <field name="res_model">ofunero.funeral.case</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="ofunero_funeral_case_view_list_register"/>
+        <field name="search_view_id" ref="ofunero_funeral_case_view_search_register"/>
+        <field name="domain">[('register_applicable', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun dossier au registre</p>
+            <p>Chaque dossier au décès y entre dès que la date du décès est inscrite. Filtrez par
+               date de prise en charge, cochez les dossiers puis Imprimer, ou utilisez
+               « Imprimer le registre d'une période ».</p>
+        </field>
+    </record>
+
+    <record id="ofunero_register_print_view_form" model="ir.ui.view">
+        <field name="name">ofunero.register.print.view.form</field>
+        <field name="model">ofunero.register.print</field>
+        <field name="arch" type="xml">
+            <form string="Imprimer le registre d'une période">
+                <p class="text-muted">Tous les dossiers pris en charge (transfert initial) entre ces deux dates, un par page.</p>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="case_count"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Imprimer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_register_print_action" model="ir.actions.act_window">
+        <field name="name">Imprimer le registre d'une période</field>
+        <field name="res_model">ofunero.register.print</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_register_root" name="Registre des activités" parent="ofunero_roles.menu_families_root"
+              sequence="45"/>
+    <menuitem id="menu_register_cases" name="Registre par dossier" parent="menu_register_root"
+              action="ofunero_funeral_case_action_register" sequence="10"/>
+    <menuitem id="menu_register_print" name="Imprimer une période" parent="menu_register_root"
+              action="ofunero_register_print_action" sequence="20"/>
+</odoo>

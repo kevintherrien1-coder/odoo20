@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.funeral.register</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="funeral_permit_number" invisible="not is_company"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.view.form.inherit.funeral.register</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@id='company_currency']" position="after">
+                <field name="funeral_permit_number"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_room_booking_view_form" model="ir.ui.view">
+        <field name="name">ofunero.room.booking.view.form.inherit.funeral.register</field>
+        <field name="model">ofunero.room.booking</field>
+        <field name="inherit_id" ref="funeral_room.ofunero_room_booking_view_form"/>
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="carrier_partner_id" invisible="event_type != 'transfer'"
+                       context="{'default_is_company': True}"/>
+                <field name="carrier_driver_name" invisible="event_type != 'transfer' or not carrier_partner_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_funeral_register" model="ir.actions.report">
+        <field name="name">Registre des activités funéraires</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">funeral_register.report_funeral_register</field>
+        <field name="print_report_name">'Registre %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="funeral_deceased.model_ofunero_funeral_case"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Loi sur les activités funéraires (A-5.02), art. 16; règlement (A-5.02, r. 1), art. 29 to 38. -->
+    <template id="report_funeral_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="case">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="case.company_id"/>
+                    <t t-set="sections" t-value="case._get_register_sections()"/>
+                    <div class="page o_funeral_register">
+                        <h3>Registre des activités funéraires</h3>
+                        <p class="text-muted small">
+                            Loi sur les activités funéraires (RLRQ, c. A-5.02), art. 16 ; Règlement d'application
+                            (A-5.02, r. 1), art. 29 à 38. Conservé 5 ans.
+                            Dossier <span t-field="case.name"/>.
+                        </p>
+                        <div t-if="case.register_incomplete" class="alert alert-warning p-2 small">
+                            <strong>Registre incomplet.</strong> Il manque :
+                            <ul class="mb-0">
+                                <li t-foreach="(case.register_missing or '').splitlines()" t-as="line" t-out="line"/>
+                            </ul>
+                        </div>
+
+                        <h5 class="mt-3">Partie générale <small class="text-muted">(art. 32)</small></h5>
+                        <table class="table table-sm table-borderless">
+                            <tr><td class="w-50">Entreprise</td><td><strong t-out="company.name"/></td></tr>
+                            <tr><td>Adresse</td><td><t t-out="', '.join(filter(None, [company.street, company.street2, company.city, company.state_id.name, company.zip]))"/></td></tr>
+                            <tr><td>N° de permis d'entreprise de services funéraires</td><td t-out="company.funeral_permit_number or '—'"/></tr>
+                            <tr><td>Nom du défunt</td><td><strong t-out="case.deceased_name"/></td></tr>
+                            <tr><td>Sexe</td><td t-out="case.register_sex or '—'"/></tr>
+                            <tr><td>Date de naissance</td><td><span t-if="case.birth_date" t-field="case.birth_date"/><t t-else="">—</t></td></tr>
+                            <tr><td>Date et heure du décès</td><td><span t-if="case.death_date" t-field="case.death_date"/> <t t-out="case.register_death_time or ''"/></td></tr>
+                            <tr t-if="case.coroner_file_number or not case.death_certificate_number"><td>N° de dossier du coroner</td><td t-out="case.coroner_file_number or '—'"/></tr>
+                            <tr t-if="case.death_certificate_number or not case.coroner_file_number"><td>N° du constat de décès</td><td t-out="case.death_certificate_number or '—'"/></tr>
+                        </table>
+
+                        <h5>Transport pour la prise en charge initiale <small class="text-muted">(art. 33)</small></h5>
+                        <table class="table table-sm table-borderless">
+                            <t t-set="transfer" t-value="case.register_transfer_id"/>
+                            <tr><td class="w-50">Lieu de la prise en charge</td><td><t t-out="transfer.location_id.name or '—'"/><t t-if="transfer.location_id.contact_address">, <t t-out="', '.join(filter(None, [transfer.location_id.street, transfer.location_id.city]))"/></t></td></tr>
+                            <tr><td>Date et heure</td><td><span t-if="case.register_pickup_date" t-field="case.register_pickup_date"/><t t-else="">—</t></td></tr>
+                            <tr><td>Personne qui a fait le transport</td><td t-out="transfer.register_transport_names or '—'"/></tr>
+                            <tr><td>Transporteur sous contrat</td><td t-out="transfer.carrier_partner_id.name or 'Aucun (fait par l\'entreprise)'"/></tr>
+                        </table>
+
+                        <h5>Thanatopraxie <small class="text-muted">(art. 34)</small></h5>
+                        <p t-if="not sections['embalming']" class="small">Aucune thanatopraxie.</p>
+                        <table t-else="" class="table table-sm table-borderless">
+                            <tr><td class="w-50">Heure de début</td><td><span t-if="case.embalming_start" t-field="case.embalming_start"/><t t-else="">—</t></td></tr>
+                            <tr><td>Heure de fin</td><td><span t-if="case.embalming_end" t-field="case.embalming_end"/><t t-else="">—</t></td></tr>
+                            <tr><td>Thanatopracteur</td><td t-out="case.embalmer_name or '—'"/></tr>
+                            <tr><td>N° de permis</td><td t-out="case.embalmer_permit_number or '—'"/></tr>
+                            <tr><td>Signature</td><td><img t-if="case.embalmer_signature" t-att-src="image_data_uri(case.embalmer_signature)" style="max-height: 2.5cm; max-width: 6cm;" alt="Signature du thanatopracteur"/><t t-else="">—</t></td></tr>
+                        </table>
+
+                        <h5>Crémation <small class="text-muted">(art. 35)</small></h5>
+                        <p t-if="not sections['cremation']" class="small">Aucune crémation.</p>
+                        <table t-else="" class="table table-sm table-borderless">
+                            <tr><td class="w-50">Début</td><td><span t-if="case.cremation_start" t-field="case.cremation_start"/><t t-else="">—</t></td></tr>
+                            <tr><td>Fin</td><td><span t-if="case.cremation_end" t-field="case.cremation_end"/><t t-else="">—</t></td></tr>
+                            <tr><td>Type de crémation</td><td><span t-if="case.cremation_type" t-field="case.cremation_type"/><t t-else="">—</t></td></tr>
+                            <tr><td>N° séquentiel de l'étiquette des cendres</td><td t-out="case.cremation_tag_number or '—'"/></tr>
+                            <tr><td>Faite par</td><td t-out="case.cremation_operator_name or '—'"/></tr>
+                        </table>
+
+                        <h5>Exposition <small class="text-muted">(art. 36)</small></h5>
+                        <p t-if="not case.register_visitation_ids" class="small">Aucune exposition.</p>
+                        <table t-else="" class="table table-sm">
+                            <thead><tr><th>Date</th><th>Durée</th><th>Lieu</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="case.register_visitation_ids" t-as="visitation">
+                                    <td><span t-field="visitation.date_start"/></td>
+                                    <td><span t-if="visitation.date_end" t-field="visitation.register_duration" t-options="{'widget': 'float_time'}"/><t t-else="">—</t></td>
+                                    <td><t t-out="visitation.location_id.name or ''"/><t t-if="visitation.room_id">, <t t-out="visitation.room_id.name"/></t></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5>Disposition <small class="text-muted">(art. 37)</small></h5>
+                        <table class="table table-sm table-borderless">
+                            <t t-if="case.disposition_outside_quebec">
+                                <tr><td class="w-50">Transfert hors du Québec, destination</td><td t-out="case.outside_destination or '—'"/></tr>
+                                <tr><td>Date du transfert</td><td><span t-if="case.outside_transfer_date" t-field="case.outside_transfer_date"/><t t-else="">—</t></td></tr>
+                            </t>
+                            <t t-elif="case.register_disposition_mode == 'burial'">
+                                <tr><td class="w-50">Inhumation, cimetière</td><td><t t-out="case.cemetery_id.name or '—'"/><t t-if="case.cemetery_id.street">, <t t-out="', '.join(filter(None, [case.cemetery_id.street, case.cemetery_id.city]))"/></t></td></tr>
+                                <tr><td>Date</td><td><span t-if="case.register_disposition_date" t-field="case.register_disposition_date"/><t t-else="">—</t></td></tr>
+                            </t>
+                            <t t-elif="case.register_disposition_mode == 'cremation'">
+                                <tr t-if="case.ashes_destination in ('columbarium', 'buried')"><td class="w-50">Cendres déposées au</td><td><t t-out="case.cemetery_id.name or '—'"/><t t-if="case.cemetery_id.street">, <t t-out="', '.join(filter(None, [case.cemetery_id.street, case.cemetery_id.city]))"/></t></td></tr>
+                                <tr t-else=""><td class="w-50">Cendres remises à</td><td t-out="case.ashes_recipient_name or '—'"/></tr>
+                                <tr><td>Date</td><td><span t-if="case.ashes_date" t-field="case.ashes_date"/><t t-else="">—</t></td></tr>
+                            </t>
+                            <t t-else="">
+                                <tr><td class="w-50">Mode</td><td><span t-if="case.register_disposition_mode" t-field="case.register_disposition_mode"/><t t-else="">—</t></td></tr>
+                                <tr><td>Lieu</td><td t-out="case.register_disposition_place or '—'"/></tr>
+                                <tr><td>Date</td><td><span t-if="case.register_disposition_date" t-field="case.register_disposition_date"/><t t-else="">—</t></td></tr>
+                            </t>
+                        </table>
+
+                        <h5>Sous-traitance <small class="text-muted">(art. 38)</small></h5>
+                        <p t-if="not case.register_subcontract_ids" class="small">Aucune opération faite par l'entremise ou pour une autre entreprise.</p>
+                        <table t-else="" class="table table-sm">
+                            <thead><tr><th>Opération</th><th>Sens</th><th>Entreprise</th><th>N° de permis</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="case.register_subcontract_ids" t-as="line">
+                                    <td><span t-field="line.operation"/></td>
+                                    <td><span t-field="line.direction"/></td>
+                                    <td t-out="line.partner_id.name"/>
+                                    <td t-out="line.permit_number or '—'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

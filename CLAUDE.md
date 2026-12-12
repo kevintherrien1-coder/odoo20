@@ -95,6 +95,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `partner_image_editor` | Éditeur de photo de contact | `web`, `html_editor` |
 | `funeral_task_assist` | Tâches assistées : un bouton par étape (déclaration envoyée à la famille, validée, transmise ; accès famille), cochée toute seule | `funeral_staffing`, `funeral_portal`, `funeral_forms` |
 | `funeral_obituary_newsletter` | Infolettre quotidienne des nouveaux avis de décès à une liste d'envoi | `funeral_deceased`, `mass_mailing` |
+| `funeral_register` | Registre des activités funéraires (Loi A-5.02, art. 16), PDF par dossier ou par période | `ofunero_roles` |
 | `ofunero_backend_theme` | Thème de l'interface de gestion (couleurs, polices, barre du haut) | `web` |
 | `ofunero_roles` | Rôles Employé / Conseiller / Direction et menus (Ma journée, Familles, Fidéicommis, Réglages du salon) | `funeral_staffing`, `funeral_trust`, `funeral_meeting`, `funeral_forms`, `funeral_condolences` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |

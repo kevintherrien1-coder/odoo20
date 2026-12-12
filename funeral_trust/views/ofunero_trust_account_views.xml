@@ -19,7 +19,7 @@
                 <field name="deposit_late" column_invisible="1"/>
                 <field name="state" widget="badge" decoration-info="state == 'cooling_off'"
                        decoration-success="state == 'active'" decoration-warning="state == 'default'"/>
-                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="activity_ids" string="Activités" widget="list_activity" optional="show"/>
             </list>
         </field>
     </record>

@@ -10,7 +10,13 @@ On commite après chaque étape. Tests :
 - **Rôles et menus** (`ofunero_roles`, 12 décembre, lot 1 de l'audit UX
   https://claude.ai/artifact/Tgkp48VUNCUQWUfXev8Dhh) : rôles Employé, Conseiller, Direction ;
   apps Ma journée (première, donc accueil sur Mon tableau), Familles, Fidéicommis, Réglages du
-  salon ; apps Odoo standards réservées à Direction. Lots 2 à 4 de l'audit à faire.
+  salon ; apps Odoo standards réservées à Direction.
+- **Tableau du jour fiable** (lot 2, 12 décembre) : un seul rappel « Rencontre » par dossier
+  (type d'activité `funeral_meeting.mail_activity_type_meeting_followup`, migration qui retire
+  les doublons) ; une opération autre qu'un transfert n'est jamais en retard et quitte le tableau
+  le lendemain ; responsable d'une opération = conseiller du dossier (OdooBot remplacé) ;
+  liste des transferts pour le chauffeur ; colonne « Quand » (sans heure pour un rappel).
+  Lots 3 et 4 de l'audit à faire. Non fait : « 3 records » vient du client web d'Odoo (fr_CA).
 - **Étape 1 (audit)** : faite. Les 3 corrections prioritaires sont appliquées :
   - formulaire public sécurisé : plus aucun `res.partner` créé ni cherché, nom et courriel
     saisis stockés sur le message, validation serveur (longueurs, `email_normalize`), champ

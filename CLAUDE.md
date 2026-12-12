@@ -93,6 +93,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_map` | **AGPL** : carte OCA des transferts | `web_view_leaflet_map`, `funeral_staffing` |
 | `funeral_website_demo` | Maison funéraire fictive de démo | plusieurs `funeral_*` |
 | `partner_image_editor` | Éditeur de photo de contact | `web`, `html_editor` |
+| `funeral_task_assist` | Tâches assistées : un bouton par étape (déclaration envoyée à la famille, validée, transmise ; accès famille), cochée toute seule | `funeral_staffing`, `funeral_portal`, `funeral_forms` |
 | `ofunero_backend_theme` | Thème de l'interface de gestion (couleurs, polices, barre du haut) | `web` |
 | `ofunero_roles` | Rôles Employé / Conseiller / Direction et menus (Ma journée, Familles, Fidéicommis, Réglages du salon) | `funeral_staffing`, `funeral_trust`, `funeral_meeting`, `funeral_forms`, `funeral_condolences` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |

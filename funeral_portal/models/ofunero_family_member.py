@@ -244,9 +244,10 @@ class OfuneroFamilyMember(models.Model):
         ]})
         return user
 
-    def _send_portal_invitation(self, welcome_message=None):
+    def _send_portal_invitation(self, welcome_message=None, subpath=''):
         """Create the missing accounts and email each relative their access.
 
+        ``subpath`` leads to a page of the family space (``/declaration``).
         Callers must have checked that the current user may invite them.
         """
         template = self.env.ref('funeral_portal.mail_template_family_invitation')
@@ -258,7 +259,7 @@ class OfuneroFamilyMember(models.Model):
             # relative being invited.
             partner = member.sudo().partner_id
             user = partner.user_ids[:1] or member._create_portal_user()
-            path = '/my/defunt/%d' % member.case_id.id
+            path = '/my/defunt/%d%s' % (member.case_id.id, subpath)
             # An account already used keeps its password: no signup token.
             is_activation = not (user.login_date or user._is_internal())
             if is_activation:

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_work_item_view_list_assist" model="ir.ui.view">
+        <field name="name">ofunero.work.item.view.list.assist</field>
+        <field name="model">ofunero.work.item</field>
+        <field name="inherit_id" ref="funeral_staffing.ofunero_work_item_view_list"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="next_step" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

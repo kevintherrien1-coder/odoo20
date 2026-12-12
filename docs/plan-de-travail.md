@@ -24,6 +24,9 @@ On commite après chaque étape. Tests :
   (opération finie ou transfert complété, avis publié ; déclaration validée et formulaires
   remis via `ofunero_roles`), cron horaire ; bandeau quand un item du contrat
   (`product.template.funeral_disposition_type`) ne correspond pas à la disposition.
+  Tâche assistée (même jour, module `funeral_task_assist`) : « Démarches administratives »
+  en 4 étapes à bouton, cochées toutes seules ; recette à étendre à l'avis, aux formulaires
+  à signer et aux copies de l'acte.
   Lot 4 à faire. Non fait : « 3 records » vient du client web d'Odoo (fr_CA).
 - **Étape 1 (audit)** : faite. Les 3 corrections prioritaires sont appliquées :
   - formulaire public sécurisé : plus aucun `res.partner` créé ni cherché, nom et courriel

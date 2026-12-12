@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_view_form_assist" model="ir.ui.view">
+        <field name="name">project.task.view.form.assist</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-0 o_assist_next"
+                     role="status" invisible="not assist_next_id or is_template">
+                    <div class="flex-grow-1">
+                        <div><strong>Prochaine étape : </strong><field name="assist_next_label" class="d-inline"/></div>
+                        <field name="assist_status" class="text-muted" invisible="not assist_status"/>
+                    </div>
+                    <field name="assist_next_id" invisible="1"/>
+                    <field name="assist_next_step" invisible="1"/>
+                    <button name="action_assist_run" type="object" class="btn-primary">
+                        <field name="assist_button_label" class="d-inline"/>
+                    </button>
+                    <button name="action_assist_fill_here" type="object" class="btn-secondary"
+                            string="La remplir ici avec la famille"
+                            invisible="assist_next_step != 'declaration_fill'"/>
+                </div>
+            </xpath>
+            <field name="tag_ids" position="before">
+                <field name="assist_step" invisible="not is_template or not parent_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

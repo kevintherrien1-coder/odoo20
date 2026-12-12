@@ -93,6 +93,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_map` | **AGPL** : carte OCA des transferts | `web_view_leaflet_map`, `funeral_staffing` |
 | `funeral_website_demo` | Maison funéraire fictive de démo | plusieurs `funeral_*` |
 | `partner_image_editor` | Éditeur de photo de contact | `web`, `html_editor` |
+| `ofunero_backend_theme` | Thème de l'interface de gestion (couleurs, polices, barre du haut) | `web` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | |
 

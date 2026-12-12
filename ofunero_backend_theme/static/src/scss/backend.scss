@@ -1,0 +1,17 @@
+// Small touches the variables cannot reach.
+
+.o_main_navbar {
+    border-bottom: 2px solid $o-ofunero-bronze;
+
+    // App name in the serif, like the public pages.
+    .o_menu_brand {
+        font-family: $o-headings-font-family;
+        font-weight: 500;
+        letter-spacing: .01em;
+    }
+}
+
+// Record title in forms: serif, calm weight.
+.o_form_view .oe_title h1 {
+    font-weight: 500;
+}

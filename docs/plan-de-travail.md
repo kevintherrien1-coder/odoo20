@@ -3,10 +3,14 @@
 ## État au 12 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
 
+- **Rôles et menus** (`ofunero_roles`, 12 décembre, lot 1 de l'audit UX
+  https://claude.ai/artifact/Tgkp48VUNCUQWUfXev8Dhh) : rôles Employé, Conseiller, Direction ;
+  apps Ma journée (première, donc accueil sur Mon tableau), Familles, Fidéicommis, Réglages du
+  salon ; apps Odoo standards réservées à Direction. Lots 2 à 4 de l'audit à faire.
 - **Étape 1 (audit)** : faite. Les 3 corrections prioritaires sont appliquées :
   - formulaire public sécurisé : plus aucun `res.partner` créé ni cherché, nom et courriel
     saisis stockés sur le message, validation serveur (longueurs, `email_normalize`), champ

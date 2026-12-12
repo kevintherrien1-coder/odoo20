@@ -1,0 +1,62 @@
+from odoo.fields import Command
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestOfuneroMenus(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        def user(login, group):
+            return cls.env['res.users'].create({
+                'name': login, 'login': login,
+                'group_ids': [Command.set([cls.env.ref(group).id])],
+            })
+        cls.employee = user('ofunero_employee', 'ofunero_roles.group_employee')
+        cls.advisor = user('ofunero_advisor', 'ofunero_roles.group_advisor')
+        cls.manager = user('ofunero_manager', 'ofunero_roles.group_manager')
+
+    def _roots(self, user):
+        return self.env['ir.ui.menu'].with_user(user).get_user_roots()
+
+    def test_employee_lands_on_my_day(self):
+        roots = self._roots(self.employee)
+        self.assertEqual(roots[:1], self.env.ref('funeral_room.ofunero_room_menu_root'),
+                         "Ma journée is the first app, so the web client opens it at login")
+        self.assertEqual(self.env.ref('funeral_room.ofunero_room_menu_root').name, 'Ma journée')
+
+    def test_employee_sees_only_my_day(self):
+        roots = self._roots(self.employee)
+        hidden = ['ofunero_roles.menu_families_root', 'ofunero_roles.menu_settings_root',
+                  'mail.menu_root_discuss', 'project.menu_main_pm', 'sale.sale_menu_root',
+                  'hr.menu_hr_root', 'base.menu_management', 'funeral_trust.menu_funeral_trust_root']
+        for xmlid in hidden:
+            self.assertNotIn(self.env.ref(xmlid), roots, xmlid)
+        visible = self.env['ir.ui.menu'].with_user(self.employee)._visible_menu_ids()
+        self.assertNotIn(self.env.ref('funeral_staffing.ofunero_task_menu_root').id, visible)
+
+    def test_advisor_sees_families(self):
+        roots = self._roots(self.advisor)
+        self.assertIn(self.env.ref('ofunero_roles.menu_families_root'), roots)
+        self.assertIn(self.env.ref('funeral_trust.menu_funeral_trust_root'), roots)
+        self.assertNotIn(self.env.ref('ofunero_roles.menu_settings_root'), roots)
+        self.assertNotIn(self.env.ref('mail.menu_root_discuss'), roots)
+
+    def test_manager_sees_settings_and_odoo_apps(self):
+        roots = self._roots(self.manager)
+        for xmlid in ['ofunero_roles.menu_settings_root', 'mail.menu_root_discuss', 'sale.sale_menu_root']:
+            self.assertIn(self.env.ref(xmlid), roots, xmlid)
+        self.assertNotIn(self.env.ref('base.menu_management'), roots)
+
+    def test_my_day_keeps_its_submenus(self):
+        my_day = self.env.ref('funeral_room.ofunero_room_menu_root')
+        self.assertEqual(self.env.ref('funeral_staffing.ofunero_task_menu_root').parent_id, my_day)
+        self.assertEqual(self.env.ref('funeral_trust.menu_funeral_trust_root').name, 'Fidéicommis')
+
+    def test_settings_hold_configuration_lists(self):
+        settings = self.env.ref('ofunero_roles.menu_settings_root')
+        for xmlid in ['funeral_family.ofunero_family_step_menu', 'funeral_meeting.ofunero_meeting_item_menu',
+                      'funeral_forms.ofunero_form_type_menu', 'funeral_staffing.ofunero_vehicle_menu']:
+            self.assertEqual(self.env.ref(xmlid).parent_id, settings, xmlid)

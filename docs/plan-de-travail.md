@@ -1,6 +1,6 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 8 décembre 2026 (à lire en premier)
+## État au 12 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo`.
@@ -177,6 +177,12 @@ On commite après chaque étape. Tests :
   Point 2 fait aussi : un bien sur mesure (route MTO, réactivée à l'installation, + fournisseur)
   crée une demande de prix au fournisseur liée au dossier, une par dossier. Exemple dans
   `dev/seed_demo.py` (Urne en érable, Signets commémoratifs). Point 3 (stock de la salle de montre) : non fait, optionnel.
+
+- **Menu Tâches dans Opérations** (`funeral_staffing` 20.0.1.3.1, 12 décembre) : Opérations > Tâches
+  (Mes tâches, Toutes les tâches, Non assignées) sur les tâches de tous les dossiers ; kanban par
+  assigné (assigner avec les avatars de la carte : Odoo ne glisse pas une carte entre colonnes
+  d'un many2many), liste, calendrier des échéances ; filtres Aujourd'hui, Cette semaine,
+  regroupement par dossier.
 
 ### Reste à faire
 

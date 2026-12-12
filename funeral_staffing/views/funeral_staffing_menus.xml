@@ -4,6 +4,15 @@
          The root of funeral_room becomes "Opérations" and its menus go under "Salles". -->
     <menuitem id="funeral_room.ofunero_room_menu_root" name="Opérations" sequence="45"/>
 
+    <menuitem id="ofunero_task_menu_root" name="Tâches" parent="funeral_room.ofunero_room_menu_root" sequence="5"
+              groups="project.group_project_user"/>
+    <menuitem id="ofunero_task_menu_mine" name="Mes tâches" parent="ofunero_task_menu_root"
+              action="project_task_action_funeral_mine" sequence="10"/>
+    <menuitem id="ofunero_task_menu_all" name="Toutes les tâches" parent="ofunero_task_menu_root"
+              action="project_task_action_funeral_all" sequence="20"/>
+    <menuitem id="ofunero_task_menu_unassigned" name="Non assignées" parent="ofunero_task_menu_root"
+              action="project_task_action_funeral_unassigned" sequence="30"/>
+
     <menuitem id="ofunero_transport_menu_root" name="Transports" parent="funeral_room.ofunero_room_menu_root" sequence="10"/>
     <menuitem id="ofunero_transfer_menu" name="Transferts" parent="ofunero_transport_menu_root"
               action="ofunero_room_booking_action_transfer" sequence="20"/>

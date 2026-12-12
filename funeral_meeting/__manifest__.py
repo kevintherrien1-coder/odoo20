@@ -28,6 +28,7 @@ ce qui reste à compléter (remplacé si la rencontre est terminée de nouveau).
         'views/ofunero_meeting_item_views.xml',
         'views/ofunero_funeral_case_meeting_views.xml',
         'views/ofunero_funeral_case_views.xml',
+        'views/product_template_views.xml',
     ],
     'installable': True,
     'application': False,

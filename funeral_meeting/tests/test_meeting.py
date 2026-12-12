@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.tests import Form, tagged
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -116,3 +117,92 @@ class TestMeeting(BaseCommon):
         self.prearrangement.action_convert_to_at_need()
         self.prearrangement.action_open_meeting()
         self.assertEqual(set(self.prearrangement.meeting_check_ids.mapped('meeting_type')), {'at_need'})
+
+
+@tagged('post_install', '-at_install')
+class TestMeetingContract(BaseCommon):
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman')
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Product = cls.env['product.product']
+        # Only the items of the test bring something to the contract.
+        Product.search([('funeral_meeting_trigger', '!=', False)]).funeral_meeting_trigger = False
+        cls.urn = Product.create({'name': 'Urne', 'funeral_disposition_type': 'cremation'})
+        cls.casket = Product.create({'name': 'Cercueil', 'funeral_disposition_type': 'burial'})
+        cls.cremation = Product.create({'name': 'Crémation', 'type': 'service', 'funeral_disposition_type': 'cremation'})
+        cls.embalming = Product.create({'name': 'Embaumement', 'type': 'service', 'funeral_meeting_trigger': 'embalming'})
+        cls.exposition = Product.create({
+            'name': 'Exposition', 'type': 'service', 'funeral_meeting_trigger': 'exposition_body'})
+        cls.columbarium = Product.create({
+            'name': 'Niche', 'type': 'service', 'funeral_meeting_trigger': 'ashes_columbarium',
+            'funeral_disposition_type': 'cremation'})
+        cls.cremation_package = cls.env['sale.order.template'].create({
+            'name': 'Crémation directe',
+            'sale_order_template_line_ids': [
+                Command.create({'product_id': cls.cremation.id}), Command.create({'product_id': cls.urn.id})],
+        })
+        cls.burial_package = cls.env['sale.order.template'].create({
+            'name': 'Inhumation', 'sale_order_template_line_ids': [Command.create({'product_id': cls.casket.id})],
+        })
+        cls.responsible = cls.env['res.partner'].create({'name': 'Marie Tremblay'})
+        cls.case = cls.env['ofunero.funeral.case'].create({
+            'first_name': 'Jeanne', 'last_name': 'Tremblay', 'stage': 'first_call',
+            'responsible_partner_id': cls.responsible.id, 'disposition_type': 'cremation',
+        })
+
+    def test_package_follows_its_items(self):
+        self.assertEqual(self.cremation_package.funeral_disposition_type, 'cremation')
+        self.assertEqual(self.burial_package.funeral_disposition_type, 'burial')
+        # The domain of the package field on the meeting screen, for a cremation.
+        packages = self.env['sale.order.template'].search(
+            ['|', ('funeral_disposition_type', '=', False), ('funeral_disposition_type', '=', 'cremation')])
+        self.assertIn(self.cremation_package, packages)
+        self.assertNotIn(self.burial_package, packages, "A burial package is not offered for a cremation.")
+
+    def test_contract_starts_from_package_and_choices(self):
+        self.case.write({
+            'meeting_package_id': self.cremation_package.id,
+            'exposition_kind': 'body', 'embalming': 'yes', 'ashes_destination': 'columbarium',
+        })
+        action = self.case.action_open_meeting_contract()
+        order = self.env['sale.order'].browse(action['res_id'])
+        self.assertEqual(order.case_id, self.case)
+        self.assertEqual(order.partner_id, self.responsible)
+        self.assertEqual(order.sale_order_template_id, self.cremation_package)
+        self.assertEqual(
+            set(order.order_line.product_id.ids),
+            {self.cremation.id, self.urn.id, self.embalming.id, self.exposition.id, self.columbarium.id})
+
+        # Asked again, nothing is added twice.
+        self.case.action_add_meeting_items()
+        self.assertEqual(len(order.order_line.filtered('product_id')), 5)
+
+    def test_one_item_per_choice(self):
+        self.env['product.product'].sudo().create({
+            'name': 'Embaumement complet', 'type': 'service', 'funeral_meeting_trigger': 'embalming'})
+        self.case.write({'exposition_kind': 'body', 'embalming': 'yes'})
+        order = self.env['sale.order'].create({'partner_id': self.responsible.id, 'case_id': self.case.id})
+        self.assertEqual(self.case._add_meeting_items(order), 2, "One embalming and one exposition.")
+
+    def test_choice_covered_or_other_disposition_adds_nothing(self):
+        self.case.write({'disposition_type': 'burial', 'ashes_destination': 'columbarium', 'exposition_kind': 'body'})
+        order = self.env['sale.order'].create({
+            'partner_id': self.responsible.id, 'case_id': self.case.id,
+            'order_line': [Command.create({'product_id': self.exposition.id})]})
+        self.assertEqual(self.case._add_meeting_items(order), 0,
+                         "Exposition already there, columbarium only for a cremation.")
+
+    def test_without_respondent_the_form_opens_with_the_package(self):
+        self.case.write({'responsible_partner_id': False, 'meeting_package_id': self.cremation_package.id})
+        action = self.case.action_open_meeting_contract()
+        self.assertFalse(action['res_id'])
+        self.assertEqual(action['context']['default_sale_order_template_id'], self.cremation_package.id)
+
+    def test_empty_quotation_is_filled_when_opened(self):
+        order = self.env['sale.order'].create({'partner_id': self.responsible.id, 'case_id': self.case.id})
+        self.case.meeting_package_id = self.cremation_package
+        self.case.action_open_meeting_contract()
+        self.assertEqual(order.sale_order_template_id, self.cremation_package)
+        self.assertEqual(set(order.order_line.product_id.ids), {self.cremation.id, self.urn.id})

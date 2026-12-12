@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 SALESMAN = 'sales_team.group_sale_salesman'
 
@@ -43,6 +43,13 @@ class OfuneroFuneralCase(models.Model):
         string='Déclaration de décès', compute='_compute_meeting_declaration_status')
     meeting_missing = fields.Text(string='Obligatoire à compléter', compute='_compute_meeting_missing')
     meeting_missing_count = fields.Integer(compute='_compute_meeting_missing')
+
+    # The package the contract starts from, among those of the disposition chosen.
+    meeting_package_id = fields.Many2one(
+        'sale.order.template', string='Forfait', groups=SALESMAN,
+        domain="['|', ('funeral_disposition_type', '=', False), ('funeral_disposition_type', '=', disposition_type)]",
+        help="Le devis créé depuis la rencontre part de ce forfait. Seuls les forfaits qui conviennent "
+             "à la disposition choisie sont proposés.")
 
     # The contract of the meeting, edited from the meeting screen.
     meeting_order_id = fields.Many2one(
@@ -177,10 +184,117 @@ class OfuneroFuneralCase(models.Model):
         action['target'] = 'new'
         return action
 
-    def action_open_meeting_contract(self):
-        """Open the contract of the meeting, or a new quotation for the case."""
+    def _get_meeting_triggers(self):
+        """Return the choices of the meeting that bring an item to the contract."""
         self.ensure_one()
+        triggers = {
+            'embalming': self.exposition_kind == 'body' and self.embalming == 'yes',
+            'exposition_body': self.exposition_kind == 'body',
+            'exposition_urn': self.exposition_kind == 'urn',
+            'ceremony_religious': self.ceremony_kind == 'religious',
+            'ceremony_secular': self.ceremony_kind == 'secular',
+            'plot_to_buy': self.disposition_type in ('burial', 'cremation') and self.plot_status == 'to_buy',
+            'ashes_columbarium': self.disposition_type == 'cremation' and self.ashes_destination == 'columbarium',
+            'ashes_buried': self.disposition_type == 'cremation' and self.ashes_destination == 'buried',
+            'ashes_scattered': self.disposition_type == 'cremation' and self.ashes_destination == 'scattered',
+        }
+        return {trigger for trigger, chosen in triggers.items() if chosen}
+
+    def _add_meeting_items(self, order):
+        """Add to the quotation the items of the meeting choices it lacks.
+
+        A choice already covered by a line (from the package, or added by hand)
+        adds nothing. Items reserved to another disposition are left out.
+        Return the number of lines added.
+        """
+        self.ensure_one()
+        if order.state not in ('draft', 'sent'):
+            return 0
+        covered = set(order.order_line.product_id.mapped('funeral_meeting_trigger'))
+        todo = self._get_meeting_triggers() - covered
+        if not todo:
+            return 0
+        products = self.env['product.product'].search([
+            ('funeral_meeting_trigger', 'in', list(todo)),
+            ('sale_ok', '=', True),
+            ('company_id', 'in', [False, order.company_id.id]),
+        ]).filtered(lambda p: not p.funeral_disposition_type or not self.disposition_type
+                    or p.funeral_disposition_type == self.disposition_type)
+        # One item per choice: the first one the funeral home lists.
+        chosen = self.env['product.product']
+        for trigger in todo:
+            chosen |= products.filtered(lambda p, t=trigger: p.funeral_meeting_trigger == t)[:1]
+        products = chosen
+        if not products:
+            return 0
+        order.write({'order_line': [
+            Command.create({'display_type': 'line_section', 'name': self.env._("Choix de la rencontre")}),
+        ] + [Command.create({'product_id': product.id}) for product in products]})
+        return len(products)
+
+    def action_add_meeting_items(self):
+        """Button of the meeting screen: bring the choices of the family to the quotation."""
+        self.ensure_one()
+        order = self.meeting_order_id
+        added = self._add_meeting_items(order) if order else 0
+        if added:
+            message = self.env._("%s item(s) ajouté(s) au devis d'après les choix de la rencontre.", added)
+        else:
+            message = self.env._("Rien à ajouter : le devis couvre déjà les choix de la rencontre.")
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'message': message, 'type': 'success' if added else 'info',
+                       'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}},
+        }
+
+    def _create_meeting_contract(self):
+        """Create the quotation of the meeting from its package and choices."""
+        self.ensure_one()
+        values = {
+            'partner_id': self.responsible_partner_id.id,
+            'case_id': self.id,
+            'company_id': self.company_id.id or self.env.company.id,
+            'sale_order_template_id': self.meeting_package_id.id,
+        }
+        if self.case_type == 'prearrangement':
+            values.update({'is_prearrangement': True, 'prearrangement_beneficiary_id': self.partner_id.id})
+        order = self.env['sale.order'].create(values)
+        self._fill_meeting_contract(order)
+        return order
+
+    def _fill_meeting_contract(self, order):
+        """Fill an empty quotation with the package and the items of the meeting."""
+        self.ensure_one()
+        if self.meeting_package_id:
+            order.sale_order_template_id = self.meeting_package_id
+            # The same lines as choosing the package on the quotation form.
+            order._onchange_sale_order_template_id()
+        self._add_meeting_items(order)
+
+    def action_open_meeting_contract(self):
+        """Open the contract of the meeting, or a new quotation for the case.
+
+        With a respondent, the quotation is created at once, filled with the
+        package and the items of the meeting choices.
+        """
+        self.ensure_one()
+        if not self.sale_order_ids and self.responsible_partner_id:
+            order = self._create_meeting_contract()
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'sale.order',
+                'res_id': order.id,
+                'views': [(False, 'form')],
+                'target': 'current',
+            }
+        order = self.meeting_order_id
+        if order.state in ('draft', 'sent') and not order.order_line:
+            # A quotation created empty before the package was chosen.
+            self._fill_meeting_contract(order)
         action = self.action_view_sale_orders()
+        if self.meeting_package_id:
+            action['context'] = {**action['context'], 'default_sale_order_template_id': self.meeting_package_id.id}
         if self.case_type == 'prearrangement':
             action['context'] = {
                 **action['context'],

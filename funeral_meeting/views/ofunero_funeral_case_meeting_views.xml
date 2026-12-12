@@ -161,15 +161,22 @@
 
                     <div groups="sales_team.group_sale_salesman">
                         <h3 class="mt-4">7. Biens, contrat et paiement <small class="text-muted">· 30 min</small></h3>
-                        <p class="text-muted">Cercueil ou urne, fleurs, signets : ce sont des biens, séparés des services. Les débours sont des frais payés à un tiers pour la famille (cimetière, église, journal), sans profit. Relisez le devis ligne par ligne avec le répondant.</p>
+                        <p class="text-muted">Cercueil ou urne, fleurs, signets : ce sont des biens, séparés des services. Les débours sont des frais payés à un tiers pour la famille (cimetière, église, journal), sans profit. Choisissez le forfait, puis « Ouvrir ou créer le devis » : il arrive rempli avec le forfait et les items des choix faits plus haut. Relisez-le ligne par ligne avec le répondant.</p>
                         <group>
                             <group>
+                                <field name="meeting_package_id" options="{'no_create': True, 'no_open': True}"
+                                       placeholder="Choisir le forfait de départ"/>
+                                <field name="meeting_order_id" invisible="1"/>
                                 <field name="contract_status"/>
                                 <field name="contract_amount"/>
                             </group>
                             <group>
                                 <button name="action_open_meeting_contract" type="object" icon="fa-file-o"
                                         string="Ouvrir ou créer le devis" class="btn-secondary"/>
+                                <button name="action_add_meeting_items" type="object" icon="fa-plus"
+                                        string="Ajouter les items de la rencontre" class="btn-link"
+                                        invisible="not meeting_order_id"
+                                        help="Ajoute au devis les items liés aux choix faits plus haut (embaumement, exposition, cérémonie, cendres...) qu'il n'a pas encore."/>
                             </group>
                         </group>
 
@@ -269,12 +276,18 @@
                         <p class="text-muted">Partez d'un forfait (modèle de devis), puis ajoutez ou retirez des options. Montrez séparément services, biens et débours de tiers.</p>
                         <group>
                             <group>
+                                <field name="meeting_package_id" options="{'no_create': True, 'no_open': True}"
+                                       placeholder="Choisir le forfait de départ"/>
                                 <field name="meeting_order_id" string="Devis" readonly="1"/>
                                 <field name="meeting_amount_total" string="Total" invisible="not meeting_order_id"/>
                             </group>
                             <group>
                                 <button name="action_open_meeting_contract" type="object" icon="fa-file-o"
                                         string="Ouvrir ou créer le devis" class="btn-secondary"/>
+                                <button name="action_add_meeting_items" type="object" icon="fa-plus"
+                                        string="Ajouter les items de la rencontre" class="btn-link"
+                                        invisible="not meeting_order_id"
+                                        help="Ajoute au devis les items liés aux choix faits plus haut (exposition, cérémonie, cendres...) qu'il n'a pas encore."/>
                             </group>
                         </group>
 

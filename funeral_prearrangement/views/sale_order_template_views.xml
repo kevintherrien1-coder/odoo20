@@ -9,6 +9,7 @@
                 <page string="Préarrangement" name="prearrangement">
                     <group>
                         <group>
+                            <field name="funeral_disposition_type"/>
                             <field name="is_prearrangement_offer"/>
                             <field name="prearrangement_user_id" invisible="not is_prearrangement_offer"
                                    widget="many2one_avatar_user"/>

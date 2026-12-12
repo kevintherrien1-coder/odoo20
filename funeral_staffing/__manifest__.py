@@ -1,6 +1,6 @@
 {
     'name': 'Planning du personnel et des véhicules',
-    'version': '20.0.1.3.1',
+    'version': '20.0.1.3.2',
     'category': 'Services',
     'summary': "Postes à combler par rôle sur les opérations du dossier, employés et véhicules sans conflit",
     'description': """
@@ -16,6 +16,8 @@ Planning du personnel et des véhicules
 - Transferts : bouton « Transfert complété » (état Complété, date et auteur),
   « Rouvrir », filtres « À faire » (aujourd'hui et jours passés) et « En retard ».
 - Menu « Tâches » : tâches de tous les dossiers, par assigné, pour les assigner.
+- « Tableau du jour » : tâches et opérations (transferts, cérémonies) en une liste,
+  une ligne par personne, postes à combler et retards.
     """,
     'author': 'Ofunero',
     'depends': ['funeral_project', 'hr', 'fleet', 'base_geolocalize'],
@@ -28,6 +30,7 @@ Planning du personnel et des véhicules
         'views/product_template_views.xml',
         'views/ofunero_room_booking_views.xml',
         'views/project_task_views.xml',
+        'views/ofunero_work_item_views.xml',
         'views/funeral_staffing_menus.xml',
     ],
     'installable': True,

@@ -6,3 +6,5 @@ access_ofunero_staff_need_sale,ofunero.staff.need.sale,ofunero.staff.need,sales_
 access_ofunero_shift_internal,ofunero.shift.internal,ofunero.shift,base.group_user,crud,
 access_fleet_vehicle_staffing,fleet.vehicle.staffing,fleet.vehicle,base.group_user,r,
 access_fleet_vehicle_model_category_staffing,fleet.vehicle.model.category.staffing,fleet.vehicle.model.category,base.group_user,r,
+access_ofunero_work_item_project_user,ofunero.work.item.project.user,ofunero.work.item,project.group_project_user,r,
+restrict_ofunero_work_item_company,ofunero.work.item.company,ofunero.work.item,,r,"[('company_id', 'in', company_ids + [False])]"

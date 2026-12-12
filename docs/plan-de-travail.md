@@ -183,6 +183,11 @@ On commite après chaque étape. Tests :
   assigné (assigner avec les avatars de la carte : Odoo ne glisse pas une carte entre colonnes
   d'un many2many), liste, calendrier des échéances ; filtres Aujourd'hui, Cette semaine,
   regroupement par dossier.
+- **Tableau du jour** (`funeral_staffing` 20.0.1.3.2, 12 décembre, OK de Kevin) : Opérations >
+  Tableau du jour, en premier. Modèle SQL en lecture seule `ofunero.work.item` : tâches ouvertes
+  des dossiers (une ligne par assigné) et opérations réservées (une ligne par poste d'employé,
+  postes à combler, transferts à part). Filtre Aujourd'hui par défaut ; un clic ouvre la tâche
+  ou l'opération, où on assigne.
 
 ### Reste à faire
 

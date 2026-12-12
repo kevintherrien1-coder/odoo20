@@ -576,7 +576,7 @@ class OfuneroTrustAccount(models.Model):
         if float_compare(self.estate_balance, 0.0, precision_rounding=self.currency_id.rounding) > 0:
             self._schedule_deadline(
                 self.env._("Réclamer le solde à la succession"), date,
-                self.env._("Solde impayé du contrat : %s.", self.estate_balance))
+                self.env._("Solde impayé du contrat : %s.", self.estate_balance), money=True)
         self.message_post(body=self.env._(
             "Contrat exécuté au décès le %(date)s. Retrait demandé : %(amount)s.", date=date, amount=claimed))
         return True
@@ -639,17 +639,29 @@ class OfuneroTrustAccount(models.Model):
     # Deadlines
     # ------------------------------------------------------------------
 
-    def _schedule_deadline(self, summary, date_deadline, note=''):
-        """Schedule a to-do once per summary, for the user in charge of the case."""
+    def _get_money_user(self):
+        """User who handles the money of the contract (deposits, refunds, unpaid sums).
+
+        The trust manager of the company when set, else the user in charge of the case.
+        """
+        manager = self.company_id.trust_manager_id
+        if manager and manager.active and not manager.share:
+            return manager
+        return self.case_id._get_alert_user(self.order_id.user_id, self.env.user)
+
+    def _schedule_deadline(self, summary, date_deadline, note='', money=False):
+        """Schedule a to-do once per summary: for the trust manager when it is about money,
+        else for the user in charge of the case."""
         self.ensure_one()
         if self.activity_ids.filtered(lambda act: act.summary == summary):
             return
+        user = self._get_money_user() if money else self.case_id._get_alert_user(self.order_id.user_id, self.env.user)
         self.activity_schedule(
             'mail.mail_activity_data_todo',
             date_deadline=date_deadline,
             summary=summary,
             note=note,
-            user_id=self.case_id._get_alert_user(self.order_id.user_id, self.env.user).id,
+            user_id=user.id,
         )
 
     def _check_deadlines(self):
@@ -658,11 +670,6 @@ class OfuneroTrustAccount(models.Model):
         for account in self:
             if account.state in ('closed',):
                 continue
-            if account.next_deposit_due and account.next_deposit_due <= soon:
-                account._schedule_deadline(
-                    self.env._("Déposer en fidéicommis"), account.next_deposit_due,
-                    self.env._("%s à déposer dans les 45 jours de la perception (art. 21).",
-                               account.amount_to_deposit))
             if account.copy_due_date and not account.copy_sent_date and account.state != 'resolved':
                 account._schedule_deadline(
                     self.env._("Transmettre la copie au tiers désigné"), account.copy_due_date,
@@ -679,12 +686,13 @@ class OfuneroTrustAccount(models.Model):
             if account.depositary_notice_due and not account.depositary_notice_date and account.depositary_notice_due < today:
                 account._schedule_deadline(
                     self.env._("Vérifier l'avis du dépositaire"), today,
-                    self.env._("Le dépositaire devait aviser l'acheteur du premier dépôt dans les 30 jours (art. 36)."))
+                    self.env._("Le dépositaire devait aviser l'acheteur du premier dépôt dans les 30 jours (art. 36)."),
+                    money=True)
             if account.refund_due_date and not account.refund_paid_date:
                 account._schedule_deadline(
                     self.env._("Rembourser l'acheteur"), account.refund_due_date,
                     self.env._("Remboursement de %s dans les 45 jours de la résolution (art. 18).",
-                               account.refund_amount))
+                               account.refund_amount), money=True)
 
     def _check_payment_default(self):
         for account in self.filtered(lambda acc: acc.state == 'active'):
@@ -695,7 +703,7 @@ class OfuneroTrustAccount(models.Model):
                     "Versement impayé depuis plus de %s jours : contrat en défaut de paiement.", grace))
                 account._schedule_deadline(
                     self.env._("Contrat en défaut de paiement"), fields.Date.context_today(account),
-                    self.env._("Relancer l'acheteur, puis modifier ou résoudre le contrat."))
+                    self.env._("Relancer l'acheteur, puis modifier ou résoudre le contrat."), money=True)
 
     @api.model
     def _cron_check_deadlines(self):
@@ -703,3 +711,16 @@ class OfuneroTrustAccount(models.Model):
         accounts._check_cooling_off_state()
         accounts._check_payment_default()
         accounts._check_deadlines()
+        accounts._check_deposit_reminders()
+
+    def _check_deposit_reminders(self):
+        """One reminder per depositary for the deposit slip to prepare, not one per contract.
+
+        Every collection must be deposited within 45 days (art. 21): the reminder comes
+        REMINDER_DAYS before the nearest deadline and gives the total to deposit.
+        """
+        soon = fields.Date.context_today(self) + timedelta(days=REMINDER_DAYS)
+        due = self.filtered(lambda acc: acc.state != 'closed' and acc.depositary_id
+                            and acc.next_deposit_due and acc.next_deposit_due <= soon)
+        for depositary, accounts in due.grouped('depositary_id').items():
+            depositary._schedule_deposit_reminder(accounts)

@@ -50,6 +50,7 @@
                             <field name="trust_retention_rate"/>
                             <field name="trust_default_days"/>
                             <field name="trust_depositary_id"/>
+                            <field name="trust_manager_id"/>
                         </group>
                     </group>
                 </page>

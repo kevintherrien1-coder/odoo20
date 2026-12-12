@@ -1,6 +1,6 @@
 {
     'name': 'Fidéicommis des préarrangements',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Sales/Sales',
     'summary': "Sommes en fidéicommis des contrats d'arrangements préalables (Québec)",
     'description': """

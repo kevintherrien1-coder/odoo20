@@ -13,6 +13,10 @@ class ResCompany(models.Model):
     trust_default_days = fields.Integer(
         string='Défaut de paiement après (jours)', default=60,
         help="Un versement impayé depuis ce nombre de jours met le contrat en défaut.")
+    trust_manager_id = fields.Many2one(
+        'res.users', string='Responsable du fidéicommis', domain="[('share', '=', False)]",
+        help="Reçoit les rappels d'argent du fidéicommis : bordereau de dépôt à préparer, "
+             "remboursement, défaut de paiement, solde à réclamer. Vide : le conseiller du dossier.")
     trust_depositary_id = fields.Many2one(
         'ofunero.trust.depositary', string='Dépositaire par défaut',
         domain="[('company_id', '=', id)]")

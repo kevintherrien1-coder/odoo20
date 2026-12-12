@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tools import BinaryBytes
 
 from odoo.addons.funeral_prearrangement.tests.common import PrearrangementCommon
@@ -236,9 +236,42 @@ class TestFuneralTrust(PrearrangementCommon):
         account._record_collection(1000, self.today - timedelta(days=40))
         self.env['ofunero.trust.account']._cron_check_deadlines()
         summaries = account.activity_ids.mapped('summary')
-        self.assertIn("Déposer en fidéicommis", summaries)
+        self.assertNotIn("Déposer en fidéicommis", summaries, "one reminder per depositary, not per contract")
         self.assertIn("Inscrire le contrat au registre", summaries)
         self.assertIn("Transmettre la copie au tiers désigné", summaries)
+
+    def test_one_deposit_reminder_per_depositary(self):
+        manager = new_test_user(self.env, login='trust_manager', groups='funeral_trust.group_trust_manager')
+        self.env.company.trust_manager_id = manager
+        first, second = self._contract(), self._contract()
+        first._record_collection(1000, self.today - timedelta(days=40))
+        second._record_collection(500, self.today - timedelta(days=38))
+        Account = self.env['ofunero.trust.account']
+        Account._cron_check_deadlines()
+        Account._cron_check_deadlines()  # idempotent
+        reminder = self.depositary.activity_ids.filtered(lambda act: act.summary == "Bordereau de dépôt à préparer")
+        self.assertEqual(len(reminder), 1)
+        self.assertEqual(reminder.user_id, manager)
+        self.assertEqual(reminder.date_deadline, self.today + timedelta(days=5))
+        self.assertIn("2 contrat(s)", str(reminder.note))
+        self.assertIn(self.depositary.currency_id.format(1350).replace('\xa0', '&nbsp;'), str(reminder.note))
+        self.depositary.action_create_deposit_batch()
+        self.assertFalse(self.depositary.activity_ids.filtered(lambda act: act.summary == "Bordereau de dépôt à préparer"))
+
+    def test_money_reminders_go_to_trust_manager(self):
+        manager = new_test_user(self.env, login='trust_manager2', groups='funeral_trust.group_trust_manager')
+        account = self._contract()
+        account._schedule_deadline("Rappel papier", self.today)
+        account._schedule_deadline("Rappel argent", self.today, money=True)
+        advisor = account.case_id._get_alert_user()
+        by_summary = {act.summary: act.user_id for act in account.activity_ids}
+        self.assertEqual(by_summary["Rappel argent"], advisor, "no manager set: the advisor")
+        self.env.company.trust_manager_id = manager
+        account._schedule_deadline("Autre rappel argent", self.today, money=True)
+        account._schedule_deadline("Autre rappel papier", self.today)
+        by_summary = {act.summary: act.user_id for act in account.activity_ids}
+        self.assertEqual(by_summary["Autre rappel argent"], manager)
+        self.assertEqual(by_summary["Autre rappel papier"], advisor)
 
     def test_payment_records_collection(self):
         journal = self.env['account.journal'].search(

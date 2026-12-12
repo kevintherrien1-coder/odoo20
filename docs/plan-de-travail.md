@@ -195,6 +195,10 @@ On commite après chaque étape. Tests :
 - **Alertes au conseiller du dossier** (12 décembre) : les activités automatiques (fleurs, rencontre,
   fidéicommis, préarrangement en ligne, signature, espace famille) vont au conseiller du dossier,
   sinon au vendeur du contrat ; l'admin en dernier recours (`_get_alert_user` dans `funeral_deceased`).
+- **Fidéicommis : responsable et bordereau** (12 décembre, OK de Kevin) : réglage « Responsable du
+  fidéicommis » (Société > Fidéicommis) qui reçoit les rappels d'argent ; un seul rappel « Bordereau de
+  dépôt à préparer » par dépositaire au lieu d'un par contrat (`funeral_trust` 20.0.1.1.0). Les rappels
+  hors dossier vont au Tableau du jour de leur seul utilisateur (`funeral_staffing` 20.0.1.3.5).
 
 ### Reste à faire
 

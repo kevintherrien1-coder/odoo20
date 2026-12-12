@@ -1,11 +1,12 @@
 from odoo import api, fields, models
+from odoo.tools import format_date
 
 
 class OfuneroTrustDepositary(models.Model):
     """Financial institution that holds the trust funds (art. 20 of the act)."""
     _name = 'ofunero.trust.depositary'
     _description = 'Dépositaire des fonds en fidéicommis'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name'
 
     name = fields.Char(string='Nom', required=True, tracking=True)
@@ -81,9 +82,33 @@ class OfuneroTrustDepositary(models.Model):
             'context': {'default_depositary_id': self.id},
         }
 
+    def _deposit_reminder_summary(self):
+        return self.env._("Bordereau de dépôt à préparer")
+
+    def _schedule_deposit_reminder(self, accounts):
+        """Keep one open reminder with the total to deposit and the nearest deadline."""
+        self.ensure_one()
+        deadline = min(accounts.mapped('next_deposit_due'))
+        note = self.env._(
+            "%(amount)s à déposer pour %(count)s contrat(s), au plus tard le %(date)s "
+            "(45 jours après chaque perception, art. 21). Bouton « Bordereau de dépôt » du dépositaire.",
+            amount=self.currency_id.format(sum(accounts.mapped('amount_to_deposit'))),
+            count=len(accounts), date=format_date(self.env, deadline))
+        reminder = self.activity_ids.filtered(lambda act: act.summary == self._deposit_reminder_summary())
+        if reminder:
+            reminder.write({'date_deadline': min(deadline, min(reminder.mapped('date_deadline'))), 'note': note})
+            return
+        self.activity_schedule(
+            'mail.mail_activity_data_todo', date_deadline=deadline,
+            summary=self._deposit_reminder_summary(), note=note,
+            user_id=accounts.sorted('next_deposit_due')[:1]._get_money_user().id)
+
     def action_create_deposit_batch(self):
         self.ensure_one()
         batch = self.env['ofunero.trust.batch']._create_deposit_batch(self)
+        # The slip is prepared: the reminder is done (the cron brings it back for new collections).
+        self.activity_ids.filtered(lambda act: act.summary == self._deposit_reminder_summary()).action_feedback(
+            feedback=self.env._("Bordereau %s créé.", batch.name))
         return batch._get_records_action()
 
     def action_create_withdrawal_batch(self):

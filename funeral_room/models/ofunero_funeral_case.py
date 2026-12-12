@@ -6,6 +6,48 @@ class OfuneroFuneralCase(models.Model):
 
     operation_ids = fields.One2many('ofunero.room.booking', 'case_id', string='Opérations')
     room_booking_count = fields.Integer(string='Nombre de réservations', compute='_compute_room_booking_count')
+    # Read from the ceremony in Services, so that there is one place to enter it; still
+    # editable for a case without a ceremony booked here (church, other funeral home).
+    funeral_date = fields.Datetime(compute='_compute_funeral_date_place', store=True, readonly=False)
+    funeral_place = fields.Char(compute='_compute_funeral_date_place', store=True, readonly=False)
+
+    def _get_ceremony(self):
+        self.ensure_one()
+        ceremonies = self.operation_ids.filtered(
+            lambda b: b.state != 'cancelled' and b.event_type == 'funeral' and b.date_start)
+        return ceremonies.sorted('date_start')[:1]
+
+    @api.depends('operation_ids.event_type', 'operation_ids.state', 'operation_ids.date_start',
+                 'operation_ids.location_id', 'operation_ids.room_id')
+    def _compute_funeral_date_place(self):
+        for case in self:
+            ceremony = case._get_ceremony()
+            if ceremony:
+                case.funeral_date = ceremony.date_start
+                case.funeral_place = ceremony.room_id.display_name or ceremony.location_id.name or case.funeral_place
+            else:
+                case.funeral_date = case.funeral_date
+                case.funeral_place = case.funeral_place
+
+    @api.model
+    def _cron_advance_stage(self):
+        """Move cases along with their operations, never backwards nor to Closed.
+
+        Arrangements -> Service once the first exposition or ceremony has started;
+        Service -> Disposition once the last one has ended.
+        """
+        now = fields.Datetime.now()
+        cases = self.search([('stage', 'in', ('arrangements', 'service'))])
+        for case in cases:
+            services = case.operation_ids.filtered(
+                lambda b: b.state != 'cancelled' and b.event_type in ('visitation', 'funeral') and b.date_start)
+            if not services:
+                continue
+            last_end = max(b.date_end or b.date_start for b in services)
+            if last_end <= now:
+                case.stage = 'disposition'
+            elif case.stage == 'arrangements' and min(services.mapped('date_start')) <= now:
+                case.stage = 'service'
 
     @api.depends('operation_ids.state', 'operation_ids.room_id')
     def _compute_room_booking_count(self):

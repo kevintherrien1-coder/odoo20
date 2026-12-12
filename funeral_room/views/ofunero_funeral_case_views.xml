@@ -7,9 +7,12 @@
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
                 <button name="action_view_room_calendar" type="object" class="oe_stat_button" icon="calendar_today">
-                    <field name="room_booking_count" widget="statinfo" string="Salles"/>
+                    <field name="room_booking_count" widget="statinfo" string="Salles réservées"/>
                 </button>
             </div>
+            <field name="funeral_date" position="attributes">
+                <attribute name="help">Reprise de la cérémonie de l'onglet Services. À saisir ici seulement si la cérémonie n'y est pas.</attribute>
+            </field>
             <page name="family" position="after">
                 <page name="services" string="Services">
                     <field name="operation_ids" context="{'default_case_id': id}">

@@ -1,6 +1,6 @@
 {
     'name': 'Réservation des salles',
-    'version': '20.0.4.1.0',
+    'version': '20.0.4.2.0',
     'category': 'Services',
     'summary': 'Réserver les salles du salon et annoncer les rassemblements sur l\'avis de décès',
     'description': """
@@ -20,6 +20,7 @@ fournisseurs livrent à un lieu, avec leurs frais et leur délai.
     'depends': ['funeral_deceased'],
     'data': [
         'security/ir.access.csv',
+        'data/ir_cron_data.xml',
         'views/ofunero_room_booking_views.xml',
         'views/ofunero_room_views.xml',
         'views/ofunero_delivery_service_views.xml',

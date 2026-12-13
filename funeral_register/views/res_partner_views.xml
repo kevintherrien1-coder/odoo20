@@ -11,6 +11,17 @@
         </field>
     </record>
 
+    <record id="view_partner_form_location" model="ir.ui.view">
+        <field name="name">res.partner.view.form.location.inherit.funeral.register</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="funeral_room.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="is_internal_location" position="after">
+                <field name="has_columbarium" invisible="not is_funeral_location"/>
+            </field>
+        </field>
+    </record>
+
     <record id="view_company_form" model="ir.ui.view">
         <field name="name">res.company.view.form.inherit.funeral.register</field>
         <field name="model">res.company</field>

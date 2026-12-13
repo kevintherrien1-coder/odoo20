@@ -97,7 +97,8 @@
                                 <tr><td>Date</td><td><span t-if="case.register_disposition_date" t-field="case.register_disposition_date"/><t t-else="">—</t></td></tr>
                             </t>
                             <t t-elif="case.register_disposition_mode == 'cremation'">
-                                <tr t-if="case.ashes_destination in ('columbarium', 'buried')"><td class="w-50">Cendres déposées au</td><td><t t-out="case.cemetery_id.name or '—'"/><t t-if="case.cemetery_id.street">, <t t-out="', '.join(filter(None, [case.cemetery_id.street, case.cemetery_id.city]))"/></t></td></tr>
+                                <t t-set="ashes_place" t-value="case.columbarium_id if case.ashes_destination == 'columbarium' else case.cemetery_id"/>
+                                <tr t-if="case.ashes_destination in ('columbarium', 'buried')"><td class="w-50"><t t-if="case.ashes_destination == 'columbarium'">Cendres déposées au columbarium</t><t t-else="">Cendres inhumées au cimetière</t></td><td><t t-out="ashes_place.name or '—'"/><t t-if="ashes_place.street">, <t t-out="', '.join(filter(None, [ashes_place.street, ashes_place.street2, ashes_place.city, ashes_place.zip]))"/></t></td></tr>
                                 <tr t-else=""><td class="w-50">Cendres remises à</td><td t-out="case.ashes_recipient_name or '—'"/></tr>
                                 <tr><td>Date</td><td><span t-if="case.ashes_date" t-field="case.ashes_date"/><t t-else="">—</t></td></tr>
                             </t>
@@ -107,6 +108,10 @@
                                 <tr><td>Date</td><td><span t-if="case.register_disposition_date" t-field="case.register_disposition_date"/><t t-else="">—</t></td></tr>
                             </t>
                         </table>
+
+                        <p class="small text-muted">
+                            Fin des services : <t t-if="case.register_services_end_date"><span t-field="case.register_services_end_date"/> ; à conserver jusqu'au <span t-field="case.register_keep_until"/>.</t><t t-else="">pas encore connue.</t>
+                        </p>
 
                         <h5>Sous-traitance <small class="text-muted">(art. 38)</small></h5>
                         <p t-if="not case.register_subcontract_ids" class="small">Aucune opération faite par l'entremise ou pour une autre entreprise.</p>

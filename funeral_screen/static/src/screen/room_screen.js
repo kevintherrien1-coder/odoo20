@@ -103,6 +103,11 @@ export class RoomScreen extends Interaction {
         setText(".o_funeral_screen_name", session?.name);
         setText(".o_funeral_screen_years", session?.years);
         this.setImage(".o_funeral_screen_portrait", session?.portrait_url);
+        setText(".o_funeral_screen_request_text", session?.request_text);
+        this.setImage(".o_funeral_screen_request_qr", session?.request_qr_url);
+        this.el
+            .querySelector(".o_funeral_screen_request")
+            .classList.toggle("d-none", !session?.request_qr_url);
         if (!session) {
             setText(".o_funeral_screen_caption", "");
             this.setImage(".o_funeral_screen_image", "");
@@ -129,6 +134,10 @@ export class RoomScreen extends Interaction {
         const slide = this.position ? slides[this.position - 1] : null;
         this.el.querySelector(".o_funeral_screen_welcome").classList.toggle("d-none", !!slide);
         this.el.querySelector(".o_funeral_screen_photo").classList.toggle("d-none", !slide);
+        // Smaller over the photos, so that it hides little of them.
+        this.el
+            .querySelector(".o_funeral_screen_request")
+            .classList.toggle("o_funeral_screen_request_small", !!slide);
         if (slide) {
             this.setImage(".o_funeral_screen_image", slide.url);
             this.el.querySelector(".o_funeral_screen_caption").textContent = slide.caption;

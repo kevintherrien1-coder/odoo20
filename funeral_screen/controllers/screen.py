@@ -4,6 +4,7 @@ Every answer is limited to the room of the key and to the booking its screen
 shows at this moment: outside of it, nothing about a deceased is served.
 """
 
+import hashlib
 from datetime import timedelta
 
 from werkzeug.exceptions import NotFound
@@ -12,6 +13,7 @@ from odoo import fields, http
 from odoo.http import request
 
 from odoo.addons.funeral_deceased.controllers.obituary import get_portrait_stream
+from odoo.addons.funeral_portal.models.ofunero_family_access_request import french_of
 
 # Keys are 43 characters: anything far from that is not looked up.
 TOKEN_MIN_LENGTH = 32
@@ -49,6 +51,7 @@ class RoomScreenController(http.Controller):
         base = '/ecran/%s' % token
         ends = booking.date_end + timedelta(minutes=booking.room_id.screen_after_minutes)
         years = [str(date.year) for date in (deceased.birth_date, deceased.death_date) if date]
+        request_url = self._get_request_url(booking)
         return {
             'ends_at': ends.isoformat() + 'Z',
             'heading': deceased.heading_label or request.env._("En souvenir de"),
@@ -59,7 +62,21 @@ class RoomScreenController(http.Controller):
                 'url': '%s/photo/%d?unique=%d' % (base, photo.id, int(photo.write_date.timestamp())),
                 'caption': photo.caption or '',
             } for photo in deceased.album_photo_ids],
+            # A new address of the request page changes the image's address too.
+            'request_qr_url': request_url and '%s/qr?v=%s' % (
+                base, hashlib.sha256(request_url.encode()).hexdigest()[:12]),
+            'request_text': request_url and request.env._(
+                "Vous avez des photos %s\u00a0? Balayez ce code.",
+                french_of(deceased.partner_id.first_name or deceased.deceased_name)),
         }
+
+    def _get_request_url(self, booking):
+        """Absolute address of the page where a relative asks to add photos,
+        or '' when the room does not show it. Never the key of the screen."""
+        deceased = booking.case_id
+        if not booking.room_id.screen_show_request_qr or not deceased._can_receive_access_requests():
+            return ''
+        return deceased.get_base_url() + deceased._get_access_request_path()
 
     @http.route('/ecran/<string:token>', type='http', auth='public', website=True, sitemap=False)
     def room_screen(self, token, **kwargs):
@@ -78,6 +95,17 @@ class RoomScreenController(http.Controller):
         booking = self._get_screen_booking(self._get_screen_room(token))
         session = self._prepare_screen_session(token, booking) if booking else None
         return self._set_private_headers(request.make_json_response({'session': session}))
+
+    @http.route('/ecran/<string:token>/qr', type='http', auth='public', sitemap=False)
+    def room_screen_request_qr(self, token, **kwargs):
+        booking = self._get_screen_booking(self._get_screen_room(token))
+        request_url = booking and self._get_request_url(booking)
+        if not request_url:
+            raise NotFound()
+        image = request.env['ir.actions.report'].barcode(
+            'QR', request_url, width=480, height=480, barLevel='M')
+        response = request.make_response(image, headers=[('Content-Type', 'image/png')])
+        return self._set_private_headers(response)
 
     @http.route('/ecran/<string:token>/photo/<int:photo_id>', type='http', auth='public', sitemap=False)
     def room_screen_photo(self, token, photo_id, **kwargs):

@@ -1,0 +1,15 @@
+[Unit]
+Description=Room screen: reloads Chromium when the page stops answering
+After=room-screen-kiosk.service
+StartLimitIntervalSec=0
+
+[Service]
+# The same user as the kiosk, so that it can restart Chromium without root.
+User=ecran
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ofunero-screen/watcher.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

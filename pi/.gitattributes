@@ -1,0 +1,2 @@
+# These files run on a Raspberry Pi: Windows line endings would break them.
+* text eol=lf

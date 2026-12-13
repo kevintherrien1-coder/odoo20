@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Turns a fresh Raspberry Pi OS Lite (64-bit) into a room screen.
+# Usage: sudo bash install.sh [https://site/ecran/KEY]
+# Can be run again to update; an existing ecran.txt is kept unless an address
+# is given.
+set -euo pipefail
+
+src=$(dirname "$(readlink -f "$0")")
+dest=/opt/ofunero-screen
+config=/boot/firmware/ecran.txt
+url=${1:-}
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Lancez avec sudo : sudo bash install.sh" >&2
+    exit 1
+fi
+if [[ $(systemctl get-default) == graphical.target ]]; then
+    echo "Ce script vise Raspberry Pi OS Lite (sans bureau)." >&2
+    exit 1
+fi
+if [[ -n $url && ! $url =~ ^https?:// ]]; then
+    echo "L'adresse doit commencer par https://" >&2
+    exit 1
+fi
+
+apt-get update
+apt-get install -y --no-install-recommends \
+    cage chromium python3-websocket fonts-dejavu-core
+
+id ecran >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin ecran
+usermod --append --groups video,render,input ecran
+
+install -d "$dest"
+install -m 755 "$src/kiosk.sh" "$src/watcher.py" "$dest/"
+install -m 644 "$src/waiting.html" "$dest/"
+install -m 644 "$src/room-screen-kiosk.service" "$src/room-screen-watcher.service" \
+    /etc/systemd/system/
+
+cat >/etc/pam.d/room-screen <<'EOF'
+auth     required pam_unix.so nullok
+account  required pam_unix.so
+session  required pam_unix.so
+session  required pam_systemd.so
+EOF
+
+# The hardware watchdog of the Pi restarts a frozen system.
+mkdir -p /etc/systemd/system.conf.d
+cat >/etc/systemd/system.conf.d/zz-room-screen-watchdog.conf <<'EOF'
+[Manager]
+RuntimeWatchdogSec=15s
+RebootWatchdogSec=2min
+EOF
+
+if [[ -n $url || ! -e $config ]]; then
+    cat >"$config" <<EOF
+# Adresse de l'écran : dans Odoo, fiche de la salle, « Écran de la salle ».
+# Une seule adresse, sur sa propre ligne, sans # devant.
+$url
+EOF
+fi
+
+systemctl daemon-reload
+systemctl disable getty@tty1.service
+systemctl enable room-screen-kiosk.service room-screen-watcher.service
+
+echo
+echo "Installation terminée. Redémarrez : sudo reboot"

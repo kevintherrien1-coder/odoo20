@@ -1,0 +1,31 @@
+[Unit]
+Description=Room screen: Chromium in kiosk mode
+After=systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service
+Wants=dbus.socket systemd-logind.service
+After=dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty0
+# Keep trying: a screen left on the console helps nobody.
+StartLimitIntervalSec=0
+
+[Service]
+User=ecran
+# A real session on tty1 gives cage its access to the screen.
+PAMName=room-screen
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+# -d: no window decorations; -s: Ctrl+Alt+F2 still reaches a console.
+ExecStart=/usr/bin/cage -d -s -- /opt/ofunero-screen/kiosk.sh
+ExecStartPost=+/usr/bin/chvt 1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

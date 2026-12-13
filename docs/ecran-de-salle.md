@@ -40,35 +40,70 @@ Utiliser le site en ligne. L'adresse affichée dans Odoo vient du paramètre `we
 
 ## Raspberry Pi
 
-D'après le tutoriel officiel
-[How to use a Raspberry Pi in kiosk mode](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/)
-(Raspberry Pi OS 64 bits, bureau labwc ; la page n'est pas datée). Raspberry Pi 3 ou plus
-récent.
+Le dossier `pi/room_screen/` transforme un Raspberry Pi OS **Lite** (sans bureau) en écran
+de salle : Chromium seul, en plein écran. **Pas encore essayé sur un vrai Pi.**
 
-1. Installer Raspberry Pi OS (64-bit) avec Raspberry Pi Imager, puis mettre à jour :
+| Appareil | Système à choisir | À savoir |
+|---|---|---|
+| Pi 2 B | Lite 32 bits | Pas de Wi-Fi intégré : câble réseau. Démarrage lent, bon pour les essais |
+| Pi 4 ou 5 | Lite 64 bits (ou 32 bits) | Recommandé en salon. Une carte 32 bits démarre aussi sur un Pi 4 |
 
-   ```
-   sudo apt update
-   sudo apt -y full-upgrade
-   ```
+### Installation
 
-2. Ouvrir le fichier de démarrage automatique :
+1. Avec Raspberry Pi Imager, écrire **Raspberry Pi OS Lite** sur la carte. Dans les réglages
+   d'Imager : nom de l'appareil (ex. `ecran-salon`), utilisateur et mot de passe, SSH
+   activé, Wi-Fi au besoin.
+2. Démarrer le Pi branché à l'écran et au réseau, puis copier le dossier depuis Windows :
 
-   ```
-   nano ~/.config/labwc/autostart
-   ```
-
-3. Y ajouter cette ligne, avec l'adresse de la salle, en gardant le `&` final :
-
-   ```
-   chromium "https://votre-site/ecran/CLE" --kiosk --noerrdialogs --disable-infobars --no-first-run --enable-features=OverlayScrollbar --start-maximized &
+   ```powershell
+   scp -r C:/Dev/custom-addons/odoo20/pi/room_screen UTILISATEUR@ecran-salon.local:
    ```
 
-4. Redémarrer avec `sudo reboot`.
+3. Se connecter au Pi (`ssh UTILISATEUR@ecran-salon.local`) et installer :
 
-Non couvert par ce tutoriel, à régler et à vérifier sur l'appareil avec
-`sudo raspi-config` : la connexion automatique au bureau et la désactivation de la mise en
-veille de l'écran (« Screen Blanking »).
+   ```
+   sudo bash room_screen/install.sh "https://votre-site/ecran/CLE"
+   sudo reboot
+   ```
+
+### Changer l'adresse
+
+Elle est dans `ecran.txt`, sur la partition de démarrage de la carte (visible depuis Windows
+quand on y insère la carte ; `/boot/firmware/ecran.txt` sur le Pi). Le changement est pris en
+compte en quelques secondes. Quiconque a la carte en main peut lire l'adresse.
+
+N'importe quelle adresse `https://` fonctionne : pratique pour essayer le Pi avant que le
+site soit en ligne. La surveillance de la page figée ne s'applique qu'aux adresses `/ecran/`.
+
+### Protections
+
+| Problème | Réaction |
+|---|---|
+| Pas de réseau au démarrage | Écran d'attente, puis la page dès que le serveur répond |
+| Adresse remplacée ou désactivée avant le démarrage | Écran « Adresse introuvable » |
+| Chromium plante | Relancé par le système après 5 secondes |
+| Page muette 3 minutes et serveur joignable | Rechargée ; au troisième silence, Chromium redémarre |
+| Chromium ne répond plus 3 minutes | Redémarré |
+| Système gelé | Le watchdog matériel redémarre le Pi |
+| Réseau perdu en cours de diaporama | Rien n'est rechargé : le diaporama continue |
+
+### Dépanner
+
+```
+systemctl status room-screen-kiosk room-screen-watcher
+journalctl -u room-screen-kiosk -u room-screen-watcher -b
+```
+
+Sur place, avec un clavier, `Ctrl+Alt+F2` ouvre une console.
+
+Accès à distance (facultatif), par Raspberry Pi Connect :
+
+```
+sudo apt install rpi-connect-lite
+loginctl enable-linger
+rpi-connect on
+rpi-connect signin
+```
 
 ## Tablette
 

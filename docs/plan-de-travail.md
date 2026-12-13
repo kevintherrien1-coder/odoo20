@@ -7,6 +7,12 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Carte SD de l'écran de salle** (12 décembre, choix de Kevin, qui remplace PiSignage) :
+  `pi/room_screen/` installe sur Raspberry Pi OS Lite un Chromium seul en kiosque, l'adresse lue
+  dans `ecran.txt`, un watchdog et une surveillance qui recharge la page muette (jamais sans
+  réseau). Essayé avec Chrome sur Windows, **pas sur un vrai Pi**. Étape 2 à faire : statut « En
+  ligne » et boutons « Recharger » / « Redémarrer » sur la fiche de la salle.
+
 - **Modèles de l'invitation de la famille** (12 décembre, choix de Kevin « Choix + heure et lieu
   du rendez-vous ») : le dossier garde l'heure et le lieu de la rencontre (`funeral_meeting`) ;
   « Inviter la famille » offre un « Modèle de courriel » (`funeral_portal`) ; le pont

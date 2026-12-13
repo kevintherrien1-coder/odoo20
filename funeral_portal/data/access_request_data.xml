@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Sent to each family manager (recipient given at sending). -->
+    <record id="mail_template_family_access_request" model="mail.template">
+        <field name="name">Portail famille : demande d'accès d'un proche</field>
+        <field name="model_id" ref="funeral_portal.model_ofunero_family_access_request"/>
+        <field name="subject">{{ object.full_name }} demande à ajouter des photos {{ object.of_deceased }}</field>
+        <field name="email_from">{{ object.env.company.email_formatted }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 14px;">
+    <p>Bonjour,</p>
+    <p>
+        <t t-out="object.full_name"/> (<t t-out="object.email"/>) aimerait ajouter des photos
+        <t t-out="object.of_deceased"/> dans l'espace famille.
+    </p>
+    <p t-if="object.message" style="white-space: pre-line;">« <t t-out="object.message"/> »</p>
+    <p>
+        Vous pouvez accepter ou refuser cette demande dans l'espace famille. Si vous acceptez,
+        cette personne recevra une invitation pour ajouter ses photos.
+    </p>
+    <p>
+        <a t-att-href="'%s/my/defunt/%d/demandes' % (object.get_base_url(), object.case_id.id)"
+           style="display: inline-block; padding: 10px 16px; color: #FFFFFF; background-color: #2F3E3A; border-radius: 8px; text-decoration: none;">
+            Voir la demande
+        </a>
+    </p>
+    <p><t t-out="object.env.company.name"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

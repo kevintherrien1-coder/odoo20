@@ -7,6 +7,16 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Photos par code QR à l'écran de salle** (13 décembre, plan validé par Kevin, choix
+  « Responsable de la famille ») : pendant une réservation, l'écran montre un code QR (case
+  « Code QR pour ajouter des photos » sur la salle). Le proche qui le balaie remplit un court
+  formulaire ; le responsable de la famille reçoit un courriel et accepte ou refuse dans l'Espace
+  famille (« Demandes pour ajouter des photos ») ; accepté, le proche est invité avec le rôle
+  « Aider » et ajoute ses photos. Le salon peut aussi répondre depuis le dossier (onglet Famille),
+  et reçoit une activité s'il n'y a aucun responsable. Seulement quand l'avis est publié.
+  Essayé dans le navigateur (écran et formulaire sur téléphone) ; **pas essayé avec un vrai
+  téléphone devant un vrai écran**. À relire par Kevin.
+
 - **Messages de sympathie dans l'espace famille** (13 décembre, demande de Kevin, choix
   « Lien mailto ») : le responsable voit le courriel de l'auteur, « Répondre par courriel » ouvre
   sa propre messagerie avec l'objet rempli (rien n'est envoyé par Odoo), et il peut masquer un

@@ -6,3 +6,4 @@ from . import test_family_obituary
 from . import test_family_portal
 from . import test_family_steps
 from . import test_family_approval
+from . import test_family_access_request

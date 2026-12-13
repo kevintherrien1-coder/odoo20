@@ -38,6 +38,39 @@
                 <button name="action_open_family_invite" type="object" string="Inviter la famille"
                         class="btn-primary mb-2" groups="base.group_partner_manager" invisible="not id"/>
             </xpath>
+            <xpath expr="//page[@name='family']//field[@name='family_member_ids']" position="after">
+                <group string="Demandes d'accès à l'espace famille" invisible="not id">
+                    <p class="text-muted" colspan="2">
+                        Un proche qui balaie le code QR de l'écran de la salle demande à ajouter ses photos.
+                        Le responsable de la famille accepte ou refuse dans l'espace famille ; vous pouvez
+                        aussi le faire ici.
+                    </p>
+                    <field name="access_request_url" widget="CopyClipboardChar" invisible="not access_request_url"/>
+                    <button name="action_renew_access_request_token" type="object" class="btn-secondary"
+                            string="Créer l'adresse" colspan="2" invisible="access_request_url"/>
+                    <button name="action_renew_access_request_token" type="object" class="btn-secondary"
+                            string="Nouveau code" colspan="2" invisible="not access_request_url"
+                            confirm="L'ancien code QR et l'ancienne adresse cesseront de fonctionner. Continuer?"/>
+                    <field name="access_request_ids" colspan="2" nolabel="1" invisible="not access_request_ids">
+                        <list create="0" delete="0" decoration-muted="state != 'pending'">
+                            <field name="create_date" string="Reçue le"/>
+                            <field name="full_name"/>
+                            <field name="email"/>
+                            <field name="relation"/>
+                            <field name="message" optional="show"/>
+                            <field name="state" widget="badge" decoration-warning="state == 'pending'"
+                                   decoration-success="state == 'accepted'"/>
+                            <field name="decided_by_id" optional="hide"/>
+                            <field name="decision_date" optional="hide"/>
+                            <button name="action_accept" type="object" string="Accepter" icon="fa-check"
+                                    invisible="state != 'pending'" groups="base.group_partner_manager"
+                                    confirm="Ajouter cette personne aux proches, avec le rôle « Contributeur », et lui envoyer une invitation?"/>
+                            <button name="action_refuse" type="object" string="Refuser" icon="fa-times"
+                                    invisible="state != 'pending'"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
             <xpath expr="//field[@name='family_member_ids']//field[@name='portal_role']" position="after">
                 <field name="portal_account_state" widget="badge" optional="show"
                        decoration-success="portal_account_state == 'active'"

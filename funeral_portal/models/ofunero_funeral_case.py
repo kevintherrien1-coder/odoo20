@@ -77,9 +77,11 @@ class OfuneroFuneralCase(models.Model):
         return self.access_request_token
 
     def _can_receive_access_requests(self):
-        """Relatives only ask once the obituary of the deceased is public."""
+        """Relatives ask once the person died, published obituary or not
+        (choice of Kevin): the page only shows the name, which the screen of
+        the room already shows."""
         self.ensure_one()
-        return bool(self.is_deceased and self.obituary_published)
+        return bool(self.is_deceased)
 
     def action_renew_access_request_token(self):
         """Give the request page a new address; the previous one stops working."""

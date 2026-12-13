@@ -194,3 +194,47 @@ class TestRoomScreen(HttpCase):
         user = new_test_user(self.env, login='screen_portal', groups='base.group_portal')
         with self.assertRaises(AccessError), mute_logger('odoo.addons.base.models.ir_access'):
             self.room.with_user(user).read(['screen_token'])
+
+    # The QR code of the request page
+
+    def _qr_status(self):
+        return self.url_open(self.url + '/qr').status_code
+
+    def test_qr_code_leads_to_the_request_page(self):
+        self.deceased.obituary_published = True
+        self._book(-10)
+        session = self._session()
+        self.assertIn('Jeanne', session['request_text'])
+        response = self.url_open(session['request_qr_url'])
+        self.assertEqual(response.headers['Content-Type'], 'image/png')
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        # The code holds the address of the request page, never the screen's key.
+        request_url = self.deceased.access_request_url
+        self.assertIn('/demande-acces/', request_url)
+        self.assertNotIn(self.room.screen_token, request_url)
+        self.assertNotIn(self.room.screen_token, session['request_qr_url'].split('/qr')[1])
+
+    def test_qr_code_only_during_a_booking(self):
+        self.deceased.obituary_published = True
+        self.assertEqual(self._qr_status(), 404)
+        booking = self._book(-10)
+        self.assertEqual(self._qr_status(), 200)
+        booking.state = 'cancelled'
+        self.assertEqual(self._qr_status(), 404)
+
+    def test_qr_code_follows_the_room_and_the_obituary(self):
+        self._book(-10)
+        self.assertEqual(self._qr_status(), 404)
+        self.assertFalse(self._session()['request_qr_url'])
+        self.deceased.obituary_published = True
+        self.room.screen_show_request_qr = False
+        self.assertEqual(self._qr_status(), 404)
+        self.assertFalse(self._session()['request_qr_url'])
+        self.assertFalse(self._session()['request_text'])
+
+    def test_new_request_address_changes_the_qr_code(self):
+        self.deceased.obituary_published = True
+        self._book(-10)
+        before = self._session()['request_qr_url']
+        self.deceased.action_renew_access_request_token()
+        self.assertNotEqual(self._session()['request_qr_url'], before)

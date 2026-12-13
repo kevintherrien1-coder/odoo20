@@ -26,6 +26,11 @@
                         <img class="o_funeral_screen_image" alt=""/>
                         <figcaption class="o_funeral_screen_caption"/>
                     </figure>
+                    <!-- Leads to the page where a relative asks to add photos. -->
+                    <div class="o_funeral_screen_request d-none">
+                        <img class="o_funeral_screen_request_qr" alt=""/>
+                        <p class="o_funeral_screen_request_text"/>
+                    </div>
                 </div>
                 <!-- For a tablet: a browser only goes full screen on a touch. -->
                 <button type="button" class="o_funeral_screen_fullscreen btn btn-sm btn-outline-light">

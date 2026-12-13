@@ -12,6 +12,7 @@
                         <field name="screen_token" invisible="1"/>
                         <field name="screen_before_minutes"/>
                         <field name="screen_after_minutes"/>
+                        <field name="screen_show_request_qr"/>
                     </group>
                     <group>
                         <p class="text-muted" colspan="2">

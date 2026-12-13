@@ -73,6 +73,61 @@
     font-size: 4vmin;
 }
 
+// The QR code of the request page, in a corner, readable from a phone.
+.o_funeral_screen_request {
+    position: absolute;
+    left: 3vmin;
+    bottom: 3vmin;
+    display: flex;
+    align-items: center;
+    gap: 2vmin;
+    text-align: left;
+}
+
+.o_funeral_screen_request_qr {
+    width: 22vmin;
+    height: 22vmin;
+    border-radius: 8px;
+    background: #fff;
+    image-rendering: pixelated;
+}
+
+.o_funeral_screen_request_text {
+    max-width: 24vmin;
+    margin: 0;
+    color: #C9D3CC;
+    font-size: 3vmin;
+}
+
+.o_funeral_screen_request_small {
+    opacity: 0.85;
+
+    .o_funeral_screen_request_qr {
+        width: 15vmin;
+        height: 15vmin;
+    }
+
+    .o_funeral_screen_request_text {
+        display: none;
+    }
+}
+
+// The welcome panel stays clear of the code.
+.o_funeral_screen:has(.o_funeral_screen_request:not(.d-none):not(.o_funeral_screen_request_small)) {
+    .o_funeral_screen_welcome {
+        padding-bottom: 26vmin;
+    }
+
+    .o_funeral_screen_portrait {
+        max-height: 40vh;
+    }
+}
+
+// The caption stays clear of the code.
+.o_funeral_screen:has(.o_funeral_screen_request:not(.d-none)) .o_funeral_screen_caption {
+    padding-inline: 20vmin;
+}
+
 // Hidden once the page fills the screen.
 .o_funeral_screen_fullscreen {
     position: absolute;

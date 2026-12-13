@@ -40,6 +40,12 @@ class OfuneroRoom(models.Model):
         self.ensure_one()
         self.screen_token = secrets.token_urlsafe(TOKEN_BYTES)
 
+    def _ensure_screen_token(self):
+        """Give an address to the rooms which have none."""
+        # sudo: called when a device is assigned to the room.
+        for room in self.sudo().filtered(lambda room: not room.screen_token):
+            room.action_generate_screen_token()
+
     def action_disable_screen(self):
         self.ensure_one()
         self.screen_token = False

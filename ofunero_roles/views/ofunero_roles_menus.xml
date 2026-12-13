@@ -93,6 +93,8 @@
               action="sale.product_template_action" sequence="15"/>
     <menuitem id="funeral_room.ofunero_room_menu" name="Salles" parent="menu_settings_root"
               action="funeral_room.ofunero_room_action" sequence="20"/>
+    <menuitem id="menu_settings_screens" name="Écrans" parent="menu_settings_root"
+              action="funeral_screen.ofunero_screen_action" sequence="22"/>
     <menuitem id="funeral_room.res_partner_menu_location" name="Lieux" parent="menu_settings_root"
               action="funeral_room.res_partner_action_location" sequence="25"/>
     <menuitem id="funeral_room.ofunero_delivery_service_menu" name="Dessertes des fleuristes" parent="menu_settings_root"

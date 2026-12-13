@@ -7,6 +7,9 @@ StartLimitIntervalSec=0
 # The same user as the kiosk, so that it can restart Chromium without root.
 User=ecran
 Environment=PYTHONUNBUFFERED=1
+# Holds the secret key of the device.
+StateDirectory=ofunero-screen
+StateDirectoryMode=0700
 ExecStart=/usr/bin/python3 /opt/ofunero-screen/watcher.py
 Restart=always
 RestartSec=5

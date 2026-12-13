@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Turns a fresh Raspberry Pi OS Lite (64-bit) into a room screen.
-# Usage: sudo bash install.sh [https://site/ecran/KEY]
+# Usage: sudo bash install.sh [https://site]
+# With the address of the Odoo site, the screen shows a code to pair it there.
+# A full page address is shown as it is.
 # Can be run again to update; an existing ecran.txt is kept unless an address
 # is given.
 set -euo pipefail
@@ -25,7 +27,7 @@ fi
 
 apt-get update
 apt-get install -y --no-install-recommends \
-    cage chromium python3-websocket fonts-dejavu-core
+    cage chromium python3-websocket fonts-dejavu-core sudo
 
 id ecran >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin ecran
 usermod --append --groups video,render,input ecran
@@ -43,6 +45,16 @@ session  required pam_unix.so
 session  required pam_systemd.so
 EOF
 
+# "Redémarrer" in Odoo: the watcher may restart the device, and nothing else.
+echo 'ecran ALL=(root) NOPASSWD: /usr/bin/systemctl reboot' >/etc/sudoers.d/room-screen
+chmod 440 /etc/sudoers.d/room-screen
+
+# A screen has no use for a mouse, and cage draws a cursor in the middle of it as
+# soon as a pointer exists (some keyboard receivers count as one).
+cat >/etc/udev/rules.d/99-room-screen-no-pointer.rules <<'EOF'
+SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+EOF
+
 # The hardware watchdog of the Pi restarts a frozen system.
 mkdir -p /etc/systemd/system.conf.d
 cat >/etc/systemd/system.conf.d/zz-room-screen-watchdog.conf <<'EOF'
@@ -53,7 +65,8 @@ EOF
 
 if [[ -n $url || ! -e $config ]]; then
     cat >"$config" <<EOF
-# Adresse de l'écran : dans Odoo, fiche de la salle, « Écran de la salle ».
+# Adresse du site Odoo (ex. https://monsalon.example) : l'écran affiche alors un
+# code à entrer dans Odoo. Une adresse complète de page est affichée telle quelle.
 # Une seule adresse, sur sa propre ligne, sans # devant.
 $url
 EOF

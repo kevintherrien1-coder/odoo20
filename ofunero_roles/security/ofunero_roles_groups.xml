@@ -34,6 +34,7 @@
             (4, ref('funeral_trust.group_trust_manager')),
             (4, ref('hr.group_hr_user')),
             (4, ref('fleet.fleet_group_user')),
+            (4, ref('funeral_screen.group_screen_manager')),
         ]"/>
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>

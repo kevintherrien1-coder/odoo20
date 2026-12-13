@@ -10,8 +10,10 @@ On commite après chaque étape. Tests :
 - **Carte SD de l'écran de salle** (12 décembre, choix de Kevin, qui remplace PiSignage) :
   `pi/room_screen/` installe sur Raspberry Pi OS Lite un Chromium seul en kiosque, l'adresse lue
   dans `ecran.txt`, un watchdog et une surveillance qui recharge la page muette (jamais sans
-  réseau). Essayé avec Chrome sur Windows, **pas sur un vrai Pi**. Étape 2 à faire : statut « En
-  ligne » et boutons « Recharger » / « Redémarrer » sur la fiche de la salle.
+  réseau). Essayé avec Chrome sur Windows ; sur un Pi 2 B, Kevin confirme que la page s'affiche. Étape 2 faite le même jour (plan validé par Kevin) : le Pi se jumelle par un code,
+  la salle se choisit dans Odoo (`ofunero.screen`), statut, « Recharger » et « Redémarrer ».
+  Essayé avec le Pi simulé et l'Odoo de développement ; **étape 2 pas essayée sur un vrai Pi**.
+  À relire par Kevin.
 
 - **Modèles de l'invitation de la famille** (12 décembre, choix de Kevin « Choix + heure et lieu
   du rendez-vous ») : le dossier garde l'heure et le lieu de la rencontre (`funeral_meeting`) ;

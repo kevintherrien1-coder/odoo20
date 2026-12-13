@@ -40,6 +40,7 @@ BLOCK_PATHS = {
     'digest': '/autres',
     'obituary': '/avis/proches',
     'messages': '/messages',
+    'requests': '/demandes',
 }
 # The questions of the invitation, one screen each.
 INVITE_STEPS = 3

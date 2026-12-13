@@ -1,6 +1,6 @@
 {
     'name': 'Écran de salle',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Website/Website',
     'summary': "Diaporama de l'album du défunt sur l'écran d'une salle réservée",
     'description': """

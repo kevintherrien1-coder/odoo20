@@ -25,9 +25,10 @@ if [[ -n $url && ! $url =~ ^https?:// ]]; then
     exit 1
 fi
 
+# Odoo gets its captures from Chromium; grim takes one by hand, on the Pi.
 apt-get update
 apt-get install -y --no-install-recommends \
-    cage chromium python3-websocket fonts-dejavu-core sudo
+    cage chromium python3-websocket fonts-dejavu-core sudo grim
 
 id ecran >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin ecran
 usermod --append --groups video,render,input ecran

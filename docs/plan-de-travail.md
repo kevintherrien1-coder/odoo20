@@ -14,6 +14,8 @@ On commite après chaque étape. Tests :
   la salle se choisit dans Odoo (`ofunero.screen`), statut, « Recharger » et « Redémarrer ».
   Essayé avec le Pi simulé et l'Odoo de développement ; sur le Pi 2 B, le programme à jour affiche une page sans
   curseur ; **jumelage pas essayé sur un vrai Pi**.
+  « Capture d'écran » sur la fiche de l'écran (12 déc.), essayée avec un Pi simulé seulement ;
+  la capture à la main (`grim`, installé par `install.sh`) fonctionne sur le Pi de Kevin.
   À relire par Kevin.
 
 - **Modèles de l'invitation de la famille** (12 décembre, choix de Kevin « Choix + heure et lieu

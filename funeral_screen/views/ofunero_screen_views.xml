@@ -28,6 +28,7 @@
             <form string="Écran" create="false">
                 <header>
                     <button name="action_reload" type="object" string="Recharger" class="btn-primary"/>
+                    <button name="action_screenshot" type="object" string="Capture d'écran"/>
                     <button name="action_reboot" type="object" string="Redémarrer"
                             confirm="Le Raspberry Pi va redémarrer : l'écran sera noir environ une minute. Continuer?"/>
                 </header>
@@ -50,8 +51,15 @@
                         </group>
                     </group>
                     <p class="text-muted">
-                        L'écran reçoit un changement ou une commande en moins d'une minute.
+                        L'écran reçoit un changement ou une commande en moins d'une minute. Actualisez
+                        ensuite la page pour voir la capture.
                     </p>
+                    <group string="Dernière capture" invisible="not screenshot">
+                        <group colspan="2">
+                            <field name="screenshot_date"/>
+                            <field name="screenshot" widget="image" options="{'size': [0, 360]}" nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
                 </sheet>
             </form>
         </field>

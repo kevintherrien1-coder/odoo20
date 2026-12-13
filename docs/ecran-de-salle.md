@@ -10,8 +10,13 @@ pendant la réservation de cette salle.
    adresse libre).
 3. En moins d'une minute, le Pi montre la salle.
 
-La fiche de l'écran donne son statut et offre « Recharger » et « Redémarrer ». Le Pi appelle
-Odoo toutes les 30 secondes : aucun port à ouvrir au salon.
+La fiche de l'écran donne son statut et offre « Recharger », « Capture d'écran » et
+« Redémarrer ». Le Pi appelle Odoo toutes les 30 secondes : aucun port à ouvrir au salon.
+
+« Capture d'écran » : le Pi photographie sa page à son prochain appel et l'envoie ; actualiser la
+fiche après moins d'une minute. Seule la dernière capture est gardée (elle peut montrer l'album
+d'un défunt), visible par l'équipe. C'est ce que le Pi envoie à la télé, pas ce que la télé
+affiche : une télé éteinte ou sur la mauvaise entrée ne paraît pas.
 
 | Statut | Sens |
 |---|---|
@@ -128,6 +133,18 @@ journalctl -u room-screen-kiosk -u room-screen-watcher -b
 ```
 
 Sur place, avec un clavier, `Ctrl+Alt+F2` ouvre une console.
+
+Capture d'écran à la main, sans Odoo (utile quand le Pi n'est pas jumelé) : sur le Pi,
+
+```
+sudo -u ecran XDG_RUNTIME_DIR=/run/user/$(id -u ecran) WAYLAND_DISPLAY=wayland-0 grim /tmp/capture.png
+```
+
+puis, depuis Windows :
+
+```powershell
+scp UTILISATEUR@ecran-salon.local:/tmp/capture.png .
+```
 
 Accès à distance (facultatif), par Raspberry Pi Connect :
 

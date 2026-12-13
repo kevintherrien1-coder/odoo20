@@ -40,6 +40,9 @@ DIRECT_RECHECK_SECONDS = 300
 REPORT_SILENT_SECONDS = 90
 STATE_DIRECTORY = '/var/lib/ofunero-screen'
 DEVICE_PATH = '/ecran/appareil'
+CAPTURE_PATH = '/ecran/appareil/capture'
+# Encoding a full screen takes a while on a slow Pi.
+CAPTURE_TIMEOUT_SECONDS = 30
 # What call_server answers for a site which is not Ofunero.
 DIRECT = 'direct'
 WEB_PREFIXES = ('https://', 'http://')
@@ -100,41 +103,54 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def call_server(base, key, page_state):
-    """Call Odoo at ``base``. Return its answer, ``DIRECT`` when the site is not
-    Ofunero, or None when it cannot be reached."""
-    address = urljoin(base, DEVICE_PATH)
-    body = json.dumps({'key': key, 'page': page_state}).encode()
+def _post(address, payload, timeout=10):
+    """POST ``payload`` as JSON, following redirects, and return the body."""
+    body = json.dumps(payload).encode()
     opener = urllib.request.build_opener(_NoRedirect)
-    for _hop in range(3):
+    for hop in range(3):
         request = urllib.request.Request(address, data=body, method='POST', headers={
             'Content-Type': 'application/json', 'User-Agent': 'ofunero-screen'})
         try:
-            with opener.open(request, timeout=10) as response:
-                content = response.read()
+            with opener.open(request, timeout=timeout) as response:
+                return response.read()
         except urllib.error.HTTPError as error:
             location = error.headers.get('Location')
-            if error.code in (301, 302, 303, 307, 308) and location:
-                address = urljoin(address, location)
-                continue
-            # Refused: not Ofunero. 408 and 429 only ask to try later.
-            refused = 400 <= error.code < 500 and error.code not in (408, 429)
-            return DIRECT if refused or error.code == 501 else None
-        except http.client.RemoteDisconnected:
-            # Some sites drop a POST instead of refusing it: when the page itself
-            # answers, this is not Ofunero.
-            return DIRECT if check_server(base) == 'ok' else None
-        except (OSError, ValueError, http.client.HTTPException):
-            return None
-        try:
-            answer = json.loads(content)
-        except ValueError:
-            return DIRECT
-        if not isinstance(answer, dict):
-            return DIRECT
-        if isinstance(answer.get('code'), str) or isinstance(answer.get('url'), str):
-            return answer
+            if hop == 2 or error.code not in (301, 302, 303, 307, 308) or not location:
+                raise
+            address = urljoin(address, location)
+
+
+def send_capture(base, key, image):
+    """Send the capture of the screen, ``image`` in base64, to Odoo."""
+    try:
+        _post(urljoin(base, CAPTURE_PATH), {'key': key, 'image': image}, CAPTURE_TIMEOUT_SECONDS)
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        print('Capture not sent (%s)' % type(error).__name__)
+
+
+def call_server(base, key, page_state):
+    """Call Odoo at ``base``. Return its answer, ``DIRECT`` when the site is not
+    Ofunero, or None when it cannot be reached."""
+    try:
+        content = _post(urljoin(base, DEVICE_PATH), {'key': key, 'page': page_state})
+    except urllib.error.HTTPError as error:
+        # Refused: not Ofunero. 408 and 429 only ask to try later.
+        refused = 400 <= error.code < 500 and error.code not in (408, 429)
+        return DIRECT if refused or error.code == 501 else None
+    except http.client.RemoteDisconnected:
+        # Some sites drop a POST instead of refusing it: when the page itself
+        # answers, this is not Ofunero.
+        return DIRECT if check_server(base) == 'ok' else None
+    except (OSError, ValueError, http.client.HTTPException):
         return None
+    try:
+        answer = json.loads(content)
+    except ValueError:
+        return DIRECT
+    if not isinstance(answer, dict):
+        return DIRECT
+    if isinstance(answer.get('code'), str) or isinstance(answer.get('url'), str):
+        return answer
     return None
 
 
@@ -187,6 +203,12 @@ class Browser:
     def navigate(self, url):
         self._call('Page.navigate', {'url': url})
 
+    def capture(self):
+        """Return what the page shows, as a JPEG picture in base64."""
+        result = self._call(
+            'Page.captureScreenshot', {'format': 'jpeg', 'quality': 70}, CAPTURE_TIMEOUT_SECONDS)
+        return result['data']
+
     def listen(self, seconds):
         """Read the events of the next ``seconds``."""
         if not self.socket:
@@ -202,11 +224,11 @@ class Browser:
             except websocket.WebSocketTimeoutException:
                 return
 
-    def _call(self, method, params=None):
+    def _call(self, method, params=None, timeout=10):
         self.last_id += 1
-        self.socket.settimeout(10)
+        self.socket.settimeout(timeout)
         self.socket.send(json.dumps({'id': self.last_id, 'method': method, 'params': params or {}}))
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             message = self._receive()
             if message.get('id') == self.last_id:
@@ -226,11 +248,13 @@ class Watcher:
     """Decides, at each tick, whether the page must be loaded again."""
 
     def __init__(self, read_url, check_server, restart, call_server=None, reboot=None,
-                 waiting_url=WAITING_URL, clock=time.monotonic, silence_seconds=SILENCE_SECONDS,
-                 hung_seconds=HUNG_SECONDS):
+                 send_capture=None, waiting_url=WAITING_URL, clock=time.monotonic,
+                 silence_seconds=SILENCE_SECONDS, hung_seconds=HUNG_SECONDS):
         self.browser = None
         self.call_server = call_server
         self.reboot = reboot
+        self.send_capture = send_capture
+        self.capture_asked = False
         # The Odoo site of ecran.txt, its last answer and the next call.
         self.server = None
         self.answer = None
@@ -260,6 +284,10 @@ class Watcher:
             self.browser.connect()
             page_url = self.browser.evaluate('location.href') or ''
             self._supervise(page_url, target, message, replace)
+            if self.capture_asked:
+                # Asked once: a capture which fails is not tried again.
+                self.capture_asked = False
+                self.send_capture(self.server, image=self.browser.capture())
         except Exception as error:  # the watcher outlives any failure of the browser
             print('Chromium does not answer (%s)' % type(error).__name__)
             self.browser.close()
@@ -309,6 +337,9 @@ class Watcher:
         elif command == 'reboot':
             print('Reboot asked from Odoo')
             self.reboot()
+        elif command == 'screenshot':
+            print('Capture asked from Odoo')
+            self.capture_asked = True
 
     def _page_state(self):
         if not self.loaded_url:
@@ -377,7 +408,8 @@ def main():
     key = read_key(os.environ.get('STATE_DIRECTORY', STATE_DIRECTORY))
     watcher = Watcher(
         read_url, check_server, restart_chromium,
-        call_server=partial(call_server, key=key), reboot=reboot_device)
+        call_server=partial(call_server, key=key), reboot=reboot_device,
+        send_capture=partial(send_capture, key=key))
     watcher.browser = Browser(DEVTOOLS_PORT, watcher.on_request)
     while True:
         watcher.tick()

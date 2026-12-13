@@ -40,6 +40,9 @@ class FakeBrowser:
         self.page_url = url
         self.visited.append(url)
 
+    def capture(self):
+        return 'picture of ' + self.page_url
+
 
 class TestReadUrl(unittest.TestCase):
 
@@ -167,10 +170,11 @@ class TestPairedDevice(unittest.TestCase):
         self.answer = {'code': '123456'}
         self.calls = []
         self.reboots = 0
+        self.captures = []
         self.browser = FakeBrowser()
         self.watcher = watcher.Watcher(
             lambda: SITE, lambda url: 'ok', self.fail, call_server=self._call,
-            reboot=self._count_reboot, clock=lambda: self.now)
+            reboot=self._count_reboot, send_capture=self._capture, clock=lambda: self.now)
         self.watcher.browser = self.browser
 
     def _call(self, base, page_state):
@@ -179,6 +183,9 @@ class TestPairedDevice(unittest.TestCase):
 
     def _count_reboot(self):
         self.reboots += 1
+
+    def _capture(self, base, image):
+        self.captures.append((base, image))
 
     def tick(self, after=30):
         self.now += after
@@ -231,6 +238,15 @@ class TestPairedDevice(unittest.TestCase):
         self.answer = {'url': '/ecran/key', 'command': 'reboot'}
         self.tick()
         self.assertEqual(self.reboots, 1)
+
+    def test_capture_is_sent_once(self):
+        self.answer = {'url': '/ecran/key', 'command': ''}
+        self.tick()
+        self.answer = {'url': '/ecran/key', 'command': 'screenshot'}
+        self.tick()
+        self.answer = {'url': '/ecran/key', 'command': ''}
+        self.tick()
+        self.assertEqual(self.captures, [(SITE, 'picture of %s/ecran/key' % SITE)])
 
     def test_reports_the_page(self):
         self.answer = {'url': '/ecran/key', 'command': ''}
@@ -295,6 +311,15 @@ class TestCallServer(unittest.TestCase):
     def test_server_which_drops_everything(self):
         self.page_status = 0
         self.assertIsNone(self.call(0))
+
+    def test_capture(self):
+        self.routes = {'/ecran/appareil/capture': (200, b'{"stored": true}', None)}
+        watcher.send_capture(self.base, KEY, 'abc')
+        self.assertEqual(self.received, [('/ecran/appareil/capture', {'key': KEY, 'image': 'abc'})])
+
+    def test_refused_capture_is_not_an_error(self):
+        self.routes = {}
+        watcher.send_capture(self.base, KEY, 'abc')
 
     def test_redirect_keeps_the_post(self):
         self.assertEqual(self.call(301, location='/moved'), {'code': '1'})

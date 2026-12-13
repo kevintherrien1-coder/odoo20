@@ -1,9 +1,11 @@
+import base64
 from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from odoo.addons.funeral_album.tests.common import picture
 from odoo.addons.funeral_screen.models import ofunero_screen
 
 KEY = 'k' * 43
@@ -117,6 +119,37 @@ class TestScreenDevice(HttpCase):
         screen = self._paired_screen(room_id=self.room.id)
         screen.unlink()
         self.assertEqual(list(self._call()), ['code'])
+
+    def _send_capture(self, image=None, key=KEY):
+        image = picture() if image is None else image
+        return self.url_open('/ecran/appareil/capture', json={
+            'key': key, 'image': base64.b64encode(image).decode()}).status_code
+
+    def test_capture_asked_by_the_team(self):
+        screen = self._paired_screen()
+        screen.with_user(self.employee).action_screenshot()
+        self.assertEqual(self._call()['command'], 'screenshot')
+        self.assertEqual(self._send_capture(), 200)
+        self.assertTrue(screen.screenshot)
+        self.assertTrue(screen.screenshot_date)
+        self.assertTrue(screen.with_user(self.employee).screenshot)
+
+    def test_capture_nobody_asked_for_is_refused(self):
+        screen = self._paired_screen()
+        self.assertEqual(self._send_capture(), 400)
+        screen.action_screenshot()
+        self.assertEqual(self._send_capture(key='o' * 43), 400)
+        self.assertEqual(self._send_capture(b'<svg/>'), 400)
+        oversized = b'\xff\xd8\xff' + bytes(ofunero_screen.MAX_SCREENSHOT_BYTES)
+        self.assertEqual(self._send_capture(oversized), 400)
+        screen.screenshot_requested = fields.Datetime.now() - timedelta(minutes=10)
+        self.assertEqual(self._send_capture(), 400)
+        self.assertFalse(screen.screenshot)
+
+    def test_capture_of_a_waiting_device_is_refused(self):
+        self._call()
+        self._screens().screenshot_requested = fields.Datetime.now()
+        self.assertEqual(self._send_capture(), 400)
 
     def test_access_rights(self):
         screen = self._paired_screen()

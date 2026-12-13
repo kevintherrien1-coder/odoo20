@@ -11,6 +11,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.binary import BinaryBytes
 
 # A device calls every 30 seconds.
 ONLINE_DELAY = timedelta(minutes=2)
@@ -20,6 +21,8 @@ COMMAND_LIFETIME = timedelta(minutes=5)
 PAIRING_LIFETIME = timedelta(hours=1)
 # Anybody can call as a new device: what they create is limited.
 MAX_PENDING_SCREENS = 50
+MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024
+JPEG_SIGNATURE = b'\xff\xd8\xff'
 PAGE_STATES = ('ok', 'silent', 'waiting')
 
 
@@ -44,9 +47,15 @@ class OfuneroScreen(models.Model):
         [('ok', 'Affichée'), ('silent', 'Figée'), ('waiting', 'En attente')],
         string='Page', readonly=True, copy=False)
     command = fields.Selection(
-        [('reload', 'Recharger'), ('reboot', 'Redémarrer')],
+        [('reload', 'Recharger'), ('reboot', 'Redémarrer'), ('screenshot', "Capture d'écran")],
         string='Commande en attente', readonly=True, copy=False)
     command_date = fields.Datetime(readonly=True, copy=False)
+    # Only the last capture is kept: it may show the album of a deceased.
+    screenshot = fields.Image(
+        string='Dernière capture', max_width=1280, max_height=1280, readonly=True, copy=False)
+    screenshot_date = fields.Datetime(string='Capture prise le', readonly=True, copy=False)
+    # A device may only send a capture which was asked for.
+    screenshot_requested = fields.Datetime(readonly=True, copy=False)
     status = fields.Selection(
         [('online', 'En ligne'), ('silent', 'Page figée'), ('offline', 'Hors ligne')],
         string='Statut', compute='_compute_status')
@@ -86,10 +95,17 @@ class OfuneroScreen(models.Model):
     def action_reboot(self):
         self._send_command('reboot')
 
+    def action_screenshot(self):
+        self._send_command('screenshot')
+
     def _send_command(self, command):
         self.check_access('read')
+        now = fields.Datetime.now()
+        values = {'command': command, 'command_date': now}
+        if command == 'screenshot':
+            values['screenshot_requested'] = now
         # sudo: the whole team may restart a screen, only some may configure it.
-        self.sudo().write({'command': command, 'command_date': fields.Datetime.now()})
+        self.sudo().write(values)
 
     def _get_address(self):
         """Return what the device shows: a path on this site for a room, a full
@@ -99,6 +115,26 @@ class OfuneroScreen(models.Model):
             token = self.room_id.screen_token
             return '/ecran/%s' % token if token else ''
         return self.url or ''
+
+    def _store_screenshot(self, key, image):
+        """Keep the capture sent by the device of ``key``, if one was asked."""
+        screen = self.search([
+            ('key_hash', '=', self._hash_key(key)),
+            ('state', '=', 'paired'),
+            ('screenshot_requested', '>=', fields.Datetime.now() - COMMAND_LIFETIME),
+        ], limit=1)
+        if not screen or len(image) > MAX_SCREENSHOT_BYTES or not image.startswith(JPEG_SIGNATURE):
+            return False
+        screen.write({
+            'screenshot': BinaryBytes(image),
+            'screenshot_date': fields.Datetime.now(),
+            'screenshot_requested': False,
+        })
+        return True
+
+    @api.model
+    def _hash_key(self, key):
+        return hashlib.sha256(key.encode()).hexdigest()
 
     def _new_pairing_code(self):
         while True:
@@ -110,7 +146,7 @@ class OfuneroScreen(models.Model):
     def _register_contact(self, key, page_state):
         """Note the call of the device of ``key`` and return what to answer."""
         now = fields.Datetime.now()
-        key_hash = hashlib.sha256(key.encode()).hexdigest()
+        key_hash = self._hash_key(key)
         screen = self.search([('key_hash', '=', key_hash)], limit=1)
         if not screen:
             self._remove_abandoned_screens()

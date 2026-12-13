@@ -142,7 +142,7 @@
                     <p class="text-muted">Photo, proches à nommer dans « laisse dans le deuil » et dons in memoriam. Le brouillon de l'avis se génère ensuite à partir de cette liste, dans l'onglet Avis du dossier.</p>
                     <group>
                         <group>
-                            <field name="image_1920" widget="image" class="oe_avatar" string="Photo"/>
+                            <field name="image_1920" widget="image_editor" class="oe_avatar" string="Photo"/>
                         </group>
                         <group>
                             <field name="donation_charity"/>

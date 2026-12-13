@@ -60,12 +60,6 @@ msgstr "Couleur"
 
 #. module: partner_image_editor
 #. odoo-javascript
-#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
-msgid "Crop and edit"
-msgstr "Recadrer et modifier"
-
-#. module: partner_image_editor
-#. odoo-javascript
 #: code:addons/partner_image_editor/static/src/image_editor/image_editor_dialog.js:0
 msgid "Diagonal"
 msgstr "Diagonale"
@@ -239,3 +233,45 @@ msgstr "Zoom avant"
 #: code:addons/partner_image_editor/static/src/image_editor/image_editor_dialog.xml:0
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Add a photo"
+msgstr "Ajouter une photo"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Choose another photo"
+msgstr "Choisir une autre photo"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Crop, rotate, change or remove the background"
+msgstr "Recadrer, pivoter, changer ou retirer le fond"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Remove"
+msgstr "Retirer"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Remove the photo"
+msgstr "Retirer la photo"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Replace"
+msgstr "Remplacer"
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Touch up"
+msgstr "Retoucher"

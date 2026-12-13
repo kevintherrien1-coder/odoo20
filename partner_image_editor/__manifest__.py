@@ -1,12 +1,13 @@
 {
     'name': "Éditeur de photo des contacts",
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Productivity',
     'summary': "Recadrer, mettre un fond et retirer l'arrière-plan de la photo d'un contact",
     'description': """
 Éditeur de photo des contacts
 =============================
-Ajoute un bouton d'édition sur la photo d'un contact :
+Remplace les petits boutons de la photo d'un contact par des actions
+libellées, toujours visibles (Retoucher, Remplacer, Retirer). Retoucher ouvre :
 
 - recadrage (ratios, rotation, retournement, zoom) ;
 - fond de couleur, dégradé ou image ;

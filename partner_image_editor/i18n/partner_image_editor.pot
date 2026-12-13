@@ -74,12 +74,6 @@ msgstr ""
 
 #. module: partner_image_editor
 #. odoo-javascript
-#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
-msgid "Crop and edit"
-msgstr ""
-
-#. module: partner_image_editor
-#. odoo-javascript
 #: code:addons/partner_image_editor/static/src/image_editor/image_editor_dialog.js:0
 msgid "Diagonal"
 msgstr ""
@@ -263,4 +257,46 @@ msgstr ""
 #. module: partner_image_editor
 #: model:ir.module.module,shortdesc:base.module_partner_image_editor
 msgid "Éditeur de photo des contacts"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Add a photo"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Choose another photo"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Crop, rotate, change or remove the background"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Remove the photo"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Replace"
+msgstr ""
+
+#. module: partner_image_editor
+#. odoo-javascript
+#: code:addons/partner_image_editor/static/src/image_editor/image_editor_field.xml:0
+msgid "Touch up"
 msgstr ""

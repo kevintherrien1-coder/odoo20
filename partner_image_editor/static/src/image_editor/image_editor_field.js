@@ -4,8 +4,9 @@ import { ContactImageField, contactImageField } from "@web/views/fields/contact_
 import { ImageEditorDialog } from "./image_editor_dialog";
 
 /**
- * Photo d'un contact avec un bouton d'édition (recadrage, fond, découpage).
- * Hérite de `contact_image` pour garder le rendu de la fiche contact.
+ * Photo d'un contact avec des actions libellées sous la photo : Retoucher
+ * (recadrage, fond, découpage), Remplacer et Retirer.
+ * Hérite de `contact_image` pour garder sa logique d'envoi et d'aperçu.
  */
 export class ImageEditorField extends ContactImageField {
     static template = "partner_image_editor.ImageEditorField";
@@ -13,10 +14,6 @@ export class ImageEditorField extends ContactImageField {
     setup() {
         super.setup();
         this.dialog = useService("dialog");
-    }
-
-    canEdit() {
-        return Boolean(this.containsValidImage);
     }
 
     onEdit() {

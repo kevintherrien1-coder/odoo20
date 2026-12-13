@@ -20,7 +20,7 @@ rencontre » passe le dossier à l'étape Arrangements et crée un seul rappel p
 ce qui reste à compléter (remplacé si la rencontre est terminée de nouveau). Une liste « à ne pas oublier » est tenue par le salon.
     """,
     'author': 'Ofunero',
-    'depends': ['funeral_family', 'funeral_room', 'funeral_trust'],
+    'depends': ['funeral_family', 'funeral_room', 'funeral_trust', 'partner_image_editor'],
     'data': [
         'security/ir.access.csv',
         'data/ofunero_meeting_item_data.xml',

@@ -1,17 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <t t-name="partner_image_editor.ImageEditorField" t-inherit="web.ContactImageField" t-inherit-mode="primary">
-        <xpath expr="//button[hasclass('o_clear_file_button')]" position="before">
-            <button
-                t-if="this.canEdit()"
-                class="o_partner_image_editor_button btn btn-secondary o_btn_circle"
-                data-tooltip="Crop and edit"
-                aria-label="Crop and edit"
-                t-on-click.prevent.stop="this.onEdit">
-                <i class="oi oi-fw" data-icon="crop"/>
-            </button>
-        </xpath>
+    <!--
+        Photo with labelled actions always visible under it (instead of the small
+        round icons that only appear on hover). Built on `ContactImageField`, so
+        the upload, clear and preview logic stays Odoo's.
+    -->
+    <t t-name="partner_image_editor.ImageEditorField">
+        <div class="o_image_editor_field d-inline-flex flex-column align-items-center gap-2">
+            <!-- No photo yet: one big, obvious target. -->
+            <FileUploader
+                t-if="!this.props.readonly and !this.containsValidImage"
+                acceptedFileExtensions="this.acceptedFileExtensions"
+                t-key="this.props.record.resId"
+                onUploaded.bind="this.onFileUploaded">
+                <t t-set-slot="toggler">
+                    <button type="button" class="o_image_editor_dropzone btn">
+                        <i class="oi oi-fw" data-icon="photo_camera" aria-hidden="true"/>
+                        <span>Add a photo</span>
+                    </button>
+                </t>
+            </FileUploader>
+            <img
+                t-else=""
+                loading="lazy"
+                t-att-class="this.imgClass + ' rounded'"
+                t-att-alt="this.imgAlt"
+                t-att-src="this.getUrl(this.props.previewImage or this.props.name)"
+                t-att-name="this.props.name"
+                t-att-height="this.props.height"
+                t-att-width="this.props.width"
+                t-att-style="this.sizeStyle"
+                t-on-error.stop="this.onLoadFailed"
+                t-att-data-tooltip-template="this.hasTooltip and this.tooltipAttributes.template"
+                t-att-data-tooltip-info="this.hasTooltip and this.tooltipAttributes.info"
+                t-att-data-tooltip-delay="this.hasTooltip and this.props.zoomDelay"/>
+
+            <div t-if="!this.props.readonly and this.containsValidImage" class="o_image_editor_actions">
+                <button
+                    type="button"
+                    class="btn btn-primary o_image_editor_action_edit"
+                    data-tooltip="Crop, rotate, change or remove the background"
+                    t-on-click.prevent.stop="this.onEdit">
+                    <i class="oi oi-fw" data-icon="tune" aria-hidden="true"/>
+                    <span>Touch up</span>
+                </button>
+                <div class="o_image_editor_actions_secondary">
+                    <FileUploader
+                        acceptedFileExtensions="this.acceptedFileExtensions"
+                        t-key="this.props.record.resId"
+                        onUploaded.bind="this.onFileUploaded">
+                        <t t-set-slot="toggler">
+                            <button type="button" class="btn btn-secondary o_image_editor_action_replace" data-tooltip="Choose another photo">
+                                <i class="oi oi-fw" data-icon="upload" aria-hidden="true"/>
+                                <span>Replace</span>
+                            </button>
+                        </t>
+                    </FileUploader>
+                    <button
+                        type="button"
+                        class="btn btn-secondary o_image_editor_action_remove"
+                        data-tooltip="Remove the photo"
+                        t-on-click="this.onFileRemove">
+                        <i class="oi oi-fw" data-icon="delete" aria-hidden="true"/>
+                        <span>Remove</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </t>
 
 </templates>

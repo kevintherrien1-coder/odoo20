@@ -14,7 +14,6 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._create_family_records()
-        cls.deceased.obituary_published = True
         cls.manager, cls.manager_member = cls._create_portal_relative('manon', 'manager')
         cls.helper, cls.helper_member = cls._create_portal_relative('carl', 'contributor')
         cls.Request = cls.env['ofunero.family.access.request']
@@ -41,14 +40,17 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
 
     # The public page
 
-    def test_page_needs_the_key_and_a_published_obituary(self):
+    def test_page_needs_the_key_and_a_death(self):
         self.assertEqual(self.url_open(self.url).status_code, 200)
         wrong = self.url[:-4] + 'abcd'
         self.assertEqual(self.url_open(wrong).status_code, 404)
         other = '/defunt/%d/demande-acces/%s' % (
             self.other_deceased.id, self.deceased.access_request_token)
         self.assertEqual(self.url_open(other).status_code, 404)
-        self.deceased.obituary_published = False
+        # Without a published obituary too.
+        self.assertFalse(self.deceased.obituary_published)
+        self.assertEqual(self.url_open(self.url).status_code, 200)
+        self.deceased.partner_id.death_date = False
         self.assertEqual(self.url_open(self.url).status_code, 404)
 
     def test_new_key_replaces_the_old_one(self):

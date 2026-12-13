@@ -13,7 +13,8 @@ On commite après chaque étape. Tests :
   formulaire ; le responsable de la famille reçoit un courriel et accepte ou refuse dans l'Espace
   famille (« Demandes pour ajouter des photos ») ; accepté, le proche est invité avec le rôle
   « Aider » et ajoute ses photos. Le salon peut aussi répondre depuis le dossier (onglet Famille),
-  et reçoit une activité s'il n'y a aucun responsable. Seulement quand l'avis est publié.
+  et reçoit une activité s'il n'y a aucun responsable. Le code s'affiche même si l'avis n'est
+  pas publié (choix de Kevin, même jour).
   Essayé dans le navigateur (écran et formulaire sur téléphone) ; **pas essayé avec un vrai
   téléphone devant un vrai écran**. À relire par Kevin.
 

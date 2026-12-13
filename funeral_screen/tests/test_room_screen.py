@@ -201,7 +201,6 @@ class TestRoomScreen(HttpCase):
         return self.url_open(self.url + '/qr').status_code
 
     def test_qr_code_leads_to_the_request_page(self):
-        self.deceased.obituary_published = True
         self._book(-10)
         session = self._session()
         self.assertIn('Jeanne', session['request_text'])
@@ -215,25 +214,24 @@ class TestRoomScreen(HttpCase):
         self.assertNotIn(self.room.screen_token, session['request_qr_url'].split('/qr')[1])
 
     def test_qr_code_only_during_a_booking(self):
-        self.deceased.obituary_published = True
         self.assertEqual(self._qr_status(), 404)
         booking = self._book(-10)
         self.assertEqual(self._qr_status(), 200)
         booking.state = 'cancelled'
         self.assertEqual(self._qr_status(), 404)
 
-    def test_qr_code_follows_the_room_and_the_obituary(self):
+    def test_qr_code_follows_the_room(self):
         self._book(-10)
-        self.assertEqual(self._qr_status(), 404)
-        self.assertFalse(self._session()['request_qr_url'])
-        self.deceased.obituary_published = True
+        # Shown without a published obituary.
+        self.assertFalse(self.deceased.obituary_published)
+        self.assertEqual(self._qr_status(), 200)
+        self.assertTrue(self._session()['request_qr_url'])
         self.room.screen_show_request_qr = False
         self.assertEqual(self._qr_status(), 404)
         self.assertFalse(self._session()['request_qr_url'])
         self.assertFalse(self._session()['request_text'])
 
     def test_new_request_address_changes_the_qr_code(self):
-        self.deceased.obituary_published = True
         self._book(-10)
         before = self._session()['request_qr_url']
         self.deceased.action_renew_access_request_token()

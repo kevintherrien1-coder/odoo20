@@ -53,7 +53,28 @@ chmod 440 /etc/sudoers.d/room-screen
 # soon as a pointer exists (some keyboard receivers count as one).
 cat >/etc/udev/rules.d/99-room-screen-no-pointer.rules <<'EOF'
 SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+SUBSYSTEM=="input", ENV{ID_INPUT_POINTINGSTICK}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
 EOF
+# Some devices still pass for a pointer (the HDMI remote control of the Pi can):
+# an empty cursor theme leaves nothing to draw, whatever they are.
+cursors=$dest/cursors/default/cursors
+install -d "$cursors"
+python3 - "$cursors/default" <<'EOF'
+import struct
+import sys
+
+# One transparent pixel in the Xcursor format: file header, table of contents,
+# then the image.
+IMAGE, SIZE = 0xfffd0002, 24
+with open(sys.argv[1], 'wb') as cursor:
+    cursor.write(struct.pack('<4sIII', b'Xcur', 16, 0x10000, 1))
+    cursor.write(struct.pack('<III', IMAGE, SIZE, 28))
+    cursor.write(struct.pack('<9I', 36, IMAGE, SIZE, 1, 1, 1, 0, 0, 0))
+    cursor.write(struct.pack('<I', 0))
+EOF
+for name in left_ptr arrow pointer hand1 hand2 text xterm wait watch progress left_ptr_watch; do
+    ln -sf default "$cursors/$name"
+done
 
 # The hardware watchdog of the Pi restarts a frozen system.
 mkdir -p /etc/systemd/system.conf.d

@@ -117,7 +117,13 @@ def call_server(base, key, page_state):
             if error.code in (301, 302, 303, 307, 308) and location:
                 address = urljoin(address, location)
                 continue
-            return DIRECT if error.code in (403, 404, 405, 501) else None
+            # Refused: not Ofunero. 408 and 429 only ask to try later.
+            refused = 400 <= error.code < 500 and error.code not in (408, 429)
+            return DIRECT if refused or error.code == 501 else None
+        except http.client.RemoteDisconnected:
+            # Some sites drop a POST instead of refusing it: when the page itself
+            # answers, this is not Ofunero.
+            return DIRECT if check_server(base) == 'ok' else None
         except (OSError, ValueError, http.client.HTTPException):
             return None
         try:

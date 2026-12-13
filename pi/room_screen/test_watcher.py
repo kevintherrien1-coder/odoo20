@@ -245,15 +245,25 @@ class TestCallServer(unittest.TestCase):
     def setUp(self):
         test = self
         self.received = []
+        self.page_status = 200
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
 
+            def do_GET(self):
+                if not test.page_status:
+                    return
+                self.send_response(test.page_status)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+
             def do_POST(self):
                 body = self.rfile.read(int(self.headers['Content-Length']))
                 status, content, location = test.routes.get(self.path, (404, b'', None))
                 test.received.append((self.path, json.loads(body)))
+                if not status:
+                    return
                 self.send_response(status)
                 if location:
                     self.send_header('Location', location)
@@ -278,6 +288,13 @@ class TestCallServer(unittest.TestCase):
         self.assertIsNone(self.call(503))
         self.assertEqual(self.call(404), watcher.DIRECT)
         self.assertEqual(self.call(200, b'<html></html>'), watcher.DIRECT)
+
+    def test_site_which_drops_the_post(self):
+        self.assertEqual(self.call(0), watcher.DIRECT)
+
+    def test_server_which_drops_everything(self):
+        self.page_status = 0
+        self.assertIsNone(self.call(0))
 
     def test_redirect_keeps_the_post(self):
         self.assertEqual(self.call(301, location='/moved'), {'code': '1'})

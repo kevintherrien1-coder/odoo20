@@ -69,7 +69,7 @@ Le site doit désigner une seule base (`dbfilter`) : le Pi n'est pas connecté e
 
 Le dossier `pi/room_screen/` transforme un Raspberry Pi OS **Lite** (sans bureau) en écran
 de salle : Chromium seul, en plein écran. Essayé sur un Pi 2 B (affichage d'une page) ; le
-reste des protections ne l'a pas encore été sur un vrai Pi. La souris est ignorée.
+reste des protections ne l'a pas encore été sur un vrai Pi. Le curseur est masqué.
 
 | Appareil | Système à choisir | À savoir |
 |---|---|---|

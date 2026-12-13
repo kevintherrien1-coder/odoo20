@@ -1,6 +1,6 @@
 {
     'name': 'Gestion des messages de sympathie',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Sales/CRM',
     'summary': 'Messages de sympathie publiés par les proches d’un défunt',
     'description': """
@@ -11,6 +11,7 @@ Un contact (res.partner) publie un message en hommage à un défunt
 
 - visibilité : public / famille uniquement / sans afficher mon nom ;
 - état de modération : brouillon / publié / rejeté ;
+- un message publié peut être masqué de l'avis public sans être retiré à la famille ;
 - bouton intelligent « Messages » sur la fiche du défunt.
     """,
     'author': 'Maison Aurore',

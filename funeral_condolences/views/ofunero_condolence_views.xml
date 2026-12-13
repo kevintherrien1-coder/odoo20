@@ -11,10 +11,11 @@
                 <field name="date"/>
                 <field name="case_id"/>
                 <field name="author_name"/>
-                <field name="author_email" optional="hide"/>
+                <field name="author_email" optional="show"/>
                 <field name="author_id" optional="hide"/>
                 <field name="relation" optional="show"/>
                 <field name="visibility"/>
+                <field name="obituary_hidden" optional="show"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -33,6 +34,10 @@
                             invisible="state not in ('draft', 'published')"/>
                     <button name="action_reset_to_draft" string="Remettre en brouillon"
                             type="object" invisible="state not in ('published', 'rejected')"/>
+                    <button name="action_hide_from_obituary" string="Masquer de l'avis" type="object"
+                            invisible="obituary_hidden or visibility == 'family'"/>
+                    <button name="action_show_on_obituary" string="Réafficher sur l'avis" type="object"
+                            invisible="not obituary_hidden"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,published,rejected"/>
                 </header>
@@ -49,6 +54,8 @@
                             <field name="relation"/>
                             <field name="visibility"/>
                             <field name="moderated_by" readonly="1"/>
+                            <field name="obituary_hidden" invisible="not obituary_hidden"/>
+                            <field name="obituary_hidden_by" invisible="not obituary_hidden"/>
                         </group>
                     </group>
                     <group string="Message">
@@ -74,6 +81,9 @@
                         domain="[('state', '=', 'published')]"/>
                 <filter name="state_rejected" string="Rejetés"
                         domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="obituary_hidden" string="Masqués de l'avis"
+                        domain="[('obituary_hidden', '=', True)]"/>
                 <group>
                     <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
                     <filter name="group_case" string="Dossier funéraire"

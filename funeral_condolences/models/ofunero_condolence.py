@@ -87,6 +87,19 @@ class OfuneroCondolence(models.Model):
         string='Modéré par',
         readonly=True,
     )
+    obituary_hidden = fields.Boolean(
+        string="Masqué de l'avis",
+        readonly=True,
+        copy=False,
+        help="Le message n'apparaît plus sur l'avis de décès public, "
+             "mais la famille le voit encore dans son espace.",
+    )
+    obituary_hidden_by = fields.Many2one(
+        'res.users',
+        string='Masqué par',
+        readonly=True,
+        copy=False,
+    )
 
     @api.depends('case_id.deceased_name', 'author_name')
     def _compute_name(self):
@@ -112,3 +125,9 @@ class OfuneroCondolence(models.Model):
     def action_reset_to_draft(self):
         self.ensure_one()
         self.write({'state': 'draft'})
+
+    def action_hide_from_obituary(self):
+        self.write({'obituary_hidden': True, 'obituary_hidden_by': self.env.uid})
+
+    def action_show_on_obituary(self):
+        self.write({'obituary_hidden': False, 'obituary_hidden_by': False})

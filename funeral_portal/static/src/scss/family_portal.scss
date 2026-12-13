@@ -634,3 +634,14 @@ $o-funeral-portal-missing-light: #FBEFE7;
         transition: background-color .15s, border-color .15s;
     }
 }
+
+.o_funeral_portal_condolence_email {
+    overflow-wrap: anywhere;
+}
+
+.o_funeral_portal_condolence_actions {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: 1rem;
+}

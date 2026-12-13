@@ -340,6 +340,32 @@ class OfuneroFamilyMember(models.Model):
         """Keep a trace of what the manager did on the deceased's contact."""
         self.case_id._message_log(body=escape(body), author_id=self.partner_id.id)
 
+    def _manager_set_condolence_hidden(self, condolence, hidden):
+        """Hide a message of sympathy from the public obituary, or show it again.
+
+        The family still reads it in its space.
+        """
+        self._check_manager()
+        if (condolence.case_id != self.case_id or condolence.state != 'published'
+                or condolence.visibility == 'family'):
+            raise UserError(self.env._("Ce message n'est pas sur l'avis de décès."))
+        if bool(hidden) == condolence.obituary_hidden:
+            return
+        # sudo: a portal user cannot write ofunero.condolence; the message is
+        # one of the manager's deceased (checked above) and only its
+        # visibility on the obituary changes.
+        if hidden:
+            condolence.sudo().action_hide_from_obituary()
+            body = self.env._(
+                "Portail famille : %(manager)s a masqué de l'avis le message de %(author)s.",
+                manager=self.partner_id.name, author=condolence.author_name)
+        else:
+            condolence.sudo().action_show_on_obituary()
+            body = self.env._(
+                "Portail famille : %(manager)s a réaffiché sur l'avis le message de %(author)s.",
+                manager=self.partner_id.name, author=condolence.author_name)
+        self._log_family_change(body)
+
     def _ask_funeral_home(self, summary, note):
         self.case_id.activity_schedule(
             'mail.mail_activity_data_todo',

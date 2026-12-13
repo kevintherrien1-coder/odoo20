@@ -1,11 +1,18 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 12 décembre 2026 (à lire en premier)
+## État au 13 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
+
+- **Messages de sympathie dans l'espace famille** (13 décembre, demande de Kevin, choix
+  « Lien mailto ») : le responsable voit le courriel de l'auteur, « Répondre par courriel » ouvre
+  sa propre messagerie avec l'objet rempli (rien n'est envoyé par Odoo), et il peut masquer un
+  message de l'avis de décès public (la famille le voit encore) ou le remettre ; le salon a les
+  mêmes boutons sur la fiche du message. Le formulaire public dit que le courriel n'est jamais
+  publié et peut servir à répondre. À relire par Kevin.
 
 - **Carte SD de l'écran de salle** (12 décembre, choix de Kevin, qui remplace PiSignage) :
   `pi/room_screen/` installe sur Raspberry Pi OS Lite un Chromium seul en kiosque, l'adresse lue

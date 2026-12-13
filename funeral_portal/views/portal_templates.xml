@@ -216,11 +216,33 @@
         <p class="mb-0">
             <strong t-out="condolence['author']"/>
             <span t-if="condolence['is_private']" class="badge text-bg-secondary ms-1">Pour la famille seulement</span>
+            <span t-if="condolence['is_hidden']" class="badge text-bg-warning ms-1">Masqué de l'avis</span>
             <br/>
             <span class="o_funeral_portal_muted">
                 <t t-if="condolence['relation']"><t t-out="condolence['relation']"/> · </t><t t-out="condolence['date']"/>
             </span>
+            <t t-if="condolence.get('author_email')">
+                <br/>
+                <span class="o_funeral_portal_muted o_funeral_portal_condolence_email" t-out="condolence['author_email']"/>
+            </t>
         </p>
+        <div t-if="condolence.get('reply_url') or condolence.get('can_hide')" class="o_funeral_portal_condolence_actions">
+            <a t-if="condolence.get('reply_url')" t-att-href="condolence['reply_url']"
+               class="o_funeral_portal_secondary">Répondre par courriel</a>
+            <form t-if="condolence.get('can_hide')" method="post"
+                  t-attf-action="#{family_url}/messages/#{condolence['id']}/avis">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input t-if="show_all" type="hidden" name="tous" value="1"/>
+                <input t-else="" type="hidden" name="n" t-att-value="index"/>
+                <t t-if="condolence['is_hidden']">
+                    <button type="submit" class="o_funeral_portal_link">Remettre sur l'avis de décès</button>
+                </t>
+                <t t-else="">
+                    <input type="hidden" name="masquer" value="1"/>
+                    <button type="submit" class="o_funeral_portal_link">Masquer de l'avis de décès</button>
+                </t>
+            </form>
+        </div>
     </template>
 
     <template id="portal_family_events" name="Espace famille : quand et où">

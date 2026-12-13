@@ -58,7 +58,11 @@
                             Adresse courriel <span class="o_funeral_req">*</span>
                         </label>
                         <input class="o_funeral_input" type="email" id="o_funeral_field_email" name="author_email"
-                               autocomplete="email" required="required" maxlength="254"/>
+                               autocomplete="email" required="required" maxlength="254"
+                               aria-describedby="o_funeral_email_help"/>
+                        <p class="o_funeral_small mb-0" id="o_funeral_email_help">
+                            Jamais publiée. La famille pourra s’en servir pour vous répondre.
+                        </p>
                     </div>
                     <div>
                         <label for="o_funeral_field_relation" class="o_funeral_label">

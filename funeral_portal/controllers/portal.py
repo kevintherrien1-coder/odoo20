@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from werkzeug.exceptions import NotFound
 
 from odoo import fields, http
@@ -37,6 +39,7 @@ BLOCK_PATHS = {
     'deceased': '/verifier',
     'digest': '/autres',
     'obituary': '/avis/proches',
+    'messages': '/messages',
 }
 # The questions of the invitation, one screen each.
 INVITE_STEPS = 3
@@ -192,23 +195,43 @@ class FamilyPortal(CustomerPortal):
         # sudo: a count of the moderated messages of the visitor's deceased.
         return request.env['ofunero.condolence'].sudo().search_count(self._get_condolence_domain(deceased))
 
-    def _get_family_condolences(self, deceased):
+    def _get_family_condolences(self, deceased, is_manager=False):
         # sudo: the moderated messages of the visitor's deceased, private ones
-        # included; the author's email is never exported.
+        # included; the author's email is exported to the family manager only,
+        # so that the family can answer (the public form says so).
         messages = request.env['ofunero.condolence'].sudo().search(
             self._get_condolence_domain(deceased), order='date desc, id desc', limit=MESSAGES_LIMIT)
         relation_labels = dict(messages._fields['relation']._description_selection(request.env))
         obituary = RoomBookingObituaryController()
-        return [{
-            'author': (
-                request.env._("Un proche") if message.visibility == 'anonymous'
-                else message.author_name
-            ),
-            'relation': relation_labels[message.relation] if message.relation not in (False, 'other') else '',
-            'date': format_date_fr(obituary._to_local(message.date)),
-            'message': message.message,
-            'is_private': message.visibility == 'family',
-        } for message in messages]
+        condolences = []
+        for message in messages:
+            values = {
+                'id': message.id,
+                'author': (
+                    request.env._("Un proche") if message.visibility == 'anonymous'
+                    else message.author_name
+                ),
+                'relation': relation_labels[message.relation] if message.relation not in (False, 'other') else '',
+                'date': format_date_fr(obituary._to_local(message.date)),
+                'message': message.message,
+                'is_private': message.visibility == 'family',
+                'is_hidden': message.visibility != 'family' and message.obituary_hidden,
+            }
+            if is_manager:
+                values.update({
+                    'author_email': message.author_email or '',
+                    'reply_url': self._get_condolence_reply_url(message),
+                    'can_hide': message.visibility != 'family',
+                })
+            condolences.append(values)
+        return condolences
+
+    def _get_condolence_reply_url(self, message):
+        """A mailto link that opens the family's own mail, ready to answer."""
+        if not message.author_email:
+            return ''
+        subject = request.env._("Merci pour votre message pour %s", message.case_id.deceased_name)
+        return 'mailto:%s?subject=%s' % (quote(message.author_email, safe='@'), quote(subject))
 
     def _get_role_labels(self):
         """The roles, in the words of the family space."""
@@ -328,7 +351,8 @@ class FamilyPortal(CustomerPortal):
         """The messages of sympathy, one per screen; all on one page on request."""
         member = self._get_family_member(case_id)
         values = self._prepare_family_screen_values(member, back_path='')
-        condolences = self._get_family_condolences(member.case_id)
+        condolences = self._get_family_condolences(
+            member.case_id, is_manager=values['is_manager'] and not values['is_staff_preview'])
         index = int(n) - 1 if n.isdecimal() else 0
         index = max(0, min(index, len(condolences) - 1))
         values.update({
@@ -338,6 +362,31 @@ class FamilyPortal(CustomerPortal):
             'condolence': condolences[index] if condolences else None,
         })
         return self._render_screen('funeral_portal.portal_family_messages', values)
+
+    @http.route('/my/defunt/<int:case_id>/messages/<int:condolence_id>/avis', type='http',
+                auth='user', website=True, methods=['POST'], sitemap=False)
+    def family_hide_condolence(self, case_id, condolence_id, masquer='', n='', tous='', **kwargs):
+        """The family manager hides a message from the public obituary, or shows it again."""
+        member = self._get_family_member(case_id, manager=True)
+        # sudo: searched among the messages of the manager's own deceased.
+        condolence = request.env['ofunero.condolence'].sudo().search([
+            ('id', '=', condolence_id), ('case_id', '=', member.case_id.id),
+        ] + self._get_condolence_domain(member.case_id))
+        if not condolence:
+            raise NotFound()
+        hidden = bool(masquer)
+
+        def change():
+            member._manager_set_condolence_hidden(condolence, hidden)
+            if hidden:
+                return 'success', request.env._(
+                    "Le message n'est plus sur l'avis de décès. Vous le voyez encore ici.")
+            return 'success', request.env._("Le message est de retour sur l'avis de décès.")
+
+        self._apply_family_change(member, change, block='messages')
+        # Back on the same message.
+        query = '?tous=1' if tous else ('?n=%s' % n if n.isdecimal() else '')
+        return request.redirect('/my/defunt/%d/messages%s' % (member.case_id.id, query))
 
     @http.route('/my/defunt/<int:case_id>/quand', type='http', auth='user', website=True, sitemap=False)
     def family_events(self, case_id, **kwargs):

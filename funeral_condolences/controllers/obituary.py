@@ -41,12 +41,13 @@ class CondolenceObituaryController(DeceasedObituaryController):
 
     def _get_obituary_condolences(self, case):
         # sudo: ofunero.condolence is not readable by the public user; only
-        # the published, non-private messages of a published obituary are
+        # the published, non-private, non-hidden messages of a published obituary are
         # read, and only the values below are exported to the page.
         messages = request.env['ofunero.condolence'].sudo().search([
             ('case_id', '=', case.id),
             ('state', '=', 'published'),
             ('visibility', 'in', ('public', 'anonymous')),
+            ('obituary_hidden', '=', False),
         ], order='date desc, id desc')
         relation_labels = dict(self._get_relation_selection())
         result = []

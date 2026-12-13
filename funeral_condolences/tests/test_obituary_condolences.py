@@ -175,3 +175,21 @@ class TestObituaryCondolences(HttpCase):
         self.assertIn('Un proche', text)
         self.assertNotIn('Message famille publié', text)
         self.assertNotIn('Message en brouillon', text)
+
+    def test_hidden_message_leaves_the_page(self):
+        message = self.Message.create({
+            'case_id': self.deceased.id,
+            'author_name': 'Auteur Masqué',
+            'message': 'Message à masquer',
+            'state': 'published',
+        })
+        message.action_hide_from_obituary()
+        self.assertRecordValues(message, [{'obituary_hidden': True, 'obituary_hidden_by': self.env.uid}])
+        self.assertNotIn('Message à masquer', self.url_open(self.deceased.get_obituary_url()).text)
+        message.action_show_on_obituary()
+        self.assertFalse(message.obituary_hidden_by)
+        self.assertIn('Message à masquer', self.url_open(self.deceased.get_obituary_url()).text)
+
+    def test_form_tells_the_email_may_be_used_by_the_family(self):
+        text = self.url_open(self.deceased.get_obituary_url()).text
+        self.assertIn('La famille pourra s’en servir pour vous répondre.', text)

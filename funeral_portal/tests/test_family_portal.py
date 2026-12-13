@@ -95,6 +95,69 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         # Out of range: the nearest message.
         self.assertIn('Message 2 sur 2', self.url_open(self.url + '/messages?n=9').text)
 
+    # Messages of sympathy, for the family manager
+
+    def _condolence(self, text):
+        return self.env['ofunero.condolence'].search([
+            ('case_id', '=', self.deceased.id), ('message', '=', text)])
+
+    def test_manager_sees_email_and_can_reply(self):
+        self._login(self.manager)
+        page = self.url_open(self.url + '/messages?tous=1').text
+        self.assertIn('voisine@example.com', page)
+        self.assertIn('mailto:voisine@example.com?subject=Merci%20pour%20votre%20message', page)
+        self.assertIn('/messages/%d/avis' % self._condolence('Message public').id, page)
+        self.assertIn('Masquer de l', page)
+
+    def test_reader_sees_no_email_nor_actions(self):
+        self._login(self.reader)
+        page = self.url_open(self.url + '/messages?tous=1').text
+        self.assertNotIn('voisine@example.com', page)
+        self.assertNotIn('mailto:', page)
+        self.assertNotIn('/avis"', page)
+        message = self._condolence('Message public')
+        response = self._post('/messages/%d/avis' % message.id, masquer='1')
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(message.obituary_hidden)
+
+    def test_manager_hides_and_shows_a_message(self):
+        self._login(self.manager)
+        message = self._condolence('Message public')
+        response = self._post('/messages/%d/avis' % message.id, masquer='1', n='1')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.url.endswith(self.url + '/messages?n=1'))
+        self.assertIn('plus sur l', response.text)
+        self.assertTrue(message.obituary_hidden)
+        self.assertEqual(message.obituary_hidden_by, self.manager)
+        self.assertTrue(any('masqué de l' in body for body in self.deceased.message_ids.mapped('body')))
+        # The family still reads it.
+        self.assertIn('Message public', self.url_open(self.url + '/messages?tous=1').text)
+        self._post('/messages/%d/avis' % message.id)
+        self.assertFalse(message.obituary_hidden)
+
+    def test_family_only_or_pending_message_cannot_be_hidden(self):
+        self._login(self.manager)
+        for text, status in (('Message pour la famille', 200), ('Message en attente', 404)):
+            with self.subTest(text=text):
+                message = self._condolence(text)
+                response = self._post('/messages/%d/avis' % message.id, masquer='1')
+                self.assertEqual(response.status_code, status)
+                self.assertFalse(message.obituary_hidden)
+
+    def test_manager_cannot_hide_another_family_message(self):
+        other = self.env['ofunero.condolence'].create({
+            'case_id': self.other_deceased.id, 'author_name': 'Autre', 'message': 'Autre famille',
+            'state': 'published',
+        })
+        self._login(self.manager)
+        response = self._post('/messages/%d/avis' % other.id, masquer='1')
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(other.obituary_hidden)
+        url = '/my/defunt/%d/messages/%d/avis' % (self.other_deceased.id, other.id)
+        response = self.url_open(url, data={'csrf_token': self.csrf_token(), 'masquer': '1'})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(other.obituary_hidden)
+
     def test_reader_cannot_manage_access(self):
         self._login(self.reader)
         page = self.url_open(self.url).text

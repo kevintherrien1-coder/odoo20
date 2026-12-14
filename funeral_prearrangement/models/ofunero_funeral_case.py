@@ -70,6 +70,42 @@ class OfuneroFuneralCase(models.Model):
         })
 
     @api.model
+    def _get_request_contact(self, vals, case_type=None):
+        """Return the contact of a public request: the existing one, or a new one.
+
+        A contact is reused only when it is the single living person with the
+        same email, first and last names (and birth date, when both have one),
+        so that a request never lands on someone else. Its known values are
+        kept: a public form only fills what is missing. With ``case_type``, the
+        contact becomes the person of a case: one whose case is of another
+        type is not reused (a person has a single case).
+        """
+        values = {key: vals[key] for key in REQUEST_PARTNER_FIELDS if vals.get(key)}
+        Partner = self.env['res.partner']
+        if values.get('email') and values.get('first_name') and values.get('last_name'):
+            contacts = Partner.search([
+                ('email_normalized', '=', values['email']),
+                ('first_name', '=ilike', values['first_name']),
+                ('last_name', '=ilike', values['last_name']),
+                ('is_company', '=', False),
+                ('is_deceased', '=', False),
+            ], limit=2)
+            birth_date = values.get('birth_date')
+            if birth_date:
+                contacts = contacts.filtered(
+                    lambda contact: not contact.birth_date or contact.birth_date == birth_date)
+            if case_type and contacts:
+                other_cases = self.with_context(active_test=False).search([
+                    ('partner_id', 'in', contacts.ids), ('case_type', '!=', case_type)])
+                contacts -= other_cases.partner_id
+            if len(contacts) == 1:
+                missing = {key: value for key, value in values.items() if not contacts[key]}
+                if missing:
+                    contacts.write(missing)
+                return contacts
+        return Partner.create(values)
+
+    @api.model
     def _create_prearrangement_request(self, template, options, beneficiary_vals, buyer_vals=None, wishes=''):
         """Record a pre-arrangement request made on the website.
 
@@ -90,22 +126,23 @@ class OfuneroFuneralCase(models.Model):
         if options - allowed_options:
             raise UserError(self.env._("Option invalide."))
 
-        Partner = self.env['res.partner']
+        beneficiary = self._get_request_contact(beneficiary_vals, case_type='prearrangement')
+        buyer = self._get_request_contact(buyer_vals) if buyer_vals else beneficiary
 
-        def partner_values(vals):
-            return {key: vals[key] for key in REQUEST_PARTNER_FIELDS if vals.get(key)}
-
-        beneficiary = Partner.create(partner_values(beneficiary_vals))
-        buyer = Partner.create(partner_values(buyer_vals)) if buyer_vals else beneficiary
-
-        case = self.create({
-            'partner_id': beneficiary.id,
-            'responsible_partner_id': buyer.id,
-            'case_type': 'prearrangement',
-            'prearrangement_wishes': wishes or False,
-            'user_id': template.prearrangement_user_id.id or self.env.ref('base.user_admin').id,
-            'company_id': template.company_id.id or self.env.company.id,
-        })
+        # A person has a single case: a new request of the same person goes in it.
+        case = self.with_context(active_test=False).search([('partner_id', '=', beneficiary.id)], limit=1)
+        if case:
+            if wishes:
+                case.message_post(body=self.env._("Volontés exprimées dans la demande en ligne : %s", wishes))
+        else:
+            case = self.create({
+                'partner_id': beneficiary.id,
+                'responsible_partner_id': buyer.id,
+                'case_type': 'prearrangement',
+                'prearrangement_wishes': wishes or False,
+                'user_id': template.prearrangement_user_id.id or self.env.ref('base.user_admin').id,
+                'company_id': template.company_id.id or self.env.company.id,
+            })
         order = self.env['sale.order'].create({
             'partner_id': buyer.id,
             'case_id': case.id,

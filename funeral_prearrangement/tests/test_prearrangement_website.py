@@ -78,3 +78,40 @@ class TestPrearrangementWebsite(HttpCase):
         self.assertFalse(self._cases())
         self.assertEqual(self._post(self.hidden).status_code, 404)
         self.assertFalse(self._cases())
+
+    def test_request_reuses_existing_contact(self):
+        contact = self.env['res.partner'].create({
+            'first_name': 'Gaston', 'last_name': 'Zéphyrin', 'email': 'Gaston@Example.com',
+            'phone': '819 555-0100'})
+        self._post(self.template)
+        self._post(self.template, beneficiary_first_name='GASTON', beneficiary_street='12 rue des Pins')
+        # A person has a single case: the second request adds a quotation to it.
+        case = self._cases()
+        self.assertEqual(len(case), 1)
+        self.assertEqual(case.partner_id, contact)
+        self.assertEqual(case.responsible_partner_id, contact)
+        self.assertEqual(len(case.sudo().sale_order_ids), 2)
+        # Known values are kept, missing ones are filled.
+        self.assertEqual(contact.phone, '819 555-0100')
+        self.assertEqual(contact.street, '12 rue des Pins')
+        self.assertEqual(str(contact.birth_date), '1949-07-14')
+
+    def test_request_never_lands_on_another_person(self):
+        homonym = self.env['res.partner'].create({
+            'first_name': 'Gaston', 'last_name': 'Zéphyrin', 'email': 'gaston@example.com',
+            'birth_date': '1950-01-01'})
+        other = self.env['res.partner'].create({
+            'first_name': 'Rita', 'last_name': 'Zéphyrin', 'email': 'gaston@example.com'})
+        self._post(self.template)
+        case = self._cases()
+        self.assertEqual(len(case), 1)
+        self.assertNotIn(case.partner_id, homonym | other)
+
+    def test_request_never_lands_on_an_at_need_case(self):
+        contact = self.env['res.partner'].create({
+            'first_name': 'Gaston', 'last_name': 'Zéphyrin', 'email': 'gaston@example.com'})
+        self.env['ofunero.funeral.case'].create({'partner_id': contact.id, 'case_type': 'at_need'})
+        self._post(self.template)
+        case = self._cases().filtered(lambda case: case.case_type == 'prearrangement')
+        self.assertEqual(len(case), 1)
+        self.assertNotEqual(case.partner_id, contact)

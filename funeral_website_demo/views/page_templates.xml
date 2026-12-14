@@ -233,6 +233,7 @@
                                     <li>Contrat modifiable et transférable si vous déménagez</li>
                                 </ul>
                                 <a href="/prearrangement" class="btn o_ts_btn mt-3">Voir les forfaits et faire une demande en ligne</a>
+                                <a href="/soumission?type=prearrangement" class="btn o_ts_btn_ghost mt-3">Demander une soumission</a>
                                 <a href="/nous-joindre" class="btn o_ts_btn_ghost mt-3">Prendre rendez-vous</a>
                             </div>
                         </div>

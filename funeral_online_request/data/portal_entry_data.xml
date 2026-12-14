@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Shown only to those who have a request or a pre-arrangement. -->
+    <record id="portal_entry_requests" model="portal.entry">
+        <field name="name">Mes demandes et préarrangements</field>
+        <field name="description">Où en est votre demande, votre contrat et vos paiements</field>
+        <field name="url">/my/demandes</field>
+        <field name="placeholder_count">funeral_request_count</field>
+        <field name="sequence">2</field>
+    </record>
+</odoo>

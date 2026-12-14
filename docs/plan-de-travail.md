@@ -1,11 +1,20 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 13 décembre 2026 (à lire en premier)
+## État au 14 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
-`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
+`--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_online_request,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
+
+- **Soumission et préarrangement en ligne** (14 décembre, plan validé par Kevin : dossier plutôt
+  que CRM, paiement en ligne plus tard) : une demande en ligne retrouve le contact existant
+  (même courriel, prénom, nom) au lieu d'en créer un ; nouveau module `funeral_online_request` :
+  formulaire `/soumission` (planifier d'avance ou décès) qui crée un dossier et un appel à faire,
+  compte portail et courriel de confirmation dès toute demande, page `/my/demandes` qui suit la
+  demande jusqu'au contrat à signer, au délai de 30 jours et aux paiements. Liens sur le site
+  démo. Pas fait : paiement en ligne après les 30 jours (module `payment`, à brancher sur la
+  fiducie). À relire par Kevin.
 
 - **Messages de sympathie dans l'espace famille** (13 décembre, demande de Kevin, choix
   « Lien mailto ») : le responsable voit le courriel de l'auteur, « Répondre par courriel » ouvre

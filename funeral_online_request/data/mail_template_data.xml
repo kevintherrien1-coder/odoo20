@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Sent to the requester by _send_online_request_receipt, with the link to /my/demandes. -->
+    <record id="mail_template_online_request_received" model="mail.template">
+        <field name="name">Demande en ligne : accusé de réception</field>
+        <field name="model_id" ref="funeral_deceased.model_ofunero_funeral_case"/>
+        <field name="subject">Nous avons bien reçu votre demande</field>
+        <field name="email_from">{{ object.company_id.email_formatted or object.env.company.email_formatted }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 16px;">
+    <p>Bonjour <t t-out="(object.responsible_partner_id or object.partner_id).name"/>,</p>
+    <p>Merci, nous avons bien reçu votre demande. Un conseiller vous contactera sous peu.
+        Rien n'est signé ni payé.</p>
+    <p t-if="ctx.get('online_request_url')">Vous pouvez suivre votre demande en ligne, puis y lire et signer votre
+        contrat quand il sera prêt :</p>
+    <p t-if="ctx.get('online_request_url')" style="margin: 24px 0px;">
+        <a t-att-href="ctx.get('online_request_url')"
+           style="background-color: #3f4a45; padding: 12px 20px; color: #ffffff; text-decoration: none; border-radius: 4px;">
+            Suivre ma demande
+        </a>
+    </p>
+    <p>Une question ? Appelez-nous<t t-if="object.company_id.phone"> au <t t-out="object.company_id.phone"/></t>.</p>
+    <p><t t-out="object.company_id.name"/></p>
+</div>
+        </field>
+    </record>
+</odoo>

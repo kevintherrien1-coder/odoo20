@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_funeral_case_view_form_inherit_online_request" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.form.inherit.online.request</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_prearrangement.ofunero_funeral_case_view_form_inherit_prearrangement"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='case_type']" position="after">
+                <field name="online_request_kind" invisible="not online_request_date"/>
+                <field name="online_request_date" invisible="not online_request_date"/>
+            </xpath>
+            <xpath expr="//page[@name='prearrangement']" position="before">
+                <page name="online_request" string="Demande en ligne" invisible="not online_request_message">
+                    <field name="online_request_message"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ofunero_funeral_case_view_search_inherit_online_request" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.search.inherit.online.request</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="inherit_id" ref="funeral_prearrangement.ofunero_funeral_case_view_search_inherit_prearrangement"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='at_need']" position="after">
+                <filter string="Demandes en ligne" name="online_requests" domain="[('online_request_date', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

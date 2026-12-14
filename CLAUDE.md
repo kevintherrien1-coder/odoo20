@@ -86,6 +86,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_meeting` | Écrans guidés de la rencontre famille | `funeral_family`, `funeral_room`, `funeral_trust`, `partner_image_editor` |
 | `funeral_meeting_portal` | Pont : modèles d'invitation qui confirment la rencontre ou listent les documents à apporter | `funeral_meeting`, `funeral_portal` |
 | `funeral_contract_sign` | Signature du contrat dans l'espace famille | `funeral_portal`, `funeral_trust` |
+| `funeral_online_request` | Formulaire `/soumission`, accès portail dès une demande en ligne, suivi `/my/demandes` | `funeral_contract_sign` |
 | `funeral_forms` | Formulaires et rapports du dossier (signés ou non) | `funeral_portal`, `account` |
 | `funeral_project` | Tâches des items du contrat | `funeral_prearrangement`, `funeral_room`, `sale_project` |
 | `funeral_stock` | Bons de sortie et demandes de prix des biens (une par dossier), retenus jusqu'au décès pour un préarrangement (facultatif) | `funeral_prearrangement`, `sale_stock`, `purchase_stock` |

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_online_requests" name="Mes demandes et préarrangements">
+        <t t-call="portal.portal_layout">
+            <div class="o_funeral_portal o_funeral_portal_column">
+                <h1 class="o_funeral_portal_title">Mes demandes et préarrangements</h1>
+                <t t-if="requests">
+                    <section t-foreach="requests" t-as="item" class="o_funeral_portal_card mb-4 p-4 border rounded">
+                        <p class="small text-muted mb-1">Demande du <t t-out="item['date']"/></p>
+                        <h2 class="h4 mb-1" t-out="item['title']"/>
+                        <p class="mb-3">
+                            <t t-if="item['is_for_me']">Pour vous</t>
+                            <t t-else="">Pour <t t-out="item['person']"/></t>
+                            <t t-if="item['total']"> · <t t-out="item['total']"/> taxes incluses</t>
+                        </p>
+                        <p class="mb-1">
+                            <span t-attf-class="badge fs-6 #{'text-bg-warning' if item['step'] == 'to_sign' else 'text-bg-success' if item['step'] in ('signed', 'active') else 'text-bg-secondary'}"
+                                  t-out="item['label']"/>
+                        </p>
+                        <p t-if="item['detail']" class="mb-2" t-out="item['detail']"/>
+                        <p t-if="item['paid']" class="mb-1">Déjà payé : <strong t-out="item['paid']"/></p>
+                        <p t-if="item['next_installment']" class="mb-1" t-out="item['next_installment']"/>
+                        <a t-if="item['contract_url']" t-att-href="item['contract_url']"
+                           t-attf-class="btn btn-lg mt-2 #{'btn-primary' if item['step'] == 'to_sign' else 'btn-outline-primary'}"
+                           t-out="item['contract_label']"/>
+                    </section>
+                </t>
+                <p t-else="" class="o_funeral_portal_text">Vous n'avez aucune demande en cours.
+                    <a href="/soumission">Demander une soumission</a></p>
+                <p class="o_funeral_portal_text mt-4">Une question ? Appelez-nous
+                    <t t-if="funeral_home['phone']">au <a t-attf-href="tel:#{funeral_home['phone']}" t-out="funeral_home['phone']"/></t>.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

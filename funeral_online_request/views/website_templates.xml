@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="quote_request_form" name="Demande de soumission">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_funeral_prearr">
+                <section class="container py-5">
+                    <p class="o_funeral_prearr_eyebrow">Soumission</p>
+                    <h1>Demander une soumission</h1>
+                    <p class="lead col-lg-8">Dites-nous ce dont vous avez besoin. Un conseiller vous rappelle et vous
+                        prépare une soumission écrite, sans engagement.</p>
+                    <div t-if="errors" class="alert alert-danger" role="alert">
+                        <t t-if="'captcha' in errors">La vérification anti-robot a échoué. Réessayez.</t>
+                        <t t-else="">Vérifiez les champs en rouge.</t>
+                    </div>
+                    <form action="/soumission" method="post" class="row g-5 mt-0" data-captcha="funeral_online_request">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_funeral_prearr_trap" aria-hidden="true">
+                            <label t-att-for="honeypot_field">Ne pas remplir</label>
+                            <input type="text" t-att-id="honeypot_field" t-att-name="honeypot_field" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <div class="col-lg-7">
+                            <fieldset>
+                                <legend class="h4">Votre besoin *</legend>
+                                <div t-attf-class="#{'is-invalid border border-danger rounded p-2' if 'case_type' in errors else ''}">
+                                    <div class="form-check py-1">
+                                        <input type="radio" class="form-check-input" id="case_type_prearrangement" name="case_type"
+                                               value="prearrangement" required="required"
+                                               t-att-checked="'checked' if post.get('case_type') == 'prearrangement' else None"/>
+                                        <label class="form-check-label" for="case_type_prearrangement">Planifier à l'avance (préarrangement)</label>
+                                    </div>
+                                    <div class="form-check py-1">
+                                        <input type="radio" class="form-check-input" id="case_type_at_need" name="case_type"
+                                               value="at_need"
+                                               t-att-checked="'checked' if post.get('case_type') == 'at_need' else None"/>
+                                        <label class="form-check-label" for="case_type_at_need">Un décès est survenu ou est proche</label>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <h2 class="h4 mt-5">Vos coordonnées</h2>
+                            <t t-call="funeral_prearrangement.prearrangement_contact_fields" prefix="'requester'" required="True"/>
+
+                            <h2 class="h4 mt-5">La personne concernée</h2>
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="for_myself" name="for_myself" value="1"
+                                       t-att-checked="'checked' if post.get('for_myself') else None"/>
+                                <label class="form-check-label" for="for_myself">C'est pour moi-même (préarrangement seulement)</label>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="person_first_name">Prénom(s)</label>
+                                    <input type="text" id="person_first_name" name="person_first_name" maxlength="80"
+                                           t-att-value="post.get('person_first_name')"
+                                           t-attf-class="form-control #{'is-invalid' if 'person_first_name' in errors else ''}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="person_last_name">Nom de famille</label>
+                                    <input type="text" id="person_last_name" name="person_last_name" maxlength="80"
+                                           t-att-value="post.get('person_last_name')"
+                                           t-attf-class="form-control #{'is-invalid' if 'person_last_name' in errors else ''}"/>
+                                </div>
+                            </div>
+                            <p class="small text-muted mt-2">Laissez vide seulement si la demande est pour vous-même.</p>
+
+                            <h2 class="h4 mt-5">Votre demande *</h2>
+                            <label class="form-label" for="message">Ce que vous souhaitez : crémation ou inhumation, exposition,
+                                cérémonie, budget, questions</label>
+                            <textarea id="message" name="message" rows="6" required="required" t-att-maxlength="message_max_length"
+                                      t-attf-class="form-control #{'is-invalid' if 'message' in errors else ''}" t-out="post.get('message', '')"/>
+
+                            <div class="form-check mt-4">
+                                <input type="checkbox" id="consent" name="consent" value="1" required="required"
+                                       t-attf-class="form-check-input #{'is-invalid' if 'consent' in errors else ''}"/>
+                                <label class="form-check-label" for="consent">
+                                    J'accepte qu'un conseiller me contacte au sujet de cette demande. Je comprends qu'elle ne
+                                    constitue pas un contrat : rien n'est signé ni payé. *
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg mt-4">Envoyer ma demande</button>
+                        </div>
+                        <aside class="col-lg-5">
+                            <div class="o_funeral_prearr_card">
+                                <h2 class="h5">Un décès vient de survenir ?</h2>
+                                <p t-if="funeral_home['phone']" class="mb-2">Téléphonez-nous, jour et nuit :
+                                    <a t-attf-href="tel:#{funeral_home['phone']}"><strong t-out="funeral_home['phone']"/></a></p>
+                                <p class="mb-0">Ce formulaire est pour une soumission. Pour un transport ou une urgence,
+                                    le téléphone est plus rapide.</p>
+                            </div>
+                            <div class="o_funeral_prearr_card mt-4">
+                                <h2 class="h5">Vous préférez un forfait ?</h2>
+                                <p class="mb-2">Nos forfaits de préarrangement affichent leur prix et se demandent en ligne.</p>
+                                <a href="/prearrangement">Voir les forfaits</a>
+                            </div>
+                        </aside>
+                    </form>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="quote_request_thanks" name="Demande de soumission envoyée">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_funeral_prearr">
+                <section class="container py-5 col-lg-8">
+                    <p class="o_funeral_prearr_eyebrow">Soumission</p>
+                    <h1>Merci, votre demande est envoyée</h1>
+                    <p class="lead">Un conseiller vous rappelle sous peu. Rien n'est signé ni payé.</p>
+                    <div t-if="summary and summary['case_type'] == 'at_need' and funeral_home['phone']" class="alert alert-info">
+                        Pour un transport ou une urgence, appelez-nous au
+                        <a t-attf-href="tel:#{funeral_home['phone']}"><strong t-out="funeral_home['phone']"/></a>.
+                    </div>
+                    <p t-if="summary">Un courriel envoyé à <strong t-out="summary['email']"/> vous permet de suivre
+                        votre demande en ligne.</p>
+                    <a href="/" class="btn btn-outline-primary mt-4">Retour à l'accueil</a>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="prearrangement_thanks_inherit_online_request" inherit_id="funeral_prearrangement.prearrangement_thanks"
+              name="Demande de préarrangement : suivi en ligne">
+        <xpath expr="//p[hasclass('lead')]" position="after">
+            <p t-if="summary">Un courriel envoyé à <strong t-out="summary['email']"/> vous permet de suivre votre demande
+                en ligne, puis d'y lire et signer votre contrat quand il sera prêt.</p>
+        </xpath>
+    </template>
+</odoo>

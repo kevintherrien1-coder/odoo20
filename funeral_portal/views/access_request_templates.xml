@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Public page reached by the QR code of a room's screen, on a phone. -->
+    <template id="family_access_request_page" name="Demande d'accès à l'espace famille">
+        <t t-call="website.layout">
+            <t t-set="title">Ajouter vos photos</t>
+            <t t-set="head">
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="referrer" content="no-referrer"/>
+            </t>
+            <div id="wrap" class="container py-4">
+            <div class="o_funeral_portal o_funeral_portal_column o_funeral_access_request">
+                <t t-if="sent">
+                    <div class="o_funeral_portal_done" role="status">
+                        <span class="o_funeral_portal_done_mark">
+                            <t t-call="funeral_portal.portal_family_icon" icon.f="check" size="52"/>
+                        </span>
+                        <h1 class="o_funeral_portal_title">Merci, votre demande est envoyée.</h1>
+                        <p class="o_funeral_portal_text">
+                            La famille <t t-out="of_deceased"/> va la lire. Si elle accepte, vous recevrez
+                            un courriel avec un lien pour ajouter vos photos.
+                        </p>
+                    </div>
+                </t>
+                <form t-else="" method="post" t-att-action="form_action" class="o_funeral_portal_stack">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <h1 class="o_funeral_portal_title">Vous avez des photos <t t-out="of_first_name"/>&#160;?</h1>
+                    <p class="o_funeral_portal_text">
+                        Demandez à la famille <t t-out="of_deceased"/> de vous inviter dans son espace privé.
+                        Si elle accepte, vous recevrez un courriel avec un lien pour ajouter vos photos.
+                    </p>
+                    <div t-if="error" class="alert alert-danger o_funeral_portal_notice" role="alert" t-out="error"/>
+                    <div class="o_funeral_hp" aria-hidden="true">
+                        <label for="o_funeral_request_hp">Ne pas remplir ce champ</label>
+                        <input type="text" id="o_funeral_request_hp" t-att-name="honeypot_field"
+                               tabindex="-1" autocomplete="off"/>
+                    </div>
+                    <div>
+                        <label class="o_funeral_portal_label" for="o_funeral_request_first_name">Votre prénom</label>
+                        <input id="o_funeral_request_first_name" name="first_name" type="text" required="required"
+                               autocomplete="given-name" class="o_funeral_portal_input"
+                               t-att-value="answers.get('first_name')" t-att-maxlength="name_max_length"/>
+                    </div>
+                    <div>
+                        <label class="o_funeral_portal_label" for="o_funeral_request_last_name">Votre nom de famille</label>
+                        <input id="o_funeral_request_last_name" name="last_name" type="text" required="required"
+                               autocomplete="family-name" class="o_funeral_portal_input"
+                               t-att-value="answers.get('last_name')" t-att-maxlength="name_max_length"/>
+                    </div>
+                    <div>
+                        <label class="o_funeral_portal_label" for="o_funeral_request_email">Votre courriel</label>
+                        <input id="o_funeral_request_email" name="email" type="email" inputmode="email"
+                               required="required" autocomplete="email" class="o_funeral_portal_input"
+                               t-att-value="answers.get('email')" t-att-maxlength="email_max_length"/>
+                    </div>
+                    <div>
+                        <label class="o_funeral_portal_label" for="o_funeral_request_relation">
+                            Votre lien avec <t t-out="deceased_first_name"/>
+                        </label>
+                        <select id="o_funeral_request_relation" name="relation" required="required"
+                                class="o_funeral_portal_input">
+                            <option value="">Choisir…</option>
+                            <option t-foreach="relation_choices" t-as="choice" t-att-value="choice[0]"
+                                    t-att-selected="'selected' if choice[0] == answers.get('relation') else None"
+                                    t-out="choice[1]"/>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="o_funeral_portal_label" for="o_funeral_request_message">
+                            Un mot pour la famille (facultatif)
+                        </label>
+                        <textarea id="o_funeral_request_message" name="message" rows="3"
+                                  class="o_funeral_portal_input" t-att-maxlength="message_max_length"
+                                  t-out="answers.get('message')"/>
+                    </div>
+                    <button type="submit" class="o_funeral_portal_primary">Envoyer ma demande</button>
+                    <p class="o_funeral_portal_muted">
+                        Votre courriel sert seulement à vous envoyer l'invitation. Il n'est jamais publié.
+                    </p>
+                </form>
+            </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- The requests waiting for the family manager. -->
+    <template id="portal_family_access_requests" name="Espace famille : demandes d'accès">
+        <t t-call="funeral_portal.portal_family_screen">
+            <h1 class="o_funeral_portal_title">Demandes pour ajouter des photos</h1>
+            <p t-if="not access_requests" class="o_funeral_portal_text">Aucune demande en attente.</p>
+            <p t-else="" class="o_funeral_portal_text">
+                Ces personnes ont balayé le code de l'écran de la salle. Si vous acceptez, elles reçoivent
+                un courriel pour ajouter leurs photos à l'album. Elles ne pourront rien changer d'autre.
+            </p>
+            <article t-foreach="access_requests" t-as="access" class="o_funeral_portal_card"
+                     t-attf-id="o_funeral_portal_request_#{access['id']}">
+                <h2 class="o_funeral_portal_subtitle mb-0" t-out="access['name']"/>
+                <p class="o_funeral_portal_muted mb-0">
+                    <t t-out="access['relation']"/><br/>
+                    <t t-out="access['email']"/><br/>
+                    Demande du <t t-out="access['date']"/>
+                </p>
+                <p t-if="access['message']" class="o_funeral_portal_text" style="white-space: pre-line;"
+                   t-out="access['message']"/>
+                <form method="post" t-attf-action="#{family_url}/demandes/#{access['id']}/accepter">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="o_funeral_portal_primary">Accepter</button>
+                </form>
+                <form method="post" t-attf-action="#{family_url}/demandes/#{access['id']}/refuser">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="o_funeral_portal_secondary">Refuser</button>
+                </form>
+            </article>
+        </t>
+    </template>
+</odoo>

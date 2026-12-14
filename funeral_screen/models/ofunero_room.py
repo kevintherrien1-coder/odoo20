@@ -22,6 +22,10 @@ class OfuneroRoom(models.Model):
     screen_after_minutes = fields.Integer(
         string='Minutes après la fin', default=15,
         help="L'écran garde l'album pendant ce délai après la réservation.")
+    screen_show_request_qr = fields.Boolean(
+        string='Code QR pour ajouter des photos', default=True,
+        help="Pendant une réservation, l'écran montre un petit code QR : un proche qui le balaie "
+             "demande au responsable de la famille de l'inviter pour ajouter ses photos.")
 
     _unique_screen_token = models.Constraint(
         'UNIQUE (screen_token)', "Cette clé d'écran est déjà utilisée.")

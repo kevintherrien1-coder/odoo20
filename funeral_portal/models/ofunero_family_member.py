@@ -431,6 +431,45 @@ class OfuneroFamilyMember(models.Model):
         ))
         return member
 
+    def _get_managed_access_request(self, request_id):
+        """Return the pending request ``request_id`` of the manager's deceased (sudo-ed)."""
+        self._check_manager()
+        # sudo: the family manager has no right on the requests; only those of
+        # their own deceased are searched.
+        access = self.env['ofunero.family.access.request'].sudo().search([
+            ('id', '=', request_id), ('case_id', '=', self.case_id.id),
+        ])
+        if not access:
+            raise UserError(self.env._("Cette demande n'existe plus."))
+        access._check_pending()
+        return access
+
+    def _manager_accept_access_request(self, request_id):
+        """Invite the relative who asked, as a contributor.
+
+        Return the new relative, or False when their email already has an
+        account: the request is accepted and the funeral home follows up, as
+        for any invitation from the family space.
+        """
+        access = self._get_managed_access_request(request_id)
+        member = self._manager_invite_relative(access._get_invite_values())
+        access._set_decision('accepted', self.partner_id, member or None)
+        if not member:
+            self._log_family_change(self.env._(
+                "Portail famille : %(manager)s a accepté la demande d'accès de %(relative)s ; "
+                "le salon doit compléter l'invitation.",
+                manager=self.partner_id.name, relative=access.full_name,
+            ))
+        return member
+
+    def _manager_refuse_access_request(self, request_id):
+        access = self._get_managed_access_request(request_id)
+        access._set_decision('refused', self.partner_id)
+        self._log_family_change(self.env._(
+            "Portail famille : %(manager)s a refusé la demande d'accès de %(relative)s.",
+            manager=self.partner_id.name, relative=access.full_name,
+        ))
+
     def _manager_set_role(self, member, portal_role):
         """Change the role of a relative, inviting those who gain access."""
         self._check_managed(member)

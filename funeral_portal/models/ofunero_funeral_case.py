@@ -1,5 +1,10 @@
-from odoo import fields, models
+import secrets
+
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+
+# A key long enough that the address of the request page cannot be guessed.
+ACCESS_REQUEST_TOKEN_BYTES = 32
 
 # A change to these fields needs a new approval from the family.
 APPROVED_FIELDS = ('obituary_html', 'heading_label')
@@ -25,6 +30,32 @@ class OfuneroFuneralCase(models.Model):
     obituary_approved_by_id = fields.Many2one(
         'res.partner', string='Réponse de', readonly=True, copy=False, ondelete='set null')
     obituary_approval_note = fields.Text(string='Changements demandés', readonly=True, copy=False)
+    access_request_token = fields.Char(
+        string="Clé de la demande d'accès", copy=False, readonly=True, groups='base.group_user')
+    access_request_url = fields.Char(
+        string="Adresse de la demande d'accès", compute='_compute_access_request_url',
+        groups='base.group_user',
+        help="Page où un proche demande à la famille de l'inviter pour ajouter ses photos. "
+             "L'écran de la salle la montre en code QR.")
+    access_request_ids = fields.One2many(
+        'ofunero.family.access.request', 'case_id', string="Demandes d'accès", groups='base.group_user')
+    access_request_pending_count = fields.Integer(
+        string='Demandes en attente', compute='_compute_access_request_pending_count', groups='base.group_user')
+
+    _unique_access_request_token = models.Constraint(
+        'UNIQUE (access_request_token)', "Cette clé de demande d'accès est déjà utilisée.")
+
+    @api.depends('access_request_token')
+    def _compute_access_request_url(self):
+        for case in self:
+            case.access_request_url = case.access_request_token and (
+                case.get_base_url() + case._get_access_request_path())
+
+    @api.depends('access_request_ids.state')
+    def _compute_access_request_pending_count(self):
+        for case in self:
+            case.access_request_pending_count = len(
+                case.access_request_ids.filtered(lambda access: access.state == 'pending'))
 
     def write(self, vals):
         if any(name in vals for name in APPROVED_FIELDS) and 'obituary_approval_state' not in vals:
@@ -33,6 +64,29 @@ class OfuneroFuneralCase(models.Model):
                 'obituary_approval_state': 'none',
             })
         return super().write(vals)
+
+    def _get_access_request_path(self):
+        """Path of the public page where a relative asks to join the family space."""
+        self.ensure_one()
+        return '/defunt/%d/demande-acces/%s' % (self.id, self.sudo()._ensure_access_request_token())
+
+    def _ensure_access_request_token(self):
+        self.ensure_one()
+        if not self.access_request_token:
+            self.access_request_token = secrets.token_urlsafe(ACCESS_REQUEST_TOKEN_BYTES)
+        return self.access_request_token
+
+    def _can_receive_access_requests(self):
+        """Relatives ask once the person died, published obituary or not
+        (choice of Kevin): the page only shows the name, which the screen of
+        the room already shows."""
+        self.ensure_one()
+        return bool(self.is_deceased)
+
+    def action_renew_access_request_token(self):
+        """Give the request page a new address; the previous one stops working."""
+        self.ensure_one()
+        self.access_request_token = secrets.token_urlsafe(ACCESS_REQUEST_TOKEN_BYTES)
 
     def _get_family_managers(self):
         """Return the family members who manage the family space and can sign in."""

@@ -91,8 +91,11 @@
                             <field name="outside_transfer_date" invisible="not disposition_outside_quebec"/>
                             <field name="ashes_destination"
                                    invisible="disposition_outside_quebec or register_disposition_mode != 'cremation'"/>
-                            <field name="cemetery_id" string="Cimetière ou columbarium"
-                                   invisible="disposition_outside_quebec or register_disposition_mode not in ('burial', 'cremation')"
+                            <field name="cemetery_id"
+                                   invisible="disposition_outside_quebec or not (register_disposition_mode == 'burial' or (register_disposition_mode == 'cremation' and ashes_destination == 'buried'))"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="columbarium_id"
+                                   invisible="disposition_outside_quebec or register_disposition_mode != 'cremation' or ashes_destination != 'columbarium'"
                                    options="{'no_quick_create': True}"/>
                             <field name="ashes_recipient_name"
                                    invisible="disposition_outside_quebec or register_disposition_mode != 'cremation' or ashes_destination in ('columbarium', 'buried')"/>
@@ -101,6 +104,14 @@
                             <field name="register_disposition_date" invisible="disposition_outside_quebec or register_disposition_mode == 'cremation'"/>
                             <field name="register_disposition_place"
                                    invisible="disposition_outside_quebec or register_disposition_mode in ('burial', 'cremation', False)"/>
+                        </group>
+                        <group string="Conservation (art. 30)" name="register_retention">
+                            <field name="register_services_end_date"/>
+                            <field name="register_keep_until"/>
+                            <div colspan="2" class="text-muted">
+                                Le dossier et ses données de registre ne peuvent pas être supprimés avant
+                                cette date. Chaque changement est gardé dans l'historique (bas de la fiche).
+                            </div>
                         </group>
                     </group>
 

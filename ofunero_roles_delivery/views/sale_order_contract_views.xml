@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_view_form_contract_inherit_delivery" model="ir.ui.view">
+        <field name="name">sale.order.form.ofunero.contract.inherit.delivery</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="ofunero_roles.sale_order_view_form_contract"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_open_delivery_note_wizard']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

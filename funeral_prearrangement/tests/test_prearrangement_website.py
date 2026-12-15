@@ -1,5 +1,9 @@
+from unittest.mock import patch
+
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
+
+from odoo.addons.funeral_prearrangement.controllers import main as controller
 
 
 @tagged('post_install', '-at_install')
@@ -78,6 +82,23 @@ class TestPrearrangementWebsite(HttpCase):
         self.assertFalse(self._cases())
         self.assertEqual(self._post(self.hidden).status_code, 404)
         self.assertFalse(self._cases())
+
+    def _orders(self, email='gaston@example.com'):
+        return self.env['sale.order'].search([('partner_id.email', '=', email), ('is_prearrangement', '=', True)])
+
+    def test_same_address_is_slowed_down(self):
+        for _index in range(controller.REQUESTS_PER_EMAIL_PER_DAY):
+            self.assertIn('Merci, votre demande est envoyée', self._post(self.template).text)
+        response = self._post(self.template)
+        self.assertIn('Nous avons déjà reçu plusieurs demandes', response.text)
+        self.assertEqual(len(self._orders()), controller.REQUESTS_PER_EMAIL_PER_DAY)
+
+    def test_website_requests_are_capped_per_hour(self):
+        self._post(self.template)
+        with patch.object(controller, 'PUBLIC_REQUESTS_PER_HOUR', 1):
+            response = self._post(self.template, beneficiary_email='autre@example.com')
+        self.assertIn('Nous avons déjà reçu plusieurs demandes', response.text)
+        self.assertFalse(self._orders('autre@example.com'))
 
     def test_request_reuses_existing_contact(self):
         contact = self.env['res.partner'].create({

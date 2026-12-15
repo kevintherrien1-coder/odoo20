@@ -4,6 +4,11 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.funeral_condolences.controllers.obituary import (
+    MAX_PENDING_PER_CASE,
+    MAX_PER_EMAIL_PER_HOUR,
+)
+
 
 @tagged('post_install', '-at_install')
 class TestObituaryCondolences(HttpCase):
@@ -106,6 +111,23 @@ class TestObituaryCondolences(HttpCase):
                 response = self._submit(**values)
                 self.assertIn('condolence=error', response.url)
                 self.assertFalse(self._messages())
+
+    def test_same_address_is_slowed_down(self):
+        for _index in range(MAX_PER_EMAIL_PER_HOUR):
+            self.assertIn('condolence=sent', self._submit().url)
+        response = self._submit()
+        self.assertIn('condolence=busy', response.url)
+        self.assertIn('déjà reçu vos messages', response.text)
+        self.assertEqual(len(self._messages()), MAX_PER_EMAIL_PER_HOUR)
+        self.assertIn('condolence=sent', self._submit(author_email='autre@example.com').url)
+
+    def test_pending_messages_are_capped(self):
+        self.Message.create([{
+            'case_id': self.deceased.id, 'author_name': 'Robot %d' % index,
+            'author_email': 'robot%d@example.com' % index, 'message': 'Message', 'state': 'draft',
+        } for index in range(MAX_PENDING_PER_CASE)])
+        self.assertIn('condolence=busy', self._submit().url)
+        self.assertEqual(len(self._messages()), MAX_PENDING_PER_CASE)
 
     def test_honeypot_creates_nothing(self):
         response = self._submit(website_url='http://spam.example.com')

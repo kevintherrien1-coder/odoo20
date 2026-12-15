@@ -1,4 +1,6 @@
-from odoo import http
+from datetime import timedelta
+
+from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import email_normalize
@@ -15,6 +17,10 @@ from odoo.addons.funeral_deceased.controllers.obituary import (
 # Hidden field that humans never see nor fill: a value means a bot.
 HONEYPOT_FIELD = 'website_url'
 EMAIL_MAX_LENGTH = 254
+# Brakes against a flood of messages (a bot, or the same person again and
+# again): moderation stays possible. The reCAPTCHA and nginx come first.
+MAX_PENDING_PER_CASE = 50
+MAX_PER_EMAIL_PER_HOUR = 3
 
 
 class CondolenceObituaryController(DeceasedObituaryController):
@@ -29,7 +35,7 @@ class CondolenceObituaryController(DeceasedObituaryController):
             'condolence_message_max_length': MESSAGE_MAX_LENGTH,
             'condolence_relations': self._get_relation_selection(),
             'condolence_status': (
-                kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error', 'captcha') else ''
+                kwargs.get('condolence') if kwargs.get('condolence') in ('sent', 'error', 'captcha', 'busy') else ''
             ),
         })
         return values
@@ -65,6 +71,18 @@ class CondolenceObituaryController(DeceasedObituaryController):
                 'message': message.message,
             })
         return result
+
+    def _is_condolence_flood(self, case, email):
+        """Whether the case already waits on too many messages, or this address
+        wrote too often in the last hour."""
+        # sudo: the public user cannot read ofunero.condolence; only counted.
+        Condolence = request.env['ofunero.condolence'].sudo()
+        if Condolence.search_count([('case_id', '=', case.id), ('state', '=', 'draft')]) >= MAX_PENDING_PER_CASE:
+            return True
+        since = fields.Datetime.now() - timedelta(hours=1)
+        return Condolence.search_count([
+            ('case_id', '=', case.id), ('author_email', '=', email), ('create_date', '>=', since),
+        ]) >= MAX_PER_EMAIL_PER_HOUR
 
     def _get_condolence_values(self, post):
         """Validate the public form and return the values to create, or None."""
@@ -109,6 +127,8 @@ class CondolenceObituaryController(DeceasedObituaryController):
         values = self._get_condolence_values(post)
         if values is None:
             return request.redirect('%s?condolence=error#o_funeral_condolence_form' % url)
+        if self._is_condolence_flood(case, values['author_email']):
+            return request.redirect('%s?condolence=busy#o_funeral_condolence_form' % url)
         # sudo: the public user cannot create ofunero.condolence. Values are
         # whitelisted by _get_condolence_values, the state is forced to draft
         # (published only after moderation) and the obituary is published.

@@ -37,6 +37,10 @@
                 <div t-elif="condolence_status == 'captcha'" class="o_funeral_notice o_funeral_notice_error" role="alert">
                     La vérification anti-robot a échoué. Patientez quelques secondes, puis réessayez.
                 </div>
+                <div t-elif="condolence_status == 'busy'" class="o_funeral_notice o_funeral_notice_error" role="alert">
+                    Merci, nous avons déjà reçu vos messages. Pour en ajouter un autre, réessayez dans une heure
+                    ou écrivez directement à la maison funéraire.
+                </div>
                 <form class="o_funeral_fields o_funeral_condolence_form" t-att-action="condolence_form_action"
                       method="post" data-captcha="funeral_condolence">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

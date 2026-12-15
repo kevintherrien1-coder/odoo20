@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from odoo import fields, http
 from odoo.exceptions import UserError
@@ -13,6 +13,11 @@ PHONE_MAX_LENGTH = 30
 EMAIL_MAX_LENGTH = 254
 WISHES_MAX_LENGTH = 2000
 SESSION_KEY = 'funeral_prearrangement_summary'
+# Brakes against a flood of requests, each of which creates contacts, a case
+# and a quotation: per address, and for the whole funeral home. The
+# reCAPTCHA and nginx come first.
+REQUESTS_PER_EMAIL_PER_DAY = 3
+PUBLIC_REQUESTS_PER_HOUR = 20
 
 
 class PrearrangementController(http.Controller):
@@ -126,6 +131,21 @@ class PrearrangementController(http.Controller):
             'options': options,
         }, errors
 
+    def _is_request_flood(self, email):
+        """Whether this address already asked too often today, or the website
+        received too many requests in the last hour."""
+        # sudo: the public user cannot read quotations; only counted. The
+        # requests of the website are those created by an external user.
+        Order = request.env['sale.order'].sudo()
+        online = [('is_prearrangement', '=', True), ('create_uid.share', '=', True)]
+        now = fields.Datetime.now()
+        if Order.search_count(online + [('create_date', '>=', now - timedelta(hours=1))]) >= PUBLIC_REQUESTS_PER_HOUR:
+            return True
+        return Order.search_count(online + [
+            ('create_date', '>=', now - timedelta(days=1)),
+            ('partner_id.email_normalized', '=', email),
+        ]) >= REQUESTS_PER_EMAIL_PER_DAY
+
     # ------------------------------------------------------------------
     # Routes
     # ------------------------------------------------------------------
@@ -155,6 +175,8 @@ class PrearrangementController(http.Controller):
                 errors.add('captcha')
             values, form_errors = self._get_request_values(template, post)
             errors |= form_errors
+            if not errors and self._is_request_flood((values['buyer'] or values['beneficiary'])['email']):
+                errors.add('too_many')
             if not errors:
                 # sudo: the public user cannot create contacts, cases nor
                 # quotations. Values are whitelisted and validated above,

@@ -116,6 +116,10 @@
                     <p t-if="offer['description']" class="lead col-lg-8" t-out="offer['description']"/>
                     <div t-if="errors" class="alert alert-danger" role="alert">
                         <t t-if="'captcha' in errors">La vérification anti-robot a échoué. Réessayez.</t>
+                        <t t-elif="'too_many' in errors">
+                            Nous avons déjà reçu plusieurs demandes. Pour en faire une autre, appelez-nous ou
+                            réessayez demain.
+                        </t>
                         <t t-else="">Vérifiez les champs en rouge.</t>
                     </div>
                     <form t-att-action="'/prearrangement/%d' % offer['id']" method="post" class="row g-5 mt-0"

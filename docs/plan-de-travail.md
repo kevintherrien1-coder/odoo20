@@ -7,6 +7,20 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Comptabilité, phase A : plan canadien et TPS/TVQ** (15 décembre, choix de Kevin « Phase A
+  puis B ») : `funeral_website_demo` dépend de `l10n_ca` ; sur une base sans écriture, il charge
+  le plan `ca_2023` (province QC), met « 14.975% TPS+TVQ » (vente et achat) sur les items, rien
+  sur les débours, et ajoute un journal « Petite caisse » (Odoo 20 n'en crée plus). Les taxes
+  faites à la main (sans compte : la taxe tombait dans le revenu) sont archivées si le plan
+  canadien est chargé. La base `odoo` a déjà des écritures en plan générique : **rien n'y change**
+  (avertissement dans le journal), il faut une base neuve. Contrôlé dans la base
+  `ofunero_compta_test` (Canada, fr_CA, port 8072, mot de passe dans
+  `dev/ofunero_compta_test.local.env`) : facture « Crémation directe » TPS 184,75 $ en « TPS
+  perçue » et TVQ 368,58 $ en « TVQ perçue », facture fournisseur TPS/TVQ en « TPS payée » /
+  « TVQ payée ». Marche à suivre : `docs/mise-en-ligne.md`, « Comptabilité d'une nouvelle base de
+  salon ». Prochaine étape : phase B (modules OCA : rapprochement, relevés, rapports,
+  immobilisations, clôture). À relire par Kevin.
+
 - **Corrections de l'audit de sécurité** (15 décembre, demande de Kevin) : rôles appliqués aux droits (ofunero_roles : l'Employé lit les dossiers, proches, salles et réservations et fait avancer ses transferts ; déclarations, formulaires, signatures, contrats, condoléances, photos au Conseiller ; utilisateur interne sans rôle = aucun dossier), aperçu employé réservé au Conseiller, contrat au portail pour les responsables et le répondant seulement, pas de suppression au fidéicommis pour les conseillers, plafonds sur les condoléances et le préarrangement, écran de salle en https seulement, vending (POST + CSRF), liste `docs/deploiement-securite.md`. Pas fait (décisions produit) : modération des photos avant l'écran, énumération de comptes. À relire par Kevin.
 
 - **Soumission et préarrangement en ligne** (14 décembre, plan validé par Kevin : dossier plutôt

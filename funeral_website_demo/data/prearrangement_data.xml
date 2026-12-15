@@ -1,41 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Québec sales taxes (no l10n_ca in the demo database). -->
-    <record id="tax_group_gst" model="account.tax.group">
-        <field name="name">TPS</field>
-        <field name="country_id" ref="base.ca"/>
-        <field name="company_id" ref="base.main_company"/>
-    </record>
-    <record id="tax_group_qst" model="account.tax.group">
-        <field name="name">TVQ</field>
-        <field name="country_id" ref="base.ca"/>
-        <field name="company_id" ref="base.main_company"/>
-    </record>
-    <record id="tax_gst_sale" model="account.tax">
-        <field name="name">TPS 5 %</field>
-        <field name="description">TPS</field>
-        <field name="invoice_label">TPS</field>
-        <field name="amount">5</field>
-        <field name="amount_type">percent</field>
-        <field name="type_tax_use">sale</field>
-        <field name="sequence">10</field>
-        <field name="country_id" ref="base.ca"/>
-        <field name="company_id" ref="base.main_company"/>
-        <field name="tax_group_id" ref="tax_group_gst"/>
-    </record>
-    <record id="tax_qst_sale" model="account.tax">
-        <field name="name">TVQ 9,975 %</field>
-        <field name="description">TVQ</field>
-        <field name="invoice_label">TVQ</field>
-        <field name="amount">9.975</field>
-        <field name="amount_type">percent</field>
-        <field name="type_tax_use">sale</field>
-        <field name="sequence">20</field>
-        <field name="country_id" ref="base.ca"/>
-        <field name="company_id" ref="base.main_company"/>
-        <field name="tax_group_id" ref="tax_group_qst"/>
-    </record>
-
+    <!-- Taxes: GST + QST of l10n_ca, put on the items by
+         res.company._funeral_demo_setup_ca_accounting (post_init_hook). -->
     <!-- Funeral items (fictional prices, 2026, before taxes). -->
     <record id="product_transfer" model="product.product">
         <field name="name">Transfert du défunt</field>
@@ -47,7 +13,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_custody" model="product.product">
         <field name="name">Garde et réfrigération</field>
@@ -59,7 +24,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_paperwork" model="product.product">
         <field name="name">Démarches administratives</field>
@@ -71,7 +35,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_coordination" model="product.product">
         <field name="name">Coordination et frais administratifs</field>
@@ -83,7 +46,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_embalming" model="product.product">
         <field name="name">Thanatopraxie</field>
@@ -95,7 +57,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_presentation" model="product.product">
         <field name="name">Soins de présentation</field>
@@ -107,7 +68,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_visitation" model="product.product">
         <field name="name">Exposition au salon (1 journée)</field>
@@ -119,7 +79,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_visitation_extra" model="product.product">
         <field name="name">Journée d'exposition supplémentaire</field>
@@ -131,7 +90,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_ceremony_room" model="product.product">
         <field name="name">Cérémonie en salle avec célébrant</field>
@@ -143,7 +101,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_ceremony_church" model="product.product">
         <field name="name">Accompagnement à l'église</field>
@@ -155,7 +112,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_cremation" model="product.product">
         <field name="funeral_disposition_type">cremation</field>
@@ -168,7 +124,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_hearse" model="product.product">
         <field name="name">Corbillard</field>
@@ -180,7 +135,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_family_car" model="product.product">
         <field name="name">Voiture de famille</field>
@@ -192,7 +146,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_online_notice" model="product.product">
         <field name="name">Avis de décès en ligne et espace famille</field>
@@ -204,7 +157,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_tribute_video" model="product.product">
         <field name="name">Vidéo hommage</field>
@@ -216,7 +168,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_webcast" model="product.product">
         <field name="name">Webdiffusion de la cérémonie</field>
@@ -228,7 +179,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_reception" model="product.product">
         <field name="name">Réception après la cérémonie (50 personnes)</field>
@@ -240,7 +190,6 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_urn_basic" model="product.product">
         <field name="name">Urne de base</field>
@@ -252,7 +201,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_urn_maple" model="product.product">
         <field name="name">Urne en érable</field>
@@ -264,7 +212,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_casket_rental" model="product.product">
         <field name="name">Cercueil de location pour l'exposition</field>
@@ -276,7 +223,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_casket_cherry" model="product.product">
         <field name="name">Cercueil en merisier</field>
@@ -288,7 +234,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_register" model="product.product">
         <field name="name">Registre de signatures</field>
@@ -300,7 +245,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_bookmarks" model="product.product">
         <field name="name">Signets commémoratifs (100)</field>
@@ -312,7 +256,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_keepsake" model="product.product">
         <field name="name">Bijou cinéraire</field>
@@ -324,7 +267,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_casket_flowers" model="product.product">
         <field name="name">Arrangement floral pour le cercueil</field>
@@ -336,7 +278,6 @@
         <field name="purchase_ok" eval="True"/>
         <field name="invoice_policy">order</field>
         <field name="company_id" ref="base.main_company"/>
-        <field name="taxes_id" eval="[Command.set([ref('tax_gst_sale'), ref('tax_qst_sale')])]"/>
     </record>
     <record id="product_death_certificate" model="product.product">
         <field name="name">Copie de l'acte de décès</field>

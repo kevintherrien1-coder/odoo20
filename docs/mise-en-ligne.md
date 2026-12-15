@@ -19,6 +19,38 @@ production : le projet n'a été essayé que sur le poste de développement (Win
 - Vérifier qu'aucun autre compte d'essai n'est actif et changer le mot de passe de
   l'administrateur.
 
+### Comptabilité d'une nouvelle base de salon
+
+L'ordre compte : Odoo ne remplace plus le plan comptable dès qu'une écriture existe (facture,
+paiement). La base de développement `odoo` est restée en plan générique pour cette raison.
+
+1. Créer la base avec le pays **Canada** et la langue **Français (Canada)** (`fr_CA`).
+2. Société : adresse au **Québec** (province QC) et devise CAD, avant la comptabilité. La
+   province choisit les taxes par défaut et la position fiscale du salon.
+3. Plan comptable **Canada** (`l10n_ca`, code `ca_2023`) choisi **avant la première écriture**
+   (Comptabilité > Configuration > Réglages). Le module `funeral_website_demo` le charge seul sur
+   une base sans écriture, et l'écrit dans le journal sinon.
+4. Vérifier :
+   - taxes par défaut « 14.975% TPS+TVQ » en vente et en achat (TPS et TVQ ventilées dans
+     « TPS perçue » / « TVQ perçue » à la vente, « TPS payée » / « TVQ payée » à l'achat, pour les
+     CTI et RTI) ;
+   - position fiscale « Québec (QC) » en premier ; les autres provinces et « International »
+     servent aux biens livrés hors Québec ;
+   - débours (acte de décès, frais de cimetière, offrande, avis dans le journal) : aucune taxe,
+     ni à la vente ni à l'achat ;
+   - numéros de TPS et de TVQ du salon sur la société (imprimés sur les factures).
+5. Exercice : date de fin d'exercice du salon, puis une date de verrouillage une fois les
+   périodes fermées.
+6. Journaux :
+   - **Banque** (créé par le plan) : y relier le compte bancaire réel du salon ;
+   - **Petite caisse** : Odoo 20 n'en crée plus ; le module de démo en ajoute un, sur une vraie
+     base le créer (type Espèces, compte « Petite caisse ») ;
+   - **un journal Banque par compte en fidéicommis**, jamais le compte courant (loi A-23.001),
+     choisi sur la fiche du dépositaire (« Journal du compte en fidéicommis », et « Journal
+     d'origine des fonds ») pour `funeral_trust`.
+7. Le plan canadien d'Odoo 20 n'a **pas de numéros de compte** (le code IGRF/GIFI de l'ARC est
+   dans la description). Si le comptable du salon en veut, les saisir avant la mise en service.
+
 ## 2. Serveur
 
 - **HTTPS obligatoire** : portail famille, déclaration de décès, écran de salle et page du

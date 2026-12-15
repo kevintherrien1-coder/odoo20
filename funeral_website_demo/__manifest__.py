@@ -1,6 +1,6 @@
 {
     'name': 'Site de démonstration : maison funéraire',
-    'version': '20.0.1.7.0',
+    'version': '20.0.1.8.0',
     'category': 'Website/Website',
     'summary': "Thème et pages d'une maison funéraire fictive, vitrine d'Ofunero",
     'description': """
@@ -13,7 +13,9 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
 - liste des avis de décès ``/avis-de-deces`` (recherche par nom) ;
 - services : funérailles, crémation, préarrangements ;
 - forfaits fictifs (crémation directe, crémation avec exposition, inhumation
-  traditionnelle), taxes TPS et TVQ, préarrangement en ligne ``/prearrangement`` ;
+  traditionnelle), préarrangement en ligne ``/prearrangement`` ;
+- plan comptable canadien (l10n_ca) chargé sur la société tant qu'elle n'a
+  aucune écriture, TPS + TVQ sur les items (sauf débours) ;
 - tâches des items (modèles de tâche avec liste à cocher, projet « Dossier
   funéraire ») créées à la confirmation du contrat, avec leurs échéances ;
 - personnel et véhicules fictifs, postes requis par les items (exposition,
@@ -23,7 +25,7 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
 À installer dans une base de démonstration ; jamais dans celle d'Ofunero.
     """,
     'author': 'Ofunero',
-    'depends': ['funeral_deceased', 'funeral_prearrangement', 'funeral_project', 'funeral_staffing', 'funeral_task_assist',
+    'depends': ['l10n_ca', 'funeral_deceased', 'funeral_prearrangement', 'funeral_project', 'funeral_staffing', 'funeral_task_assist',
                 'funeral_online_request'],
     'data': [
         'views/layout_templates.xml',
@@ -39,6 +41,7 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
             'funeral_website_demo/static/src/scss/funeral_website_demo.scss',
         ],
     },
+    'post_init_hook': '_post_init_hook',
     'installable': True,
     'application': False,
     'auto_install': False,

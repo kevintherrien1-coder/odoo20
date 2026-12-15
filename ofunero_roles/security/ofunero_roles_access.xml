@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The funeral modules give their models to every internal user: the
+         Conseiller role takes them over (see models/ir_access.py). -->
+    <function model="ir.access" name="_ofunero_apply_access_roles"/>
+</odoo>

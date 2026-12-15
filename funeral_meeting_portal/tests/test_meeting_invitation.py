@@ -6,7 +6,7 @@ from odoo.addons.funeral_portal.tests.common import FamilyCommon
 
 @tagged('post_install', '-at_install')
 class TestMeetingInvitation(FamilyCommon, BaseCommon):
-    _test_user_groups = ('base.group_user', 'base.group_partner_manager')
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):

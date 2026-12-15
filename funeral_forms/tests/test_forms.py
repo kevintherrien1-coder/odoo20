@@ -4,7 +4,7 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.funeral_deceased.tests.common import create_funeral_case
+from odoo.addons.funeral_deceased.tests.common import create_funeral_case, staff_groups
 
 # A 1x1 white PNG, as the signature pad sends it (base64, without the data: prefix).
 SIGNATURE = (
@@ -28,7 +28,7 @@ class TestForms(HttpCase):
             cls.env, login='lecteur', password='lecteur-password', groups='base.group_portal',
             name='Marie Lectrice', email='marie@example.com')
         cls.employee = new_test_user(
-            cls.env, login='directeur', password='directeur-password', groups='base.group_user',
+            cls.env, login='directeur', password='directeur-password', groups=staff_groups(cls.env, 'base.group_user'),
             name='Directeur Test')
         cls.case = create_funeral_case(
             cls.env, 'Paul Défunt', disposition_type='cremation',

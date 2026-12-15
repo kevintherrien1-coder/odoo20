@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_ofunero_funeral_case_employee,ofunero.funeral.case.employee,ofunero.funeral.case,group_employee,r,
+access_ofunero_family_member_employee,ofunero.family.member.employee,ofunero.family.member,group_employee,r,
+access_ofunero_room_employee,ofunero.room.employee,ofunero.room,group_employee,r,
+access_ofunero_room_booking_employee,ofunero.room.booking.employee,ofunero.room.booking,group_employee,r,
+access_ofunero_form_type_employee,ofunero.form.type.employee,ofunero.form.type,group_employee,r,

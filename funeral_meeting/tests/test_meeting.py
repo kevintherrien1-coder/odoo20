@@ -6,7 +6,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 @tagged('post_install', '-at_install')
 class TestMeeting(BaseCommon):
-    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman')
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman',
+                         'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):
@@ -137,7 +138,8 @@ class TestMeeting(BaseCommon):
 
 @tagged('post_install', '-at_install')
 class TestMeetingContract(BaseCommon):
-    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman')
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'sales_team.group_sale_salesman',
+                         'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):

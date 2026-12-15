@@ -1,6 +1,7 @@
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools.binary import BinaryBytes
 
+from odoo.addons.funeral_deceased.tests.common import staff_groups
 from odoo.addons.funeral_portal.tests.common import FamilyCommon
 
 from .common import picture
@@ -146,7 +147,8 @@ class TestAlbumPublic(FamilyCommon, HttpCase):
         self.assertIn('/web/login', response.headers.get('Location', ''))
         self._login(self.manager)
         self.assertEqual(self.url_open(path).status_code, 404)
-        new_test_user(self.env, login='salon', password='salon-password', groups='base.group_user')
+        new_test_user(self.env, login='salon', password='salon-password',
+                      groups=staff_groups(self.env, 'base.group_user'))
         self.authenticate('salon', 'salon-password')
         response = self.url_open(path)
         self.assertEqual(response.status_code, 200)

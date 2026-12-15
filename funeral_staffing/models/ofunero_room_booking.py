@@ -72,21 +72,28 @@ class OfuneroRoomBooking(models.Model):
         """The team has left for the pick-up: the transfer is under way."""
         if not all(self.mapped('can_start')):
             raise UserError(self.env._("Seul un transfert réservé peut être mis en cours."))
-        self.write({'state': 'in_progress', 'in_progress_date': fields.Datetime.now()})
+        self._write_progress({'state': 'in_progress', 'in_progress_date': fields.Datetime.now()})
         return True
 
     def action_mark_done(self):
         """The deceased has been picked up: the transfer leaves the map of the day."""
         if not all(self.mapped('can_mark_done')):
             raise UserError(self.env._("Seul un transfert réservé peut être marqué comme complété."))
-        self.write({'state': 'done', 'done_date': fields.Datetime.now(), 'done_user_id': self.env.uid})
+        self._write_progress({'state': 'done', 'done_date': fields.Datetime.now(), 'done_user_id': self.env.uid})
         self.env['project.task']._cron_auto_close_bookings(cases=self.case_id)
         return True
 
     def action_reopen(self):
-        self.filtered(lambda b: b.state in ('in_progress', 'done')).write(
+        self.filtered(lambda b: b.state in ('in_progress', 'done'))._write_progress(
             {'state': 'confirmed', 'done_date': False, 'done_user_id': False, 'in_progress_date': False})
         return True
+
+    def _write_progress(self, values):
+        """Move the transfers along: the team on the road may only read the
+        bookings (roles of ofunero_roles), yet it says where the transfer stands."""
+        self.check_access('read')
+        # sudo: only the progress fields above, on bookings the user can read.
+        self.sudo().write(values)
 
     @api.depends('location_id.partner_latitude', 'location_id.partner_longitude', 'location_id.contact_address')
     def _compute_directions_url(self):

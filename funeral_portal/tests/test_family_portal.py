@@ -5,6 +5,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.funeral_deceased.tests.common import EMPLOYEE_ROLE, staff_groups
+
 from .common import FamilyCommon
 
 
@@ -179,7 +181,7 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
 
     def test_employee_previews_the_family_space_read_only(self):
         employee = new_test_user(self.env, login='salon_preview', password='salon_preview-password',
-                                 groups='base.group_user')
+                                 groups=staff_groups(self.env, 'base.group_user'))
         self.authenticate(employee.login, 'salon_preview-password')
         page = self.url_open(self.url)
         self.assertEqual(page.status_code, 200)
@@ -194,6 +196,15 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
         self.assertEqual(response.status_code, 404)
         self.assertNotIn('Ailleurs', ' '.join(self.deceased.message_ids.mapped('body')))
         self.assertFalse(self.Member.search([('partner_id', '=', employee.partner_id.id)]))
+
+    def test_preview_is_for_those_who_read_the_family_papers(self):
+        if not self.env.ref(EMPLOYEE_ROLE, raise_if_not_found=False):
+            self.skipTest("ofunero_roles is not installed: every internal user reads the cases.")
+        new_test_user(self.env, login='salon_aide', password='salon_aide-password',
+                      groups=staff_groups(self.env, 'base.group_user', EMPLOYEE_ROLE))
+        self.authenticate('salon_aide', 'salon_aide-password')
+        with mute_logger('odoo.http'):
+            self.assertEqual(self.url_open(self.url).status_code, 404)
 
     def test_removed_access_is_effective_at_once(self):
         self._login(self.reader)

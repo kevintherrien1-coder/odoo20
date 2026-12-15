@@ -38,6 +38,21 @@
             <xpath expr="//page[@name='forms']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
+
+            <!-- An employee opens the case from Ma journée: the family's papers,
+                 photos and messages are the advisor's (see models/ir_access.py). -->
+            <xpath expr="//page[@name='steps']" position="attributes">
+                <attribute name="groups">ofunero_roles.group_advisor</attribute>
+            </xpath>
+            <xpath expr="//field[@name='album_photo_count']/.." position="attributes">
+                <attribute name="groups">ofunero_roles.group_advisor</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_slideshow']" position="attributes">
+                <attribute name="groups">ofunero_roles.group_advisor</attribute>
+            </xpath>
+            <xpath expr="//field[@name='condolence_count']/.." position="attributes">
+                <attribute name="groups">ofunero_roles.group_advisor</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

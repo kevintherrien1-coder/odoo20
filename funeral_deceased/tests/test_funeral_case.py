@@ -1,6 +1,8 @@
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from .common import EMPLOYEE_ROLE, staff_groups
+
 
 @tagged('post_install', '-at_install')
 class TestFuneralCase(TransactionCase):
@@ -80,11 +82,12 @@ class TestFuneralCase(TransactionCase):
         self.assertEqual(case.contract_amount, order.amount_total)
 
     def test_employee_without_sales_opens_the_case(self):
-        employee = new_test_user(self.env, login='funeral_employee', groups='base.group_user')
+        # With ofunero_roles, the Employé role reads the cases without changing them.
+        employee = new_test_user(
+            self.env, login='funeral_employee', groups=staff_groups(self.env, 'base.group_user', EMPLOYEE_ROLE))
         case = self.env['ofunero.funeral.case'].create({'first_name': 'Luc', 'last_name': 'Roy'})
-        with Form(case.with_user(employee)) as form:
-            form.stage = 'arrangements'
-        self.assertEqual(case.stage, 'arrangements')
+        form = Form(case.with_user(employee))
+        self.assertEqual(form.first_name, 'Luc')
 
     def test_supplier_form_has_nothing_funeral(self):
         supplier = self.env['res.partner'].create({'name': 'Fleuriste', 'is_company': True})

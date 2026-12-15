@@ -12,7 +12,8 @@ from .common import picture
 
 @tagged('post_install', '-at_install')
 class TestAlbumDigest(FamilyCommon, BaseCommon):
-    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'base.group_erp_manager')
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'base.group_erp_manager',
+                        'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):

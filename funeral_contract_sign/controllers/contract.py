@@ -33,7 +33,8 @@ class FuneralContractPortal(FamilyPortal):
 
         Only the buyer of the contract acts on it: the visitor signed in with
         the buyer's own contact, or who opened the link emailed to the buyer.
-        A relative of the family space and an employee only see it, in GET.
+        A relative of the family space and the employees who may preview the
+        family space only see it, in GET.
         """
         # sudo: the access checks below are the security of these pages.
         order = request.env['sale.order'].sudo().browse(order_id).exists()
@@ -53,8 +54,12 @@ class FuneralContractPortal(FamilyPortal):
             member = member._get_portal_member(user, order.case_id.id)
         if is_buyer:
             return order, True, member
-        if request.httprequest.method == 'GET' and (member or user._is_internal()):
-            return order, False, member
+        if request.httprequest.method == 'GET':
+            if member:
+                return order, False, member
+            if not member and request.env['ofunero.family.member']._get_staff_preview_member(
+                    user, order.case_id.id):
+                return order, False, member
         raise NotFound()
 
     def _get_buyer_contract(self, order_id):

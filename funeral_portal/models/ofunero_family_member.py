@@ -94,14 +94,16 @@ class OfuneroFamilyMember(models.Model):
         family space of ``case_id`` as the family does, or an empty recordset.
 
         Read only: it never reaches a POST route, and its reader role opens no
-        management page.
+        management page. Only for those who may read the case and the family's
+        papers (the death declaration): the family space shows them.
         """
         if not user._is_internal():
             return self.browse()
-        # sudo: an employee reads the funeral case anyway; the record is never saved.
-        case = self.env['ofunero.funeral.case'].sudo().browse(case_id).exists()
-        if not case:
+        case = self.env['ofunero.funeral.case'].with_user(user).browse(case_id).exists()
+        if not (case and case.has_access('read')
+                and self.env['ofunero.death.declaration'].with_user(user).has_access('read')):
             return self.browse()
+        # sudo: the record is never saved; the checks above are the access.
         return self.sudo().new({
             'case_id': case.id,
             'partner_id': user.partner_id.id,

@@ -6,6 +6,8 @@ import pytz
 from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from odoo.addons.funeral_deceased.tests.common import EMPLOYEE_ROLE, staff_groups
+
 TZ = 'America/Toronto'
 
 
@@ -13,7 +15,8 @@ TZ = 'America/Toronto'
 class TestMapView(HttpCase):
 
     def test_transport_map_shows_transfers_to_do(self):
-        new_test_user(self.env, login='map_dispatcher', tz=TZ, groups='base.group_user,base.group_partner_manager')
+        new_test_user(self.env, login='map_dispatcher', tz=TZ,
+                      groups=staff_groups(self.env, 'base.group_user,base.group_partner_manager', EMPLOYEE_ROLE))
         local_today = datetime.now(pytz.timezone(TZ)).date()
         employee = self.env['hr.employee'].create({'name': 'Alice Carte'})
         bookings = self.env['ofunero.room.booking']

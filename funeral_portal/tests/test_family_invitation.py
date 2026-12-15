@@ -2,13 +2,14 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.base.tests.common import BaseCommon
+from odoo.addons.funeral_deceased.tests.common import staff_groups
 
 from .common import FamilyCommon
 
 
 @tagged('post_install', '-at_install')
 class TestFamilyInvitation(FamilyCommon, BaseCommon):
-    _test_user_groups = ('base.group_user', 'base.group_partner_manager')
+    _test_user_groups = ('base.group_user', 'base.group_partner_manager', 'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):
@@ -128,7 +129,7 @@ class TestFamilyInvitation(FamilyCommon, BaseCommon):
     def test_inviting_needs_contact_management_rights(self):
         member = self._add_relative()
         wizard = self.env['ofunero.family.invite'].create({'case_id': self.deceased.id})
-        employee = new_test_user(self.env, login='employee', groups='base.group_user')
+        employee = new_test_user(self.env, login='employee', groups=staff_groups(self.env, 'base.group_user'))
         with self.assertRaises(AccessError):
             wizard.with_user(employee).action_send()
         self.assertFalse(member.partner_id.user_ids)

@@ -2,6 +2,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.funeral_deceased.tests.common import staff_groups
 from odoo.addons.funeral_portal.models.ofunero_family_access_request import MAX_PENDING_REQUESTS
 
 from .common import FamilyCommon
@@ -193,7 +194,7 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
     def test_employee_accepts_from_the_case(self):
         access = self._create_request()
         employee = new_test_user(
-            self.env, login='conseiller', groups='base.group_user,base.group_partner_manager')
+            self.env, login='conseiller', groups=staff_groups(self.env, 'base.group_user,base.group_partner_manager'))
         access.with_user(employee).action_accept()
         self.assertEqual(access.state, 'accepted')
         self.assertEqual(access.member_id.portal_role, 'contributor')
@@ -201,7 +202,7 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
 
     def test_accepting_from_the_case_needs_contact_rights(self):
         access = self._create_request()
-        employee = new_test_user(self.env, login='aide', groups='base.group_user')
+        employee = new_test_user(self.env, login='aide', groups=staff_groups(self.env, 'base.group_user'))
         with self.assertRaises(AccessError):
             access.with_user(employee).action_accept()
         access.with_user(employee).action_refuse()

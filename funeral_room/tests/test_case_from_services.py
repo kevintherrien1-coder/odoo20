@@ -8,6 +8,7 @@ from odoo.addons.base.tests.common import BaseCommon
 
 @tagged('post_install', '-at_install')
 class TestCaseFromServices(BaseCommon):
+    _test_user_groups = ('base.group_user', 'ofunero_roles.group_advisor')
 
     @classmethod
     def setUpClass(cls):

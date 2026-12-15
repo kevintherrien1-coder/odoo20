@@ -24,3 +24,16 @@ def create_funeral_case(env, name, **values):
     first_name, _separator, last_name = name.partition(' ')
     values.setdefault('death_date', '2026-11-20')
     return env['ofunero.funeral.case'].create({'first_name': first_name, 'last_name': last_name, **values})
+
+
+# With ofunero_roles installed, the funeral models belong to its roles instead
+# of every internal user (see ofunero_roles/models/ir_access.py). A test user
+# working on the cases gets the role; without ofunero_roles, nothing changes.
+# BaseCommon ignores a group of ``_test_user_groups`` whose module is absent.
+ADVISOR_ROLE = 'ofunero_roles.group_advisor'
+EMPLOYEE_ROLE = 'ofunero_roles.group_employee'
+
+
+def staff_groups(env, groups, role=ADVISOR_ROLE):
+    """``groups`` (comma-separated XML ids), plus ``role`` when ofunero_roles is installed."""
+    return '%s,%s' % (groups, role) if env.ref(role, raise_if_not_found=False) else groups

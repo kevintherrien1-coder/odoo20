@@ -95,7 +95,8 @@ class OfuneroFuneralCase(models.Model):
 
     # Subcontracting (art. 38)
     register_subcontract_ids = fields.One2many(
-        'ofunero.register.subcontract', 'case_id', string='Sous-traitance')
+        'ofunero.register.subcontract', 'case_id', string='Sous-traitance',
+        groups='ofunero_roles.group_advisor')
 
     # Fields of other modules, kept in the history of the case
     embalming = fields.Selection(tracking=True)

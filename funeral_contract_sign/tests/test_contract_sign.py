@@ -5,7 +5,7 @@ from odoo.fields import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.funeral_deceased.tests.common import create_funeral_case
+from odoo.addons.funeral_deceased.tests.common import EMPLOYEE_ROLE, create_funeral_case, staff_groups
 
 # A 1x1 white PNG, as the signature pad sends it (base64, without the data: prefix).
 SIGNATURE = (
@@ -170,7 +170,14 @@ class TestContractSign(HttpCase):
         self.assertIn('error', result)
         self.assertFalse(self.pre_order.signature)
 
+    def _set_relative_role(self, case, role):
+        self.env['ofunero.family.member'].search([
+            ('case_id', '=', case.id), ('partner_id', '=', self.relative_user.partner_id.id),
+        ]).portal_role = role
+
     def test_relative_sees_but_cannot_sign(self):
+        # A manager of the family space who is not the buyer reads the contract.
+        self._set_relative_role(self.at_need_case, 'manager')
         self._seller_sign(self.at_need_order)
         self.authenticate('proche', 'proche-password')
         page = self.url_open(self._url(self.at_need_order)).text
@@ -183,6 +190,27 @@ class TestContractSign(HttpCase):
             self.make_jsonrpc_request(self._url(self.at_need_order, '/signer'),
                                       {'name': 'Marie', 'signature': SIGNATURE})
         self.assertFalse(self.at_need_order.signature)
+
+    def test_reader_of_the_family_space_does_not_see_the_contract(self):
+        self._seller_sign(self.at_need_order)
+        self.authenticate('proche', 'proche-password')
+        with mute_logger('odoo.http'):
+            self.assertEqual(self.url_open(self._url(self.at_need_order)).status_code, 404)
+        family = self.url_open('/my/defunt/%d' % self.at_need_case.id).text
+        self.assertNotIn(self._url(self.at_need_order), family)
+
+    def test_staff_preview_needs_the_family_papers(self):
+        self._seller_sign(self.at_need_order)
+        new_test_user(self.env, login='salon_conseil', password='salon_conseil-password',
+                      groups=staff_groups(self.env, 'base.group_user'))
+        self.authenticate('salon_conseil', 'salon_conseil-password')
+        self.assertEqual(self.url_open(self._url(self.at_need_order)).status_code, 200)
+        if self.env.ref(EMPLOYEE_ROLE, raise_if_not_found=False):
+            new_test_user(self.env, login='salon_aide', password='salon_aide-password',
+                          groups=staff_groups(self.env, 'base.group_user', EMPLOYEE_ROLE))
+            self.authenticate('salon_aide', 'salon_aide-password')
+            with mute_logger('odoo.http'):
+                self.assertEqual(self.url_open(self._url(self.at_need_order)).status_code, 404)
 
     def test_stranger_gets_not_found(self):
         self._seller_sign(self.at_need_order)

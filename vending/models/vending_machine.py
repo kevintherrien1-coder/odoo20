@@ -36,6 +36,7 @@ class VendingMachine(models.Model):
         string="API Token",
         copy=False,
         readonly=True,
+        groups="base.group_system",
         default=lambda self: secrets.token_urlsafe(32),
     )
 

@@ -75,11 +75,13 @@
 
                                         <div class="text-success mb-3">
 
-                                            <a t-att-href="'/vending/%s/buy/%s' % (machine.code, slot.id)"
-                                            class="btn btn-primary btn-lg w-100 mt-3">
-                                                Acheter —
-                                                <t t-esc="'%.2f $' % slot.price"/>
-                                            </a>
+                                            <form method="post" t-att-action="'/vending/%s/buy/%s' % (machine.code, slot.id)">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                                                    Acheter —
+                                                    <t t-esc="'%.2f $' % slot.price"/>
+                                                </button>
+                                            </form>
 
                                         </div>
 

@@ -1,5 +1,6 @@
 from odoo import http, fields
 from odoo.http import request
+from odoo.tools import consteq
 
 
 class VendingAPI(http.Controller):
@@ -8,10 +9,13 @@ class VendingAPI(http.Controller):
         if not machine_code or not api_token:
             return None
 
-        return request.env["vending.machine"].sudo().search([
+        # sudo: the machine is not a user; the token compared below is its access.
+        machine = request.env["vending.machine"].sudo().search([
             ("code", "=", machine_code),
-            ("api_token", "=", api_token),
         ], limit=1)
+        if not machine or not machine.api_token or not consteq(machine.api_token, api_token):
+            return None
+        return machine
 
     @http.route(
         "/vending/api/command/next",
@@ -211,6 +215,7 @@ class VendingWebsite(http.Controller):
         type="http",
         auth="public",
         website=True,
+        methods=["POST"],
         sitemap=False,
     )
     def vending_buy(self, machine_code, slot_id, **kwargs):

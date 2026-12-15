@@ -35,6 +35,39 @@ Lu au besoin (référencé par `CLAUDE.md`). Tiens-le à jour quand un module ch
 | `funeral_website_demo` | Site de démonstration d'une maison funéraire fictive (« Les Trois-Saules ») pour présenter Ofunero : logo SVG, thème sobre (palette et polices de l'avis), accueil avec les 4 derniers avis, liste `/avis-de-deces` (recherche par nom ; `website._get_public_obituaries` renvoie des valeurs simples, même règle que `_is_case_visible`), `/services`, `/a-propos`, `/nous-joindre` (formulaire `mail.mail` vers le courriel de la société). Données `noupdate` : plan comptable `l10n_ca` (`ca_2023`, province QC) chargé à l'installation si la société n'a aucune écriture, « 14.975% TPS+TVQ » de vente et d'achat sur les items et journal « Petite caisse » (`res.company._funeral_demo_setup_ca_accounting`, lancé après le chargement du registre par `hooks._defer_ca_accounting` ; migration 20.0.1.8.0 : archive les anciennes taxes faites à la main), 29 items funéraires fictifs (services, biens, débours sans taxes) et 3 forfaits offerts en préarrangement (crémation directe 2 760 $, crémation avec exposition 7 295 $, inhumation traditionnelle 12 095 $, avant taxes) ; projet modèle « Dossier funéraire » (étapes À faire, En cours, Fait) et 20 modèles de tâche liés aux items de service et débours (`DEMO_TASK_TEMPLATES`, appliqué à l'installation et par la migration 20.0.1.2.0 ; un item déjà réglé est gardé) ; 7 employés et 3 véhicules fictifs, postes requis de 8 items (`DEMO_STAFF_NEEDS`, migration 20.0.1.3.0) ; échéances des modèles de tâche (`DEMO_TASK_DEADLINES`, migration 20.0.1.4.0) ; 5 lieux fictifs avec position GPS (salon, hôpital, résidence, église, cimetière) pour la carte ; boutons « Préarrangements » vers `/prearrangement`. Désactive le bouton d'en-tête et met l'en-tête pleine largeur. Base de démo seulement. | `funeral_deceased`, `funeral_prearrangement`, `funeral_project`, `funeral_staffing` |
 | `vending` | Machine distributrice (projet séparé : n'y touche pas sans demande explicite) | `product`, `stock`, `website`, `payment` |
 
+## Comptabilité (modules OCA)
+
+Dans `oca/`, AGPL-3 sauf mention ; aucun module Ofunero n'en dépend, chaque salon les installe au
+besoin. Sources, commits et modifications : `oca/README.md`.
+
+| Modules | Ce que ça donne |
+|---|---|
+| `account_statement_base`, `account_statement_import_base`, `account_statement_import_file` (LGPL-3), `account_statement_import_ofx` | Relevés bancaires et import d'un fichier OFX |
+| `account_statement_import_sheet_file` | Import CSV ou Excel, colonnes à associer une fois par banque |
+| `account_reconcile_oca` | Lettrage à l'écran : tableau de bord, journal Banque, « Lettrer » |
+| `account_financial_report` | Balance de vérification, grand livre, âge des comptes, postes ouverts, journaux, taxes (écran, PDF, Excel) |
+| `partner_statement` | Relevé de compte et relevé d'activité à envoyer au client |
+| `account_tax_balance` | Solde de chaque taxe pour une période |
+| `mis_builder`, `mis_builder_budget` | Rapports sur mesure (état des résultats, bilan) et budgets |
+| `account_usability`, `account_lock_date_update` | Menus comptables et dates de verrouillage |
+| `account_asset_management` | Immobilisations : fiche créée par la facture d'achat, tableau d'amortissement (linéaire, dégressif), écritures, registre Excel, disposition |
+| `account_fiscal_year_closing` | Écriture de clôture préparée en brouillon à partir d'un modèle |
+| `date_range` (LGPL-3), `report_xlsx`, `report_xlsx_helper` | Dépendances techniques |
+
+Limites :
+
+- **Plan `l10n_ca` sans numéros de compte.** Les rapports marchent quand même (corrigés ici). La
+  clôture, elle, choisit les comptes par numéro : sans numéros elle prépare une écriture **vide sans
+  avertir**. Numéroter d'abord, puis faire le modèle (ex. `4%`, `5%`, `6%` vers `3200`).
+- La clôture est facultative : Odoo reporte déjà le résultat dans « Résultats non répartis ».
+- L'amortissement est comptable, pas fiscal : la DPA (catégories, règle de la demi-année) se
+  calcule hors d'Ofunero.
+- Paie : hors portée.
+- TPS/TVQ : les montants sont calculés, mais la déclaration se produit à la main (aucun dépôt
+  électronique).
+- Aucun lien bancaire direct (Desjardins ou autre) : on télécharge le fichier et on l'importe.
+- Quelques libellés restent en anglais (relevés clients) ou mal traduits (clôture).
+
 Les modèles portent le préfixe `ofunero.` (choix de Kevin, issu du canevas de design),
 même si les modules s'appellent `funeral_*`. Ne renomme pas les modules sans demande.
 

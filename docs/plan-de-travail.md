@@ -1,11 +1,27 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 14 décembre 2026 (à lire en premier)
+## État au 15 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_online_request,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
+
+- **Comptabilité, phase B : modules OCA** (15 décembre, choix de Kevin « Phase A puis B ») :
+  relevé bancaire importé (OFX, CSV, Excel) et lettré à l'écran, rapports (balance, grand livre, âge
+  des comptes, postes ouverts, journaux, taxes) en PDF et Excel, relevés clients, rapports MIS et
+  budgets, verrouillage, immobilisations, clôture d'exercice. Liste, usage et limites :
+  `docs/modules.md`, « Comptabilité (modules OCA) » ; sources et modifications : `oca/README.md`.
+  Commits 0c267c2, 3cb7902, 1088f41, 73264fa. Installés **seulement** dans `ofunero_compta_test`
+  (port 8072) ; la base `odoo` n'a pas bougé. Essayé avec de vraies écritures : frais de banque de
+  12,50 $ lettrés à l'écran ; corbillard de 85 000 $ acheté le 1er juillet, dégressif 30 %,
+  amortissement 2026 de 12 854,79 $ comptabilisé ; clôture 2026 calculée et laissée en brouillon (perte
+  de 8 347,29 $ virée aux bénéfices non répartis). Quelques tests OCA échouent ici sur des libellés
+  anglais, des délais d'écran ou la société canadienne (détail dans `oca/README.md`).
+  Pas fait, à décider par Kevin : numéroter le plan comptable (la clôture en dépend), droits
+  comptables de la Direction. Plusieurs de ces modules viennent de demandes de fusion OCA pas
+  encore fusionnées : les resynchroniser quand elles le seront. À relire par Kevin et par un
+  comptable avant un vrai salon.
 
 - **Comptabilité, phase A : plan canadien et TPS/TVQ** (15 décembre, choix de Kevin « Phase A
   puis B ») : `funeral_website_demo` dépend de `l10n_ca` ; sur une base sans écriture, il charge
@@ -18,8 +34,7 @@ On commite après chaque étape. Tests :
   `dev/ofunero_compta_test.local.env`) : facture « Crémation directe » TPS 184,75 $ en « TPS
   perçue » et TVQ 368,58 $ en « TVQ perçue », facture fournisseur TPS/TVQ en « TPS payée » /
   « TVQ payée ». Marche à suivre : `docs/mise-en-ligne.md`, « Comptabilité d'une nouvelle base de
-  salon ». Prochaine étape : phase B (modules OCA : rapprochement, relevés, rapports,
-  immobilisations, clôture). À relire par Kevin.
+  salon ». À relire par Kevin.
 
 - **Corrections de l'audit de sécurité** (15 décembre, demande de Kevin) : rôles appliqués aux droits (ofunero_roles : l'Employé lit les dossiers, proches, salles et réservations et fait avancer ses transferts ; déclarations, formulaires, signatures, contrats, condoléances, photos au Conseiller ; utilisateur interne sans rôle = aucun dossier), aperçu employé réservé au Conseiller, contrat au portail pour les responsables et le répondant seulement, pas de suppression au fidéicommis pour les conseillers, plafonds sur les condoléances et le préarrangement, écran de salle en https seulement, vending (POST + CSRF), liste `docs/deploiement-securite.md`. Pas fait (décisions produit) : modération des photos avant l'écran, énumération de comptes. À relire par Kevin.
 

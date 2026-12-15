@@ -50,6 +50,12 @@ paiement). La base de développement `odoo` est restée en plan générique pour
      d'origine des fonds ») pour `funeral_trust`.
 7. Le plan canadien d'Odoo 20 n'a **pas de numéros de compte** (le code IGRF/GIFI de l'ARC est
    dans la description). Si le comptable du salon en veut, les saisir avant la mise en service.
+   Ils sont **obligatoires** pour la clôture d'exercice (`account_fiscal_year_closing`).
+8. Compte bancaire du salon : vérifier le numéro, puis le marquer comme fiable (« Envoyer de
+   l'argent ») sur la fiche du compte. Sinon Odoo refuse de confirmer les factures clients qui
+   l'affichent.
+9. Modules comptables OCA (relevés, lettrage, rapports, immobilisations, clôture) : à installer au
+   besoin, liste et limites dans `docs/modules.md`, « Comptabilité (modules OCA) ».
 
 ## 2. Serveur
 

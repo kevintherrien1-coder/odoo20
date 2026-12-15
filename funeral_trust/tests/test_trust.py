@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 from odoo.tools import BinaryBytes
 
@@ -136,6 +136,23 @@ class TestFuneralTrust(PrearrangementCommon):
         values = account._get_resolution_values(self.today)
         self.assertAlmostEqual(values['refund_amount'], 900)
         self.assertAlmostEqual(values['retained_by_seller'], 100)
+
+    def test_trust_user_deletes_nothing(self):
+        user = new_test_user(self.env, login='trust_user_delete', groups='funeral_trust.group_trust_user')
+        account = self._contract()
+        Wizard = self.env['ofunero.trust.installment.wizard'].with_user(user).with_context(
+            default_account_id=account.id)
+        first = self.today + timedelta(days=60)
+        Wizard.create({'count': 2, 'interval': 'month', 'first_date': first}).action_confirm()
+        # A new schedule still replaces the previous one.
+        Wizard.create({'count': 3, 'interval': 'month', 'first_date': first}).action_confirm()
+        self.assertEqual(len(account.installment_ids), 3)
+        with self.assertRaises(AccessError):
+            account.installment_ids[:1].with_user(user).unlink()
+        account._record_collection(100, self.today)
+        self.assertTrue(account.movement_ids)
+        with self.assertRaises(AccessError):
+            account.movement_ids.with_user(user).unlink()
 
     def test_installments_and_default(self):
         account = self._contract()
@@ -290,5 +307,7 @@ class TestFuneralTrust(PrearrangementCommon):
         self.assertEqual(payment.amount, 500)
         self.assertEqual(payment.trust_account_id, account)
         self.assertEqual(account.amount_to_deposit, 450)
-        payment.action_draft()
+        # An invoicing user (trust user, who cannot delete movements) resets the payment.
+        accountant = new_test_user(self.env, login='trust_accountant', groups='account.group_account_invoice')
+        payment.with_user(accountant).action_draft()
         self.assertEqual(account.amount_collected, 0)

@@ -50,7 +50,9 @@ class OfuneroTrustInstallmentWizard(models.TransientModel):
                 'date_due': self.first_date + INTERVALS[self.interval] * index,
                 'amount': currency.round(self.amount_total - amount * index) if last else amount,
             })
-        account.installment_ids.unlink()
+        # sudo: a new schedule replaces the one of this contract only; trust
+        # users cannot delete installments one by one.
+        account.installment_ids.sudo().unlink()
         self.env['ofunero.trust.installment'].create(values)
         account.message_post(body=self.env._(
             "%(count)s versements planifiés à partir du %(date)s.", count=self.count, date=self.first_date))

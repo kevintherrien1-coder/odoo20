@@ -27,7 +27,10 @@ class AccountPayment(models.Model):
         if movements.filtered('deposit_ids'):
             raise UserError(self.env._(
                 "Ce paiement est déjà déposé en fidéicommis : faites plutôt un remboursement."))
-        movements.unlink()
+        # sudo: the collection of a payment follows its payment. Whoever may
+        # reset or cancel the payment removes its record, never deposited
+        # (checked above); trust users cannot delete movements themselves.
+        movements.sudo().unlink()
 
     def action_draft(self):
         self._unlink_trust_collection()

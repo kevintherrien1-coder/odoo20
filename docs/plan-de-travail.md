@@ -7,6 +7,8 @@ On commite après chaque étape. Tests :
 
 ### Fait
 
+- **Corrections de l'audit de sécurité** (15 décembre, demande de Kevin) : rôles appliqués aux droits (ofunero_roles : l'Employé lit les dossiers, proches, salles et réservations et fait avancer ses transferts ; déclarations, formulaires, signatures, contrats, condoléances, photos au Conseiller ; utilisateur interne sans rôle = aucun dossier), aperçu employé réservé au Conseiller, contrat au portail pour les responsables et le répondant seulement, pas de suppression au fidéicommis pour les conseillers, plafonds sur les condoléances et le préarrangement, écran de salle en https seulement, vending (POST + CSRF), liste `docs/deploiement-securite.md`. Pas fait (décisions produit) : modération des photos avant l'écran, énumération de comptes. À relire par Kevin.
+
 - **Soumission et préarrangement en ligne** (14 décembre, plan validé par Kevin : dossier plutôt
   que CRM, paiement en ligne plus tard) : une demande en ligne retrouve le contact existant
   (même courriel, prénom, nom) au lieu d'en créer un ; nouveau module `funeral_online_request` :

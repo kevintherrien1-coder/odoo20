@@ -22,6 +22,10 @@ base de salon ; aucun module Ofunero n'en dépend. Les modules en LGPL-3 sont in
 | `account_statement_import_base` | https://github.com/OCA/bank-statement-import, branche 20.0 | 082a865 | aucun (LGPL-3) |
 | `mis_builder` | https://github.com/OCA/mis-builder/pull/842 (migration 20.0, pas encore fusionnée, CI OCA verte) | 9b90474 | aucun. 2 tests échouent dans une base canadienne seulement (`test_get_account_names` : nom avec code ; `test_inactive_tax` : pays du groupe de taxes) ; `test_render` exige l'anglais actif dans la base |
 | `mis_builder_budget` | https://github.com/OCA/mis-builder/pull/853 (migration 20.0, pas encore fusionnée) | 65c6d04 | aucun |
+| `account_reconcile_oca` | https://github.com/OCA/account-reconcile/pull/1049 (migration 20.0, pas encore fusionnée, CI OCA verte) | 7c5e8b4 | aucun |
+| `account_statement_import_file` | https://github.com/OCA/bank-statement-import/pull/1031 (migration 20.0, CI verte) | b4b2b26 | aucun (LGPL-3) |
+| `account_statement_import_ofx` | https://github.com/OCA/bank-statement-import/pull/1090 (migration 20.0 ; CI OCA rouge car #1031 pas fusionnée, tests verts ici) | ff26636 | aucun ; lib `ofxparse` déjà dans le venv |
+| `account_statement_import_sheet_file` | https://github.com/OCA/bank-statement-import/pull/1032 (migration 20.0, CI verte) | 8f3961e | aucun ; pas de modèle CSV Desjardins (pas de format public fiable) |
 
 Fonds de carte : paramètre système `leaflet.tile_url` (`funeral_map` y met OpenStreetMap s'il est vide). Pour un
 service commercial, prendre un fournisseur (MapTiler, Stadia...) : la politique d'OpenStreetMap l'exige.

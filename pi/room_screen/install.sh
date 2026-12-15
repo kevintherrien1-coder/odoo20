@@ -20,7 +20,7 @@ if [[ $(systemctl get-default) == graphical.target ]]; then
     echo "Ce script vise Raspberry Pi OS Lite (sans bureau)." >&2
     exit 1
 fi
-if [[ -n $url && ! $url =~ ^https?:// ]]; then
+if [[ -n $url && ! $url =~ ^https:// ]]; then
     echo "L'adresse doit commencer par https://" >&2
     exit 1
 fi

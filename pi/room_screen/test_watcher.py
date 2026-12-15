@@ -63,6 +63,10 @@ class TestReadUrl(unittest.TestCase):
         self.assertEqual(self.read(b'file:///etc/passwd\n' + URL.encode()), '')
         self.assertEqual(self.read(b'# nothing yet\n'), '')
 
+    def test_plain_http_is_refused(self):
+        self.assertEqual(self.read(b'http://example.test/ecran/key\n'), '')
+        self.assertEqual(self.read(b'HTTPS://example.test/ecran/key\n'), 'HTTPS://example.test/ecran/key')
+
     def test_missing_file(self):
         self.assertEqual(watcher.read_url('/nowhere/ecran.txt'), '')
 

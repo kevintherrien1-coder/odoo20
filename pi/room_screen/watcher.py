@@ -46,6 +46,9 @@ CAPTURE_TIMEOUT_SECONDS = 30
 # What call_server answers for a site which is not Ofunero.
 DIRECT = 'direct'
 WEB_PREFIXES = ('https://', 'http://')
+# The address of ecran.txt: the key of the screen travels with every call,
+# never in clear over the network.
+CONFIG_PREFIX = 'https://'
 
 # Shown on the waiting page, in French like the rest of the screen.
 MESSAGES = {
@@ -58,8 +61,8 @@ MESSAGES = {
 
 
 def read_url(path=CONFIG_PATH):
-    """Return the first line of ``path`` that is not a comment, if it is a web
-    address, else an empty string."""
+    """Return the first line of ``path`` that is not a comment, if it is an
+    https address, else an empty string."""
     try:
         # utf-8-sig and errors='replace': the file may come from Windows.
         with open(path, encoding='utf-8-sig', errors='replace') as config:
@@ -69,7 +72,7 @@ def read_url(path=CONFIG_PATH):
     for line in lines:
         line = line.strip()
         if line and not line.startswith('#'):
-            return line if line.startswith(WEB_PREFIXES) else ''
+            return line if line.lower().startswith(CONFIG_PREFIX) else ''
     return ''
 
 

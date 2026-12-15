@@ -1,6 +1,6 @@
 {
     'name': 'Dossier funéraire',
-    'version': '20.0.2.2.0',
+    'version': '20.0.2.3.0',
     'category': 'Sales/CRM',
     'summary': "Dossier funéraire : personne, étapes, contrat, achats et avis de décès",
     'description': """
@@ -17,6 +17,10 @@ Un dossier par personne (``ofunero.funeral.case``), ouvert dès la fin de vie :
 
 La fiche contact reste standard ; une personne décédée est retirée des envois
 courriel (liste d'exclusion).
+
+Un nouveau contact est en français (fr_CA, si cette langue est active) : la
+langue par défaut de la base ne l'emporte plus, et les factures et courriels
+partent en français.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
@@ -37,6 +41,7 @@ courriel (liste d'exclusion).
             'funeral_deceased/static/src/interactions/obituary_tools.js',
         ],
     },
+    'post_init_hook': '_post_init_hook',
     'installable': True,
     'application': False,
     'auto_install': False,

@@ -4,6 +4,9 @@ import unicodedata
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# Language of the contacts, hence of the emails and documents sent to them.
+OFUNERO_LANG = 'fr_CA'
+
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
@@ -22,6 +25,21 @@ class ResPartner(models.Model):
     death_place = fields.Char(string='Lieu du décès')
     is_deceased = fields.Boolean(string='Décédé(e)', compute='_compute_is_deceased', store=True)
     funeral_case_ids = fields.One2many('ofunero.funeral.case', 'partner_id', string='Dossier funéraire')
+
+    @api.model
+    def _ofunero_set_default_lang(self):
+        """Make French the language of every new contact.
+
+        A new contact takes the ``ir.default`` language of the database (the one
+        chosen when it was created, often en_US), even when the user who creates
+        it works in French. Invoices sent to such a contact went out in English.
+        An explicit ``lang`` given at creation still wins. Nothing changes while
+        fr_CA is not active.
+        """
+        if OFUNERO_LANG not in dict(self.env['res.lang'].get_installed()):
+            return False
+        self.env['ir.default'].set('res.partner', 'lang', OFUNERO_LANG)
+        return True
 
     @api.depends('death_date')
     def _compute_is_deceased(self):

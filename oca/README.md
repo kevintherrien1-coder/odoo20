@@ -26,6 +26,8 @@ base de salon ; aucun module Ofunero n'en dépend. Les modules en LGPL-3 sont in
 | `account_statement_import_file` | https://github.com/OCA/bank-statement-import/pull/1031 (migration 20.0, CI verte) | b4b2b26 | aucun (LGPL-3) |
 | `account_statement_import_ofx` | https://github.com/OCA/bank-statement-import/pull/1090 (migration 20.0 ; CI OCA rouge car #1031 pas fusionnée, tests verts ici) | ff26636 | aucun ; lib `ofxparse` déjà dans le venv |
 | `account_statement_import_sheet_file` | https://github.com/OCA/bank-statement-import/pull/1032 (migration 20.0, CI verte) | 8f3961e | aucun ; pas de modèle CSV Desjardins (pas de format public fiable) |
+| `account_financial_report` | https://github.com/OCA/account-financial-reporting/pull/1584 (migration 20.0, pas encore fusionnée, CI OCA verte) | 7fd6234 | comptes sans numéro (plan `l10n_ca`) : code vide au lieu de `False` dans `report/abstract_report.py`, `journal_ledger.py`, `trial_balance.py` (l'Excel du grand livre, de l'âge des comptes et des postes ouverts plantait), et un test. Les visites `TestReportTours` échouent ici : la feuille de style des rapports se compile en 11 s sous Windows (limite de 10 s), et `trial_balance_analytic` cherche un libellé anglais |
+| `partner_statement` | https://github.com/OCA/account-financial-reporting/pull/1598 (migration 20.0, pas encore fusionnée, CI OCA verte) | 29c3e23 | comptes sans numéro : un sélecteur « comptes à exclure » vide excluait tous les comptes, donc un relevé toujours vide (`wizard/statement_common.py`), et tests |
 
 Fonds de carte : paramètre système `leaflet.tile_url` (`funeral_map` y met OpenStreetMap s'il est vide). Pour un
 service commercial, prendre un fournisseur (MapTiler, Stadia...) : la politique d'OpenStreetMap l'exige.

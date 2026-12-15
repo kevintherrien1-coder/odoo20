@@ -19,8 +19,12 @@
                 <field name="state" widget="statusbar" statusbar_visible="draft,sale"
                        invisible="contract_sign_state != 'none'"/>
             </xpath>
-            <!-- The buttons of delivery and website_sale are hidden by ofunero_roles_delivery
-                 and ofunero_roles_website_sale: this module depends on neither. -->
+            <xpath expr="//header/button[@name='action_open_delivery_note_wizard']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_recovery_email_send']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
 
             <xpath expr="//button[@name='action_view_project_ids']" position="attributes">
                 <attribute name="invisible">1</attribute>

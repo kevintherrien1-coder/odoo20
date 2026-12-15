@@ -1,6 +1,6 @@
 {
     'name': 'Rôles et menus Ofunero',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.5.0',
     'category': 'Services',
     'summary': "Trois rôles (Employé, Conseiller, Direction) et quatre apps simples : Ma journée, Familles, Fidéicommis, Réglages du salon",
     'description': """
@@ -29,6 +29,9 @@ Rôles et menus Ofunero
         'sale_stock',
         'funeral_contract_sign',
         'funeral_screen',
+        # The contract form hides one button of each.
+        'delivery',
+        'website_sale',
     ],
     'data': [
         'security/ofunero_roles_groups.xml',

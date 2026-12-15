@@ -140,3 +140,44 @@ class TestTaskAssist(TransactionCase):
         parent.action_assist_run()
         self.assertTrue(self.case.obituary_published)
         self.assertEqual(publish.state, '1_done')
+
+    def _newspaper_step(self, seller=None):
+        product = self.env['product.product'].create({
+            'name': 'Avis dans le journal', 'type': 'service', 'purchase_ok': True,
+            'seller_ids': [Command.create({'partner_id': seller.id, 'price': 180.0})] if seller else [],
+        })
+        contract = self.env['sale.order'].create({
+            'partner_id': self.payer.id, 'case_id': self.case.id,
+            'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 1})],
+        })
+        self.task.project_id.allow_billable = True
+        parent = self._parent_with(('Envoyer le texte au journal', {'assist_step': 'purchase'}))
+        parent.sale_line_id = contract.order_line
+        return parent, product, contract
+
+    def test_purchase_step_creates_the_request_for_quotation(self):
+        newspaper = self.env['res.partner'].create({'name': 'La Tribune'})
+        parent, product, contract = self._newspaper_step(newspaper)
+        self.assertEqual(parent.assist_button_label, "Commander")
+        action = parent.action_assist_run()
+        order = self.env['purchase.order'].browse(action['res_id'])
+        self.assertEqual(action['res_model'], 'purchase.order')
+        self.assertEqual(order.case_id, self.case, "found again from the case")
+        self.assertEqual(order.partner_id, newspaper)
+        self.assertEqual(order.origin, contract.name)
+        self.assertEqual(order.order_line.product_id, product)
+        self.assertEqual(order.order_line.price_unit, 180.0)
+        self.assertIn(order, self.env['purchase.order'].search(self.case.action_view_purchase_orders()['domain']))
+        again = parent.action_assist_run()
+        self.assertEqual(again['res_id'], order.id, "a second click opens the same request")
+        self.assertEqual(self.env['purchase.order'].search_count([('case_id', '=', self.case.id)]), 1)
+
+    def test_purchase_step_without_supplier_opens_a_new_request(self):
+        parent, product, contract = self._newspaper_step()
+        action = parent.action_assist_run()
+        self.assertFalse(action.get('res_id'))
+        self.assertEqual(action['res_model'], 'purchase.order')
+        self.assertEqual(action['context']['default_case_id'], self.case.id)
+        self.assertEqual(action['context']['default_origin'], contract.name)
+        self.assertEqual(action['context']['default_order_line'][0][2]['product_id'], product.id)
+        self.assertFalse(self.env['purchase.order'].search_count([('case_id', '=', self.case.id)]))

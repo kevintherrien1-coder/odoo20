@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Command
 from odoo.tools import format_datetime
 
 CLOSED_STATES = ('1_done', '1_canceled')
@@ -380,7 +381,59 @@ class ProjectTask(models.Model):
     # Elsewhere
 
     def _assist_run_purchase(self):
-        return self.case_id.action_view_purchase_orders()
+        """Open the request for quotation of this item for the case; create it when there is none.
+
+        The item comes from the contract line of the task (a newspaper notice, a
+        stone...): it is a service that makes a task, so nothing in Odoo buys it.
+        """
+        if not self.env['purchase.order'].has_access('create'):
+            raise UserError(self.env._("Il faut les droits d'achat pour commander : demandez-le à la direction."))
+        case = self.case_id
+        # sudo: only to read which item the contract sold (product, quantity, contract
+        # number); a buyer may not have sales rights. The purchase itself is not sudo.
+        sale_line = (self.sale_line_id or self.parent_id.sale_line_id).sudo()
+        product = sale_line.product_id
+        if not product:
+            # A task added by hand: nothing says what to buy.
+            return self._assist_new_purchase_order(case)
+        orders = self.env['purchase.order'].search([
+            ('case_id', '=', case.id), ('state', '!=', 'cancel'), ('order_line.product_id', '=', product.id)])
+        if len(orders) == 1:
+            return self._assist_open(orders)
+        if orders:
+            action = case.action_view_purchase_orders()
+            action['domain'] = [('id', 'in', orders.ids)]
+            return action
+        seller = product._select_seller(quantity=sale_line.product_uom_qty, uom_id=sale_line.product_uom_id)
+        line_vals = {'product_id': product.id, 'product_qty': sale_line.product_uom_qty or 1.0}
+        if 'sale_line_id' in self.env['purchase.order.line']._fields:
+            line_vals['sale_line_id'] = sale_line.id
+        if not seller:
+            # No usual supplier on the product: the team picks the newspaper.
+            return self._assist_new_purchase_order(case, sale_line, line_vals)
+        order = self.env['purchase.order'].create({
+            'partner_id': seller['partner_id'].id,
+            'case_id': case.id,
+            'origin': sale_line.order_id.name,
+            'order_line': [Command.create(line_vals)],
+        })
+        self.message_post(body=self.env._("Demande de prix %s créée.", order._get_html_link()))
+        return self._assist_open(order)
+
+    def _assist_new_purchase_order(self, case, sale_line=None, line_vals=None):
+        context = {'default_case_id': case.id}
+        if sale_line:
+            context['default_origin'] = sale_line.order_id.name
+        if line_vals:
+            context['default_order_line'] = [Command.create(line_vals)]
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Demande de prix"),
+            'res_model': 'purchase.order',
+            'views': [(False, 'form')],
+            'target': 'current',
+            'context': context,
+        }
 
     # When a step is done
 

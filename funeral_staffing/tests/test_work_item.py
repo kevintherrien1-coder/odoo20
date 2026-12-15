@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.fields import Command
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
@@ -23,22 +26,24 @@ class TestWorkItem(TransactionCase):
             'date_deadline': '2026-12-12 15:00:00'})
         cls.task_none = Task.create({'name': 'Sans assigné', 'project_id': project.id, 'user_ids': False})
         cls.task_done = Task.create({'name': 'Fermée', 'project_id': project.id, 'state': '1_done'})
+        # Upcoming operations, relative to now: a past one leaves the board.
+        tomorrow = fields.Datetime.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=1)
         cls.place = cls.env['res.partner'].create({
             'name': 'Hôpital tableau', 'is_funeral_location': True, 'funeral_location_type': 'hospital'})
         Booking = cls.env['ofunero.room.booking']
         cls.transfer = Booking.create({
             'name': 'Transfert tableau', 'event_type': 'transfer', 'case_id': cls.case.id,
-            'location_id': cls.place.id, 'date_start': '2026-12-12 14:00:00', 'date_end': '2026-12-12 15:00:00',
+            'location_id': cls.place.id, 'date_start': tomorrow, 'date_end': tomorrow + timedelta(hours=1),
             'shift_ids': [
                 Command.create({'role_id': cls.driver_role.id, 'employee_id': cls.driver.id}),
                 Command.create({'role_id': cls.driver_role.id}),
             ]})
         cls.ceremony = Booking.create({
             'name': 'Cérémonie tableau', 'event_type': 'funeral', 'case_id': cls.case.id, 'user_id': cls.ann.id,
-            'location_id': cls.place.id, 'date_start': '2026-12-13 14:00:00'})
+            'location_id': cls.place.id, 'date_start': tomorrow + timedelta(hours=2)})
         cls.cancelled = Booking.create({
             'name': 'Annulée tableau', 'event_type': 'funeral', 'case_id': cls.case.id,
-            'location_id': cls.place.id, 'date_start': '2026-12-13 16:00:00'})
+            'location_id': cls.place.id, 'date_start': tomorrow + timedelta(hours=4)})
         cls.cancelled.state = 'cancelled'
         cls.case_reminder = cls.case.activity_schedule(
             'mail.mail_activity_data_todo', summary='Rappel du dossier', user_id=cls.ann.id)

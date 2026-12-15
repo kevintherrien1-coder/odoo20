@@ -30,7 +30,7 @@
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-danger mb-0" role="alert" invisible="not is_late">
                     <field name="is_late" invisible="1"/>
-                    Transfert en retard : il n'a pas été marqué comme complété le jour prévu.
+                    Transfert en retard : l'heure prévue est passée et il n'a pas été marqué comme complété.
                 </div>
                 <div class="alert alert-success mb-0" role="status" invisible="state != 'done'">
                     Transfert complété le <field name="done_date" class="fw-bold"/>

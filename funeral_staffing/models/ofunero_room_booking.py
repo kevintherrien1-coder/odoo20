@@ -1,4 +1,3 @@
-from datetime import datetime, time, timezone
 from urllib.parse import urlencode
 
 from odoo import api, fields, models
@@ -26,7 +25,7 @@ class OfuneroRoomBooking(models.Model):
     vehicle_names = fields.Char(string='Véhicule', compute='_compute_staff_names')
     is_late = fields.Boolean(
         string='En retard', compute='_compute_is_late', search='_search_is_late',
-        help="Transfert encore à faire dont le jour est passé.")
+        help="Transfert pas encore complété dont l'heure prévue est passée.")
 
     @api.depends('shift_ids.employee_id', 'shift_ids.vehicle_id', 'shift_ids.resource_type')
     def _compute_staff_names(self):
@@ -42,29 +41,23 @@ class OfuneroRoomBooking(models.Model):
             booking.can_start = is_transfer and booking.state == 'confirmed'
             booking.can_mark_done = is_transfer and booking.state in ('confirmed', 'in_progress')
 
-    @api.model
-    def _get_local_today_start(self):
-        """Naive UTC datetime of midnight today, in the timezone of the user."""
-        local_now = datetime.now(self.env.tz)
-        midnight = datetime.combine(local_now.date(), time.min, tzinfo=self.env.tz)
-        return midnight.astimezone(timezone.utc).replace(tzinfo=None)
-
-    @api.depends_context('tz')
     @api.depends('state', 'event_type', 'date_start')
     def _compute_is_late(self):
-        today_start = self._get_local_today_start()
+        # Compared with now in UTC: dates are stored naive UTC, so the timezone of
+        # the user does not matter. Not context-dependent, yet it moves with time:
+        # never stored.
+        now = fields.Datetime.now()
         for booking in self:
-            # A transfer under way is not late: the team is on it.
-            booking.is_late = (booking.can_start and bool(booking.date_start)
-                               and booking.date_start < today_start)
+            booking.is_late = (booking.can_mark_done and bool(booking.date_start)
+                               and booking.date_start < now)
 
     def _search_is_late(self, operator, value):
         if operator != 'in':
             return NotImplemented
         late = Domain([
-            ('state', '=', 'confirmed'),
+            ('state', 'in', ('confirmed', 'in_progress')),
             ('event_type', '=', 'transfer'),
-            ('date_start', '<', self._get_local_today_start()),
+            ('date_start', '<', fields.Datetime.now()),
         ])
         return late if True in value else ~late
 

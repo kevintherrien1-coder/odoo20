@@ -218,10 +218,8 @@
         <field name="target">new</field>
     </record>
 
-    <menuitem id="menu_register_root" name="Registre des activités" parent="ofunero_roles.menu_families_root"
-              sequence="45"/>
-    <menuitem id="menu_register_cases" name="Registre par dossier" parent="menu_register_root"
+    <menuitem id="menu_register_cases" name="Registre des activités" parent="ofunero_roles.menu_families_archive"
               action="ofunero_funeral_case_action_register" sequence="10"/>
-    <menuitem id="menu_register_print" name="Imprimer une période" parent="menu_register_root"
+    <menuitem id="menu_register_print" name="Imprimer le registre" parent="ofunero_roles.menu_families_archive"
               action="ofunero_register_print_action" sequence="20"/>
 </odoo>

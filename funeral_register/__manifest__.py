@@ -1,6 +1,6 @@
 {
     'name': 'Registre des activités funéraires',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Services',
     'summary': "Registre exigé par la Loi sur les activités funéraires (A-5.02, art. 16 ; r. 1, art. 29 à 38)",
     'description': """

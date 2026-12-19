@@ -1,6 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Actions of the "Familles" app -->
+    <!-- Open cases after a death, as a list by stage: every case fits on one screen,
+         where the board needs a column per stage. The board stays one click away. -->
+    <record id="ofunero_case_view_list_current" model="ir.ui.view">
+        <field name="name">ofunero.funeral.case.list.current</field>
+        <field name="model">ofunero.funeral.case</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Dossiers en cours" expand="1" default_order="funeral_date, id desc">
+                <field name="deceased_name" string="Défunt(e)" class="fw-bold"/>
+                <field name="name" string="Dossier" width="110px" optional="show"/>
+                <field name="death_date" string="Décès" optional="show"/>
+                <field name="funeral_date" string="Cérémonie" optional="show"/>
+                <field name="funeral_place" string="Lieu" optional="show"/>
+                <field name="disposition_type" optional="show"/>
+                <field name="contract_status" string="Contrat" widget="badge" optional="show"
+                       decoration-success="contract_status == 'paid'" decoration-info="contract_status == 'signed'"
+                       decoration-warning="contract_status == 'quotation'" decoration-danger="contract_status == 'none'"/>
+                <field name="responsible_partner_id" optional="hide"/>
+                <field name="user_id" string="Conseiller" widget="many2one_avatar_user" optional="show"/>
+                <field name="activity_ids" string="À faire" widget="list_activity" optional="show"/>
+                <field name="stage" widget="badge" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_case_action_current" model="ir.actions.act_window">
+        <field name="name">Dossiers en cours</field>
+        <field name="res_model">ofunero.funeral.case</field>
+        <field name="view_mode">list,kanban,form,activity</field>
+        <field name="view_id" ref="ofunero_case_view_list_current"/>
+        <field name="context">{'search_default_filter_open': 1, 'search_default_at_need': 1, 'search_default_groupby_stage': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ouvrez un dossier funéraire</p>
+            <p>Un dossier peut être ouvert avant le décès (fin de vie).</p>
+        </field>
+    </record>
+
     <record id="ofunero_case_action_prearrangement" model="ir.actions.act_window">
         <field name="name">Préarrangements</field>
         <field name="res_model">ofunero.funeral.case</field>
@@ -40,18 +77,35 @@
     </record>
 
     <record id="ofunero_contract_action" model="ir.actions.act_window">
-        <field name="name">Contrats</field>
+        <field name="name">Contrats décès</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="ofunero_contract_view_list"/>
         <field name="view_ids" eval="[Command.clear(),
             Command.create({'view_mode': 'list', 'view_id': ref('ofunero_contract_view_list')}),
             Command.create({'view_mode': 'form', 'view_id': ref('sale_order_view_form_contract')})]"/>
-        <field name="domain">[('case_id', '!=', False)]</field>
+        <!-- By case, not is_prearrangement: a prearrangement converted at death is listed here. -->
+        <field name="domain">[('case_id.case_type', '=', 'at_need')]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aucun contrat</p>
             <p>Un contrat s'ouvre depuis son dossier, à la rencontre avec la famille.</p>
+        </field>
+    </record>
+
+    <record id="ofunero_contract_action_prearrangement" model="ir.actions.act_window">
+        <field name="name">Contrats de préarrangement</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="ofunero_contract_view_list"/>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('ofunero_contract_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('sale_order_view_form_contract')})]"/>
+        <field name="domain">[('case_id.case_type', '=', 'prearrangement')]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun contrat de préarrangement</p>
+            <p>Au décès, « Convertir au décès » fait passer le contrat dans « Contrats décès ».</p>
         </field>
     </record>
 
@@ -66,21 +120,29 @@
         <field name="active" eval="False"/>
     </record>
 
-    <!-- 2. Familles -->
+    <!-- 2. Familles: daily work first, what is only looked up later grouped at the end. -->
     <menuitem id="menu_families_root" name="Familles" sequence="2" groups="sales_team.group_sale_salesman"/>
     <menuitem id="funeral_deceased.ofunero_funeral_case_menu" name="Dossiers en cours" parent="menu_families_root"
-              action="funeral_deceased.ofunero_funeral_case_action" sequence="10"/>
-    <menuitem id="menu_families_prearrangement" name="Préarrangements" parent="menu_families_root"
-              action="ofunero_case_action_prearrangement" sequence="20"/>
-    <menuitem id="menu_families_contract" name="Contrats" parent="menu_families_root"
-              action="ofunero_contract_action" sequence="30"/>
+              action="ofunero_case_action_current" sequence="10"/>
+    <menuitem id="menu_families_contract" name="Contrats décès" parent="menu_families_root"
+              action="ofunero_contract_action" sequence="20"/>
+    <menuitem id="menu_families_rooms" name="Salles" parent="menu_families_root"
+              action="funeral_room.ofunero_room_booking_action" sequence="25"/>
+    <menuitem id="menu_families_prearrangement_group" name="Préarrangements" parent="menu_families_root" sequence="30"/>
+    <menuitem id="menu_families_prearrangement" name="Dossiers de préarrangement" parent="menu_families_prearrangement_group"
+              action="ofunero_case_action_prearrangement" sequence="10"/>
+    <menuitem id="menu_families_prearrangement_contract" name="Contrats de préarrangement"
+              parent="menu_families_prearrangement_group"
+              action="ofunero_contract_action_prearrangement" sequence="20"/>
     <menuitem id="funeral_condolences.ofunero_condolence_menu" name="Condoléances" parent="menu_families_root"
               action="funeral_condolences.ofunero_condolence_action" sequence="40"/>
     <record id="funeral_condolences.ofunero_condolence_menu_root" model="ir.ui.menu">
         <field name="active" eval="False"/>
     </record>
-    <menuitem id="menu_families_closed" name="Dossiers clôturés" parent="menu_families_root"
-              action="ofunero_case_action_closed" sequence="50"/>
+    <!-- funeral_register adds its menus here. -->
+    <menuitem id="menu_families_archive" name="Registre et archives" parent="menu_families_root" sequence="50"/>
+    <menuitem id="menu_families_closed" name="Dossiers clôturés" parent="menu_families_archive"
+              action="ofunero_case_action_closed" sequence="30"/>
 
     <!-- 3. Fidéicommis keeps its own menus, right after. -->
     <menuitem id="funeral_trust.menu_funeral_trust_root" name="Fidéicommis" sequence="3"/>

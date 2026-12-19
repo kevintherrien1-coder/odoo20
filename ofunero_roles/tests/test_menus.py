@@ -1,3 +1,7 @@
+from ast import literal_eval
+
+from lxml import etree
+
 from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
 
@@ -73,6 +77,21 @@ class TestOfuneroMenus(TransactionCase):
         self.assertEqual(self.env.ref('funeral_staffing.ofunero_task_menu_root').parent_id, my_day)
         self.assertEqual(self.env.ref('funeral_trust.menu_funeral_trust_root').name, 'Fidéicommis')
 
+    def test_families_puts_daily_work_first(self):
+        families = self.env.ref('ofunero_roles.menu_families_root')
+        daily = ['funeral_deceased.ofunero_funeral_case_menu', 'ofunero_roles.menu_families_contract',
+                 'ofunero_roles.menu_families_rooms', 'ofunero_roles.menu_families_prearrangement_group',
+                 'funeral_condolences.ofunero_condolence_menu', 'ofunero_roles.menu_families_archive']
+        self.assertEqual(families.child_id.sorted('sequence').ids, [self.env.ref(xmlid).id for xmlid in daily])
+
+    def test_case_smart_buttons_by_daily_use(self):
+        arch = self.env['ofunero.funeral.case'].with_user(self.manager).get_view(
+            self.env.ref('funeral_deceased.ofunero_funeral_case_view_form').id, 'form')['arch']
+        box = etree.fromstring(arch).find(".//div[@name='button_box']")
+        names = [button.get('name') for button in box.findall('button')]
+        self.assertEqual(names[:5], ['action_view_sale_orders', 'action_view_room_calendar',
+                                     'action_view_tasks', 'action_open_obituary', 'action_open_family_portal'])
+
     def test_settings_hold_configuration_lists(self):
         settings = self.env.ref('ofunero_roles.menu_settings_root')
         for xmlid in ['funeral_family.ofunero_family_step_menu', 'funeral_meeting.ofunero_meeting_item_menu',
@@ -92,6 +111,23 @@ class TestOfuneroContract(TransactionCase):
         self.assertEqual(action['views'], [(form.id, 'form')])
         arch = self.env['sale.order'].get_views([(form.id, 'form')])['views']['form']['arch']
         self.assertIn('contract_sign_state', arch)
+
+
+    def test_contracts_are_split_by_case_type(self):
+        partner = self.env['res.partner'].create({'name': 'Personne prévoyante'})
+        case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id, 'case_type': 'prearrangement'})
+        order = self.env['sale.order'].create({'partner_id': partner.id, 'case_id': case.id})
+
+        def listed(xmlid):
+            action = self.env['ir.actions.actions']._for_xml_id(xmlid)
+            return order in self.env['sale.order'].search(literal_eval(action['domain']))
+
+        self.assertTrue(listed('ofunero_roles.ofunero_contract_action_prearrangement'))
+        self.assertFalse(listed('ofunero_roles.ofunero_contract_action'))
+        case.case_type = 'at_need'
+        self.assertTrue(order.is_prearrangement)
+        self.assertTrue(listed('ofunero_roles.ofunero_contract_action'))
+        self.assertFalse(listed('ofunero_roles.ofunero_contract_action_prearrangement'))
 
 
 @tagged('post_install', '-at_install')

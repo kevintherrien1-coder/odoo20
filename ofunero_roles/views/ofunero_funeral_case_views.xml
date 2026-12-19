@@ -53,6 +53,19 @@
             <xpath expr="//field[@name='condolence_count']/.." position="attributes">
                 <attribute name="groups">ofunero_roles.group_advisor</attribute>
             </xpath>
+
+            <!-- Smart buttons by daily use: a laptop screen shows the first four, the
+                 others go under "Plus". -->
+            <xpath expr="//div[@name='button_box']/button[@name='action_view_sale_orders']" position="after">
+                <xpath expr="//div[@name='button_box']/button[@name='action_view_room_calendar']" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[@name='action_view_tasks']" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[@name='action_open_obituary']" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[@name='action_open_family_portal']" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[field[@name='condolence_count']]" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[field[@name='album_photo_count']]" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[@name='action_open_slideshow']" position="move"/>
+                <xpath expr="//div[@name='button_box']/button[@name='action_view_purchase_orders']" position="move"/>
+            </xpath>
         </field>
     </record>
 </odoo>

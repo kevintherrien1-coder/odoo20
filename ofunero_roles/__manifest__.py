@@ -1,6 +1,6 @@
 {
     'name': 'Rôles et menus Ofunero',
-    'version': '20.0.1.7.0',
+    'version': '20.0.1.8.0',
     'category': 'Services',
     'summary': "Trois rôles (Employé, Conseiller, Direction) et quatre apps simples : Ma journée, Familles, Fidéicommis, Réglages du salon",
     'description': """
@@ -11,7 +11,8 @@ Rôles et menus Ofunero
   standards).
 - « Opérations » devient « Ma journée », première app : chaque employé arrive
   sur son tableau du jour.
-- « Familles » regroupe dossiers, préarrangements, contrats et condoléances.
+- « Familles » regroupe dossiers, contrats, salles, préarrangements, condoléances
+  et archives, du plus au moins utilisé.
 - « Réglages du salon » regroupe ce qui se paramètre une fois : forfaits,
   salles, lieux, personnel, rôles, véhicules, démarches, rencontre, formulaires.
 - Discussion, To-do, Contacts, Ventes, Tableaux de bord, Projet, Site Web et

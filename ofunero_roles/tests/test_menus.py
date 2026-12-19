@@ -50,6 +50,18 @@ class TestOfuneroMenus(TransactionCase):
             self.assertIn(self.env.ref(xmlid), roots, xmlid)
         self.assertNotIn(self.env.ref('base.menu_management'), roots)
 
+    def test_accounting_is_for_the_direction_only(self):
+        accounting = ['account.group_account_user', 'account.group_account_manager']
+        for group in accounting:
+            self.assertTrue(self.manager.has_group(group), group)
+        for user in (self.employee, self.advisor):
+            for group in accounting + ['account.group_account_invoice', 'account.group_account_readonly']:
+                self.assertFalse(user.has_group(group), f'{user.name} {group}')
+            self.assertNotIn(self.env.ref('account.menu_finance'), self._roots(user))
+        self.assertIn(self.env.ref('account.menu_finance'), self._roots(self.manager))
+        # Trusting a bank account stays a system right: protection against a forged account number.
+        self.assertFalse(self.manager.has_group('account.group_validate_bank_account'))
+
     def test_todo_app_is_hidden(self):
         todo = self.env.ref('project_todo.menu_todo_todos', raise_if_not_found=False)
         if todo:

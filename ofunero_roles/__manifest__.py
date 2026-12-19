@@ -1,13 +1,14 @@
 {
     'name': 'Rôles et menus Ofunero',
-    'version': '20.0.1.6.0',
+    'version': '20.0.1.7.0',
     'category': 'Services',
     'summary': "Trois rôles (Employé, Conseiller, Direction) et quatre apps simples : Ma journée, Familles, Fidéicommis, Réglages du salon",
     'description': """
 Rôles et menus Ofunero
 ======================
 - Rôles : Employé (journée, transferts, horaire), Conseiller (+ familles,
-  contrats), Direction (+ fidéicommis, réglages, apps Odoo standards).
+  contrats), Direction (+ fidéicommis, réglages, comptabilité complète, apps Odoo
+  standards).
 - « Opérations » devient « Ma journée », première app : chaque employé arrive
   sur son tableau du jour.
 - « Familles » regroupe dossiers, préarrangements, contrats et condoléances.
@@ -20,6 +21,7 @@ Rôles et menus Ofunero
     """,
     'author': 'Ofunero',
     'depends': [
+        'account',
         'funeral_staffing',
         'funeral_trust',
         'funeral_meeting',

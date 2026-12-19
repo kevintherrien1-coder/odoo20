@@ -48,12 +48,13 @@ paiement). La base de développement `odoo` est restée en plan générique pour
    - **un journal Banque par compte en fidéicommis**, jamais le compte courant (loi A-23.001),
      choisi sur la fiche du dépositaire (« Journal du compte en fidéicommis », et « Journal
      d'origine des fonds ») pour `funeral_trust`.
-7. Le plan canadien d'Odoo 20 n'a **pas de numéros de compte** (le code IGRF/GIFI de l'ARC est
-   dans la description). Si le comptable du salon en veut, les saisir avant la mise en service.
-   Ils sont **obligatoires** pour la clôture d'exercice (`account_fiscal_year_closing`).
+7. Numéros de compte : `ofunero_l10n_ca` (installé tout seul avec `l10n_ca`) numérote le plan à son
+   chargement ; le code IGRF/GIFI de l'ARC reste dans la description. Les faire valider par le
+   comptable du salon **avant la mise en service** : ils se changent sur la fiche du compte. Base
+   déjà en service sans numéros : `dev/odoo.ps1 shell dev/number_ca_chart.py -Database <base>`.
 8. Compte bancaire du salon : vérifier le numéro, puis le marquer comme fiable (« Envoyer de
    l'argent ») sur la fiche du compte. Sinon Odoo refuse de confirmer les factures clients qui
-   l'affichent.
+   l'affichent. Réservé aux administrateurs, même pour la Direction (protection contre la fraude).
 9. Modules comptables OCA (relevés, lettrage, rapports, immobilisations, clôture) : à installer au
    besoin, liste et limites dans `docs/modules.md`, « Comptabilité (modules OCA) ».
 

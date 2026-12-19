@@ -100,6 +100,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_register` | Registre des activités funéraires (Loi A-5.02, art. 16), PDF par dossier ou par période | `ofunero_roles` |
 | `ofunero_backend_theme` | Thème de l'interface de gestion (couleurs, polices, barre du haut) | `web` |
 | `ofunero_roles` | Rôles Employé / Conseiller / Direction et menus (Ma journée, Familles, Fidéicommis, Réglages du salon) | `funeral_staffing`, `funeral_trust`, `funeral_meeting`, `funeral_forms`, `funeral_condolences`, `delivery`, `website_sale` |
+| `ofunero_l10n_ca` | Numéros de compte (4 chiffres) du plan canadien, installé tout seul avec `l10n_ca` | `l10n_ca` |
 | `ofunero_website` | Site vitrine, **base `ofunero` seulement** (port 8071) | `website_crm` |
 | `vending` | Projet séparé : **n'y touche pas sans demande explicite** | |
 

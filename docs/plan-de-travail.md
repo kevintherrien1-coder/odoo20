@@ -1,11 +1,18 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 15 décembre 2026 (à lire en premier)
+## État au 19 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_online_request,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
+
+- **Plan comptable numéroté et droits de la Direction** (19 décembre, « oui et oui » de Kevin) :
+  nouveau module `ofunero_l10n_ca`, qui donne un numéro de 4 chiffres aux 149 comptes du plan
+  canadien de chaque nouvelle base de salon ; une société qui a déjà des écritures ne change pas. Le
+  rôle Direction a la comptabilité complète ; rien ne change pour Conseiller et Employé. Essayé dans une
+  base neuve et dans `ofunero_compta_test` : clôture 2026 recalculée par un utilisateur Direction. À
+  relire par Kevin, numéros à faire valider par un comptable.
 
 - **Comptabilité, phase B : modules OCA** (15 décembre, choix de Kevin « Phase A puis B ») :
   relevé bancaire importé (OFX, CSV, Excel) et lettré à l'écran, rapports (balance, grand livre, âge
@@ -18,8 +25,7 @@ On commite après chaque étape. Tests :
   amortissement 2026 de 12 854,79 $ comptabilisé ; clôture 2026 calculée et laissée en brouillon (perte
   de 8 347,29 $ virée aux bénéfices non répartis). Quelques tests OCA échouent ici sur des libellés
   anglais, des délais d'écran ou la société canadienne (détail dans `oca/README.md`).
-  Pas fait, à décider par Kevin : numéroter le plan comptable (la clôture en dépend), droits
-  comptables de la Direction. Plusieurs de ces modules viennent de demandes de fusion OCA pas
+  Plusieurs de ces modules viennent de demandes de fusion OCA pas
   encore fusionnées : les resynchroniser quand elles le seront. À relire par Kevin et par un
   comptable avant un vrai salon.
 

@@ -81,7 +81,25 @@ reste des protections ne l'a pas encore été sur un vrai Pi. Le curseur est mas
 | Pi 2 B | Lite 32 bits | Pas de Wi-Fi intégré : câble réseau. Démarrage lent, bon pour les essais |
 | Pi 4 ou 5 | Lite 64 bits (ou 32 bits) | Recommandé en salon. Une carte 32 bits démarre aussi sur un Pi 4 |
 
-### Installation
+### Installation sans SSH (recommandée pour un Pi 4 ou 5)
+
+1. Avec Raspberry Pi Imager, choisir **Raspberry Pi OS Lite (64-bit)** dans la liste et écrire la
+   carte. Dans les réglages : nom de l'appareil, utilisateur et mot de passe, Wi-Fi au besoin,
+   SSH (pour dépanner).
+2. Retirer puis réinsérer la carte dans le PC (lecteur « bootfs »), puis, depuis Windows :
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File C:/Dev/custom-addons/odoo20/pi/prepare_card.ps1 -Adresse https://votre-site
+   ```
+
+3. Mettre la carte dans le Pi et le brancher à l'écran et au réseau. Il s'installe seul
+   (Internet requis, plusieurs minutes, texte à l'écran), puis redémarre sur l'écran de salle.
+   Tant que l'installation échoue (réseau absent), il réessaie chaque minute. Le journal est
+   dans `room_screen/installation.log` sur la carte.
+
+Pas encore essayé sur un vrai Pi.
+
+### Installation par SSH
 
 1. Avec Raspberry Pi Imager, écrire **Raspberry Pi OS Lite** sur la carte. Dans les réglages
    d'Imager : nom de l'appareil (ex. `ecran-salon`), utilisateur et mot de passe, SSH

@@ -80,6 +80,9 @@ On commite après chaque étape. Tests :
   curseur ; **jumelage pas essayé sur un vrai Pi**.
   « Capture d'écran » sur la fiche de l'écran (12 déc.), essayée avec un Pi simulé seulement ;
   la capture à la main (`grim`, installé par `install.sh`) fonctionne sur le Pi de Kevin.
+  19 déc. : `pi/prepare_card.ps1` prépare une carte qui s'installe seule au premier démarrage
+  (remplace l'image toute prête, WSL ne s'installant pas sur son PC) ; **pas essayé sur un vrai
+  Pi**.
   À relire par Kevin.
 
 - **Modèles de l'invitation de la famille** (12 décembre, choix de Kevin « Choix + heure et lieu

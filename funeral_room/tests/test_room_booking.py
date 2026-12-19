@@ -145,6 +145,19 @@ class TestRoomBooking(BaseCommon):
         self.deceased.invalidate_recordset(['room_booking_count'])
         self.assertEqual(self.deceased.room_booking_count, 1)
 
+    def test_case_calendar_opens_on_its_booking(self):
+        def initial_date():
+            return self.deceased.action_view_room_calendar()['context'].get('initial_date')
+
+        self.assertFalse(initial_date(), "Without a room booking, the calendar opens on today")
+        self._book('2020-12-05 15:00:00', '2020-12-05 16:00:00', case_id=self.deceased.id)
+        self.assertEqual(initial_date(), '2020-12-05 15:00:00', "All over: the last booking")
+        self._book('2099-12-09 15:00:00', '2099-12-09 16:00:00', case_id=self.deceased.id)
+        upcoming = self._book('2099-12-08 15:00:00', '2099-12-08 16:00:00', case_id=self.deceased.id)
+        self.assertEqual(initial_date(), '2099-12-08 15:00:00', "The next booking first")
+        upcoming.state = 'cancelled'
+        self.assertEqual(initial_date(), '2099-12-09 15:00:00')
+
     def test_operation_without_place_is_named_after_its_type(self):
         operation = self.Booking.create({
             'case_id': self.deceased.id,

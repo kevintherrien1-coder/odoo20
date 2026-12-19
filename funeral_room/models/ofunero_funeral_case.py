@@ -70,7 +70,19 @@ class OfuneroFuneralCase(models.Model):
             'search_default_filter_with_room': 1,
             'default_case_id': self.id,
         }
+        booking = self._get_calendar_booking()
+        if booking:
+            action['context']['initial_date'] = fields.Datetime.to_string(booking.date_start)
         return action
+
+    def _get_calendar_booking(self):
+        """Room booking the calendar opens on: the next one, or the last one once all are over."""
+        self.ensure_one()
+        bookings = self.operation_ids.filtered(
+            lambda b: b.state == 'confirmed' and b.room_id and b.date_start).sorted('date_start')
+        now = fields.Datetime.now()
+        upcoming = bookings.filtered(lambda b: (b.date_end or b.date_start) >= now)
+        return upcoming[:1] or bookings[-1:]
 
     def action_find_room_slot(self):
         # "When could the ceremony be?": free periods of every room, day by day.

@@ -1,6 +1,6 @@
 {
     'name': 'Réservation des salles',
-    'version': '20.0.4.3.0',
+    'version': '20.0.4.3.1',
     'category': 'Services',
     'summary': 'Réserver les salles du salon et annoncer les rassemblements sur l\'avis de décès',
     'description': """

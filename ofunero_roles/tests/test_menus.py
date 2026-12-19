@@ -80,7 +80,7 @@ class TestOfuneroMenus(TransactionCase):
     def test_families_puts_daily_work_first(self):
         families = self.env.ref('ofunero_roles.menu_families_root')
         daily = ['funeral_deceased.ofunero_funeral_case_menu', 'ofunero_roles.menu_families_contract',
-                 'ofunero_roles.menu_families_rooms', 'ofunero_roles.menu_families_prearrangement_group',
+                 'ofunero_roles.menu_families_rooms', 'ofunero_roles.menu_families_prearrangement',
                  'funeral_condolences.ofunero_condolence_menu', 'ofunero_roles.menu_families_archive']
         self.assertEqual(families.child_id.sorted('sequence').ids, [self.env.ref(xmlid).id for xmlid in daily])
 
@@ -113,21 +113,30 @@ class TestOfuneroContract(TransactionCase):
         self.assertIn('contract_sign_state', arch)
 
 
-    def test_contracts_are_split_by_case_type(self):
+    def test_death_and_prearrangement_lists_are_split(self):
         partner = self.env['res.partner'].create({'name': 'Personne prévoyante'})
         case = self.env['ofunero.funeral.case'].create({'partner_id': partner.id, 'case_type': 'prearrangement'})
         order = self.env['sale.order'].create({'partner_id': partner.id, 'case_id': case.id})
 
-        def listed(xmlid):
-            action = self.env['ir.actions.actions']._for_xml_id(xmlid)
-            return order in self.env['sale.order'].search(literal_eval(action['domain']))
+        def listed(record, action_name):
+            action = self.env['ir.actions.actions']._for_xml_id(f'ofunero_roles.{action_name}')
+            return record in record.search(literal_eval(action['domain']))
 
-        self.assertTrue(listed('ofunero_roles.ofunero_contract_action_prearrangement'))
-        self.assertFalse(listed('ofunero_roles.ofunero_contract_action'))
-        case.case_type = 'at_need'
+        self.assertTrue(listed(case, 'ofunero_case_action_prearrangement'))
+        self.assertFalse(listed(case, 'ofunero_case_action_current'))
+        self.assertFalse(listed(order, 'ofunero_contract_action'))
+        case.action_convert_to_at_need()
+        self.assertFalse(listed(case, 'ofunero_case_action_prearrangement'))
+        self.assertTrue(listed(case, 'ofunero_case_action_current'))
         self.assertTrue(order.is_prearrangement)
-        self.assertTrue(listed('ofunero_roles.ofunero_contract_action'))
-        self.assertFalse(listed('ofunero_roles.ofunero_contract_action_prearrangement'))
+        self.assertTrue(listed(order, 'ofunero_contract_action'))
+
+    def test_no_empty_stage_in_the_case_list(self):
+        action = self.env['ir.actions.actions']._for_xml_id('ofunero_roles.ofunero_case_action_current')
+        context = {'read_group_expand': True, **literal_eval(action['context'])}
+        result = self.env['ofunero.funeral.case'].with_context(context).web_read_group(
+            literal_eval(action['domain']), ['stage'], ['__count'])
+        self.assertTrue(all(group['__count'] for group in result['groups']))
 
 
 @tagged('post_install', '-at_install')

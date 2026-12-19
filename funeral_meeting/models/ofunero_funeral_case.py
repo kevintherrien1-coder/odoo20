@@ -212,6 +212,8 @@ class OfuneroFuneralCase(models.Model):
         """Return the choices of the meeting that bring an item to the contract."""
         self.ensure_one()
         triggers = {
+            'disposition_burial': self.disposition_type == 'burial',
+            'disposition_cremation': self.disposition_type == 'cremation',
             'embalming': self.exposition_kind == 'body' and self.embalming == 'yes',
             'exposition_body': self.exposition_kind == 'body',
             'exposition_urn': self.exposition_kind == 'urn',

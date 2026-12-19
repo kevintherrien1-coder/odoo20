@@ -2,6 +2,8 @@ from odoo import fields, models
 
 # What the family chose during the meeting, that brings an item to the contract.
 MEETING_TRIGGERS = [
+    ('disposition_burial', 'Disposition : inhumation'),
+    ('disposition_cremation', 'Disposition : crémation'),
     ('embalming', 'Embaumement : oui'),
     ('exposition_body', 'Exposition avec le corps'),
     ('exposition_urn', "Exposition avec l'urne"),

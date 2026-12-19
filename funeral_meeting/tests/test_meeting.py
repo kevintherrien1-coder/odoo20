@@ -197,6 +197,27 @@ class TestMeetingContract(BaseCommon):
         self.case.action_add_meeting_items()
         self.assertEqual(len(order.order_line.filtered('product_id')), 5)
 
+    def test_disposition_brings_its_service(self):
+        """The disposition chosen at the first call is enough, without a package."""
+        self.cremation.sudo().funeral_meeting_trigger = 'disposition_cremation'
+        burial = self.env['product.product'].sudo().create({
+            'name': 'Mise en terre', 'type': 'service', 'funeral_disposition_type': 'burial',
+            'funeral_meeting_trigger': 'disposition_burial'})
+        for disposition, service in (('cremation', self.cremation), ('burial', burial)):
+            with self.subTest(disposition=disposition):
+                case = self.env['ofunero.funeral.case'].create({
+                    'first_name': 'Paul', 'last_name': disposition, 'stage': 'first_call',
+                    'responsible_partner_id': self.responsible.id, 'disposition_type': disposition})
+                order = self.env['sale.order'].browse(case.action_open_meeting_contract()['res_id'])
+                self.assertEqual(order.order_line.product_id, service)
+                self.assertFalse(order.disposition_warning)
+
+    def test_disposition_service_of_the_package_is_not_doubled(self):
+        self.cremation.sudo().funeral_meeting_trigger = 'disposition_cremation'
+        self.case.meeting_package_id = self.cremation_package
+        order = self.env['sale.order'].browse(self.case.action_open_meeting_contract()['res_id'])
+        self.assertEqual(len(order.order_line.filtered(lambda line: line.product_id == self.cremation)), 1)
+
     def test_one_item_per_choice(self):
         self.env['product.product'].sudo().create({
             'name': 'Embaumement complet', 'type': 'service', 'funeral_meeting_trigger': 'embalming'})

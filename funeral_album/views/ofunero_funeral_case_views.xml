@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="funeral_deceased.ofunero_funeral_case_view_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_open_album" type="object" class="oe_stat_button" icon="photo_library">
+                <button name="action_open_album" type="object" class="oe_stat_button" icon="image">
                     <field name="album_photo_count" widget="statinfo" string="Photos"/>
                 </button>
                 <button name="action_open_slideshow" type="object" class="oe_stat_button"

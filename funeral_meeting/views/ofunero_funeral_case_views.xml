@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//header/field[@name='stage']" position="before">
                 <button name="action_open_meeting" type="object" string="Rencontre avec la famille"
-                        icon="fa-comments-o" invisible="not id"
+                        icon="forum" invisible="not id"
                         class="btn-primary" help="Écran guidé de la rencontre, dans l'ordre des questions à poser."/>
             </xpath>
             <page name="notes" position="before">

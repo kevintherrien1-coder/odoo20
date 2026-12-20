@@ -57,6 +57,9 @@ class OfuneroScreen(models.Model):
         'ofunero.room', string='Salle', ondelete='set null', index=True,
         help="Sur une borne tactile : seulement les défunts exposés dans cette salle. "
              "Vide : tous ceux du jour.")
+    room_show_promo = fields.Boolean(
+        related='room_id.screen_show_promo', readonly=False,
+        help="Vaut pour tous les écrans de cette salle. Jamais pendant une réservation.")
     url = fields.Char(string='Adresse libre', help="Page affichée par un écran de type « Adresse libre ».")
     token = fields.Char(
         string='Clé de la page', readonly=True, copy=False, groups='base.group_user')

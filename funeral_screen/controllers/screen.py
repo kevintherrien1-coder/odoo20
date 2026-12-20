@@ -148,12 +148,31 @@ class RoomScreenController(http.Controller):
                 token, case.id, self._get_version(case.partner_id)) if case.image_1920 else '',
         }
 
-    def _prepare_promo_state(self, token, screen):
-        today = self._to_screen_time(fields.Datetime.now()).date()
-        return {'slides': [{
+    def _get_promo_images(self, token):
+        """The promotional images the screen of ``token`` may show now: always
+        at the reception, only while the room is free for a room or its door."""
+        room = self._find_screen_room(token)
+        if room:
+            screens = room.env['ofunero.screen'].search([('room_id', '=', room.id), ('screen_type', '=', 'room')])
+        else:
+            screens = self._get_screen(token)
+            room = screens.room_id
+        Image = screens.env['ofunero.screen.image']
+        now = fields.Datetime.now()
+        if screens.filtered(lambda screen: screen.screen_type in ('upcoming', 'kiosk')):
+            return Image
+        if screens[:1].screen_type != 'promo' and not (room and room._shows_promo_images(now)):
+            return Image
+        return Image._search_shown(screens, self._to_screen_time(now).date())
+
+    def _prepare_slides(self, token):
+        return [{
             'url': '/ecran/%s/promo/%d?unique=%d' % (token, image.id, self._get_version(image)),
             'duration': image.duration,
-        } for image in screen.env['ofunero.screen.image']._search_shown(screen, today)]}
+        } for image in self._get_promo_images(token)]
+
+    def _prepare_promo_state(self, token, screen):
+        return {'slides': self._prepare_slides(token)}
 
     def _prepare_upcoming_state(self, token, screen):
         now = fields.Datetime.now()
@@ -170,7 +189,7 @@ class RoomScreenController(http.Controller):
     def _prepare_door_state(self, token, screen):
         booking = screen._get_door_booking(fields.Datetime.now())
         if not booking:
-            return {}
+            return {'idle_slides': self._prepare_slides(token)}
         ends = booking.date_end + timedelta(minutes=booking.room_id.screen_after_minutes)
         return {'session': {
             **self._prepare_person(token, booking.case_id),
@@ -269,6 +288,8 @@ class RoomScreenController(http.Controller):
             booking = self._get_screen_booking(room)
             if booking:
                 state['session'] = self._prepare_screen_session(token, booking)
+            else:
+                state['idle_slides'] = self._prepare_slides(token)
         else:
             screen = self._get_screen(token)
             state.update(getattr(self, '_prepare_%s_state' % screen.screen_type)(token, screen))
@@ -290,12 +311,7 @@ class RoomScreenController(http.Controller):
 
     @http.route('/ecran/<string:token>/promo/<int:image_id>', type='http', auth='public', sitemap=False)
     def promo_screen_image(self, token, image_id, **kwargs):
-        screen = self._get_screen(token)
-        if screen.screen_type != 'promo':
-            raise NotFound()
-        today = self._to_screen_time(fields.Datetime.now()).date()
-        image = screen.env['ofunero.screen.image']._search_shown(screen, today).filtered(
-            lambda shown: shown.id == image_id)
+        image = self._get_promo_images(token).filtered(lambda shown: shown.id == image_id)
         if not image:
             raise NotFound()
         response = request.env['ir.binary']._get_image_stream_from(image, 'image_1920').get_response()

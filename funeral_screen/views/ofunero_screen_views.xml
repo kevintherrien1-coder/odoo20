@@ -53,6 +53,7 @@
                             <field name="screen_type"/>
                             <field name="room_id" invisible="screen_type not in ('room', 'door', 'kiosk')"
                                    required="screen_type in ('room', 'door')"/>
+                            <field name="room_show_promo" invisible="screen_type not in ('room', 'door') or not room_id"/>
                             <field name="url" invisible="screen_type != 'url'" required="screen_type == 'url'"
                                    placeholder="https://"/>
                             <field name="promo_image_count" invisible="screen_type != 'promo'"/>
@@ -76,7 +77,8 @@
                         </group>
                     </group>
                     <p class="text-muted" invisible="screen_type != 'room'">
-                        Pendant une réservation, l'album du défunt ; le reste du temps, l'écran d'accueil. Les délais
+                        Pendant une réservation, l'album du défunt ; le reste du temps, l'écran d'accueil et les
+                        images promotionnelles. Les délais
                         et le code QR se règlent sur la fiche de la salle.
                     </p>
                     <p class="text-muted" invisible="screen_type != 'promo'">

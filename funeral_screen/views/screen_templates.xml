@@ -19,6 +19,9 @@
                     <p class="o_funeral_screen_room" t-out="room_name"/>
                     <p class="o_funeral_screen_idle_text"/>
                     <p class="o_funeral_screen_message" role="status"/>
+                    <!-- Promotional images of a free room, in turn with the welcome. -->
+                    <img class="o_funeral_screen_promo_image" alt=""/>
+                    <img class="o_funeral_screen_promo_image" alt=""/>
                 </div>
                 <div class="o_funeral_screen_stage d-none">
                     <t t-out="0"/>

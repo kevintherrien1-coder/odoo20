@@ -1,6 +1,9 @@
 import { Interaction } from "@web/public/interaction";
+import { PromoLoop } from "@funeral_screen/screen/promo_loop";
 
 const REFRESH_DELAY = 30000;
+// Seconds of the welcome before each round of promotional images.
+const WELCOME_DURATION = 10;
 
 /**
  * Page of a screen, left open for days: asks the server what to show every 30
@@ -71,6 +74,14 @@ export class ScreenPage extends Interaction {
             // The logo already says the name.
             this.toggle(".o_funeral_screen_company", !welcome?.logo_url);
         }
+        // Without network, nobody knows whether the room is still free: only
+        // the welcome stays.
+        this.idleLoop ??= new PromoLoop(
+            this,
+            this.el.querySelector(".o_funeral_screen_idle"),
+            WELCOME_DURATION
+        );
+        this.idleLoop.update(answer?.idle_slides || []);
     }
 
     /** Shows either the content of the screen or the idle panel. */

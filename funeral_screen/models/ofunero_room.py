@@ -32,6 +32,11 @@ class OfuneroRoom(models.Model):
         help="Sans défunt exposé, l'écran montre le logo, l'image et le message du salon "
              "(« Écran d'accueil » dans la liste des écrans). Sinon, seulement le nom du salon et de la salle.")
 
+    screen_show_promo = fields.Boolean(
+        string='Images promotionnelles quand la salle est libre', default=True,
+        help="Sans réservation, les écrans dans la salle et devant la salle alternent l'accueil et les "
+             "images promotionnelles. Jamais pendant une réservation, même si elle ne montre pas d'album.")
+
     _unique_screen_token = models.Constraint(
         'UNIQUE (screen_token)', "Cette clé d'écran est déjà utilisée.")
     _screen_margins = models.Constraint(
@@ -70,6 +75,11 @@ class OfuneroRoom(models.Model):
         if not booking.show_album_on_screen or not booking.case_id.is_deceased:
             return self.env['ofunero.room.booking']
         return booking
+
+    def _shows_promo_images(self, now):
+        """A room whose booking shows nothing is not free: a family may be there."""
+        self.ensure_one()
+        return self.screen_show_promo and not self._get_current_booking(now)
 
     def _get_current_booking(self, now):
         """Return the booking of the room at ``now``, within the delays of its

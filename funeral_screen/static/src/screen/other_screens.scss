@@ -58,6 +58,11 @@
     &.o_active {
         opacity: 1;
     }
+
+    // Over the welcome of a free room: nothing shows around the image.
+    .o_funeral_screen_idle > & {
+        background: #000;
+    }
 }
 
 // Services to come

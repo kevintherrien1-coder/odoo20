@@ -293,6 +293,49 @@ class TestScreenTypes(HttpCase):
             screen.upcoming_days = 0
             screen.flush_recordset()
 
+    # Promotional images of a free room
+
+    def test_free_room_shows_the_promo_images(self):
+        self.room._ensure_screen_token()
+        inside, door = self._screen('room', room_id=self.room.id), self._screen('door', room_id=self.room.id)
+        image, elsewhere = self._promo('Partout', duration=5), self._promo('Accueil', screen_ids=self._screen('promo').ids)
+        bases = ['/ecran/' + self.room.screen_token, '/ecran/' + door.token]
+
+        def slides():
+            return [self.url_open(base + '/etat').json().get('idle_slides') for base in bases]
+
+        for base, (slide,) in zip(bases, slides(), strict=True):
+            self.assertEqual(slide['duration'], 5)
+            self.assertEqual(self._status(slide['url']), 200)
+            self.assertEqual(self._status('%s/promo/%d' % (base, elsewhere.id)), 404)
+        # One screen of the room only.
+        image.screen_ids = door
+        self.assertEqual([len(found) for found in slides()], [0, 1])
+        image.screen_ids = inside
+        self.assertEqual([len(found) for found in slides()], [1, 0])
+        image.screen_ids = False
+
+        # From 30 minutes before a booking, even when it shows nothing.
+        booking = self._book(0.4)
+        for values in ({}, {'show_album_on_screen': False}, {'event_type': 'preparation'}):
+            booking.write(values)
+            self.assertFalse(any(slides()), values)
+            for base in bases:
+                self.assertEqual(self._status('%s/promo/%d' % (base, image.id)), 404)
+        booking.state = 'cancelled'
+        self.assertTrue(all(slides()))
+
+        with Form(inside.with_user(self.manager)) as form:
+            form.room_show_promo = False
+        self.assertFalse(self.room.screen_show_promo)
+        self.assertFalse(any(slides()))
+
+    def test_lists_have_no_promo_images(self):
+        image = self._promo('Partout')
+        for screen in self._screen('upcoming') + self._screen('kiosk', room_id=self.room.id):
+            self.assertFalse(self._state(screen).get('idle_slides'))
+            self.assertEqual(self._status('/ecran/%s/promo/%d' % (screen.token, image.id)), 404)
+
     # Door of a room
 
     def test_door_names_the_deceased_of_the_room(self):

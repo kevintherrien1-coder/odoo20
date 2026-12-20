@@ -34,7 +34,13 @@ les quatre autres types ont la leur, affichée sur la fiche de l'écran et rempl
 ## Images promotionnelles
 
 « Écrans », « Images promotionnelles » : image, durée en secondes, dates de début et de fin, ordre
-par glisser-déposer. Sans écran choisi, une image paraît sur tous les écrans d'accueil.
+par glisser-déposer. Sans écran choisi, une image paraît sur tous les écrans à l'accueil et sur ceux
+des salles libres.
+
+Salle libre : les écrans « Dans la salle » et « Devant la salle » alternent l'écran d'accueil
+(10 secondes) et les images. La case « Images promotionnelles quand la salle est libre », sur la fiche
+de l'écran ou de la salle, l'enlève pour tous les écrans de la salle. Aucune image pendant une
+réservation (délais compris), même si elle n'affiche rien, ni quand le réseau est coupé.
 
 ## Écran d'accueil
 

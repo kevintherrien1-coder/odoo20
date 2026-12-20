@@ -19,8 +19,8 @@ class OfuneroScreenImage(models.Model):
     date_start = fields.Date(string='À partir du', help="Vide : dès maintenant.")
     date_end = fields.Date(string="Jusqu'au", help="Ce jour compris. Vide : sans fin.")
     screen_ids = fields.Many2many(
-        'ofunero.screen', string='Écrans', domain=[('screen_type', '=', 'promo')],
-        help="Vide : tous les écrans à l'accueil.")
+        'ofunero.screen', string='Écrans', domain=[('screen_type', 'in', ('promo', 'room', 'door'))],
+        help="Vide : tous les écrans à l'accueil, et ceux des salles libres.")
 
     _duration_range = models.Constraint(
         'CHECK (duration BETWEEN %s AND %s)' % (MIN_DURATION, MAX_DURATION),
@@ -33,9 +33,9 @@ class OfuneroScreenImage(models.Model):
                 raise ValidationError(self.env._("La date de fin doit suivre la date de début."))
 
     @api.model
-    def _search_shown(self, screen, today):
-        """Return the images ``screen`` shows on the day ``today``."""
+    def _search_shown(self, screens, today):
+        """Return the images ``screens`` show on the day ``today``."""
         return self.search(
             (Domain('date_start', '=', False) | Domain('date_start', '<=', today))
             & (Domain('date_end', '=', False) | Domain('date_end', '>=', today))
-            & (Domain('screen_ids', '=', False) | Domain('screen_ids', 'in', screen.ids)))
+            & (Domain('screen_ids', '=', False) | Domain('screen_ids', 'in', screens.ids)))

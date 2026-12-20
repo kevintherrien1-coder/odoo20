@@ -1,6 +1,6 @@
 {
     'name': 'Écrans du salon',
-    'version': '20.0.1.5.0',
+    'version': '20.0.1.6.0',
     'category': 'Website/Website',
     'summary': "Écrans du salon : salle, porte, accueil, prochains décès et borne de messages",
     'description': """
@@ -43,6 +43,7 @@ docs/ecran-de-salle.md.
     ],
     'assets': {
         'web.assets_frontend': [
+            'funeral_screen/static/src/screen/promo_loop.js',
             'funeral_screen/static/src/screen/screen_page.js',
             'funeral_screen/static/src/screen/room_screen.js',
             'funeral_screen/static/src/screen/promo_screen.js',

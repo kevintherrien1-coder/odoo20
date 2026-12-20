@@ -36,7 +36,7 @@
                             <field name="date_start"/>
                             <field name="date_end"/>
                             <field name="screen_ids" widget="many2many_tags" options="{'no_create': True}"
-                                   placeholder="Tous les écrans à l'accueil"/>
+                                   placeholder="Accueil et salles libres"/>
                         </group>
                     </group>
                     <p class="text-muted">
@@ -53,7 +53,8 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aucune image</p>
-            <p>Les écrans « À l'accueil » les montrent une après l'autre, dans l'ordre de la liste.</p>
+            <p>Les écrans « À l'accueil » et ceux des salles libres les montrent une après l'autre, dans
+               l'ordre de la liste.</p>
         </field>
     </record>
 </odoo>

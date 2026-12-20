@@ -283,9 +283,17 @@ class TestFamilyPortal(FamilyCommon, HttpCase):
                                  groups='base.group_portal')
         self.assertTrue(sign_in(stranger).headers['Location'].endswith('/my'))
 
+    def test_home_of_a_relative_is_the_family_space(self):
+        self._login(self.reader)
+        self.assertTrue(self.url_open('/my').url.endswith(self.url))
+
+    def test_home_of_a_relative_who_also_buys(self):
+        self.env['sale.order'].create({'partner_id': self.reader.partner_id.id})
+        self._login(self.reader)
+        self.assertTrue(self.url_open('/my').url.endswith('/my'))
+
     def test_home_counter(self):
         self._login(self.reader)
-        self.assertEqual(self.url_open('/my').status_code, 200)
         result = self.make_jsonrpc_request(
             '/my/counters', {'counters': {'funeral_family_count': 'common_category'}})
         self.assertEqual(result['funeral_family_count'], 1)

@@ -60,6 +60,31 @@ class FamilyPortal(CustomerPortal):
             return Member._name, Member._get_portal_domain(request.env.user.partner_id), 'sudo'
         return super()._prepare_portal_counter_values(counter)
 
+    # Portal home
+
+    @http.route()
+    def home(self, **kw):
+        # A relative only has the family space: the portal home and its
+        # invoices or orders would only confuse them.
+        user = request.env.user
+        if not user._is_internal() and not self._keeps_portal_home():
+            Member = request.env['ofunero.family.member']
+            # sudo: a count limited to the memberships of the user's own contact.
+            if Member.sudo().search_count(Member._get_portal_domain(user.partner_id), limit=1):
+                return request.redirect('/my/defunts')
+        return super().home(**kw)
+
+    def _keeps_portal_home(self):
+        """Whether the visitor also has documents of their own, as a buyer does."""
+        partner = request.env.user.partner_id.commercial_partner_id
+        # sudo: only tells whether the visitor's own contact has any.
+        return bool(
+            request.env['sale.order'].sudo().search_count(
+                [('partner_id', 'child_of', partner.id), ('state', '!=', 'cancel')], limit=1)
+            or request.env['account.move'].sudo().search_count(
+                [('partner_id', 'child_of', partner.id), ('state', '=', 'posted'),
+                 ('move_type', 'in', ('out_invoice', 'out_refund'))], limit=1))
+
     # Access
 
     def _get_family_member(self, case_id, manager=False):

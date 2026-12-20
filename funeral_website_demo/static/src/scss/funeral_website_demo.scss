@@ -22,6 +22,22 @@ $o-ts-radius: 14px;
     color: $o-ts-color-text;
     font-family: $o-ts-font-body;
 
+    // Main buttons (sign in, forms) in the colors of the funeral home
+    .btn-primary {
+        background-color: $o-ts-color-dark;
+        border-color: $o-ts-color-dark;
+        color: $o-ts-color-surface;
+
+        &:hover, &:focus, &:active {
+            background-color: $o-ts-color-dark-hover;
+            border-color: $o-ts-color-dark-hover;
+            color: $o-ts-color-surface;
+        }
+    }
+    .oe_login_form a, .oe_signup_form a {
+        color: $o-ts-color-accent;
+    }
+
     // Header
     header#top .navbar {
         background: $o-ts-color-bg;

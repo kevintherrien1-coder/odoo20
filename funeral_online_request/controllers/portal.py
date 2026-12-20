@@ -13,6 +13,10 @@ class OnlineRequestPortal(FuneralContractPortal):
             return Case._name, Case._get_online_request_domain(request.env.user.partner_id), 'sudo'
         return super()._prepare_portal_counter_values(counter)
 
+    def _keeps_portal_home(self):
+        # A relative who also asked online follows the request from the home.
+        return bool(self._get_request_cases()) or super()._keeps_portal_home()
+
     def _get_request_cases(self):
         Case = request.env['ofunero.funeral.case']
         # sudo: limited to the cases where the visitor's own contact asks or buys.

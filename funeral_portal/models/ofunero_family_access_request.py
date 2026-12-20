@@ -39,7 +39,7 @@ class OfuneroFamilyAccessRequest(models.Model):
     last_name = fields.Char(string='Nom de famille', required=True, readonly=True)
     full_name = fields.Char(string='Nom', compute='_compute_full_name')
     # "de Jeanne Tremblay" or "d'Alcide Raymond", for the email to the family.
-    of_deceased = fields.Char(compute='_compute_of_deceased')
+    of_deceased = fields.Char(string='Du défunt', compute='_compute_of_deceased')
     email = fields.Char(string='Courriel', required=True, readonly=True)
     relation = fields.Selection(selection=OBITUARY_RELATIONS, string='Lien', required=True, readonly=True)
     message = fields.Text(string='Message', readonly=True)

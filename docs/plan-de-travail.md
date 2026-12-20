@@ -11,7 +11,8 @@ On commite après chaque étape. Tests :
   promotionnelles, prochains décès, devant la salle, borne de messages de sympathie avec un clavier
   branché (aucun clavier à l'écran). Les trois derniers montrent tous les événements, même non
   publiés ; transferts et préparations sur demande (case de l'écran). Guide :
-  `docs/ecran-de-salle.md`. Commit local sur `feat/screen-types`, **pas poussé**. À faire :
+  `docs/ecran-de-salle.md`. Branche `feat/screen-types` poussée, pas fusionnée
+  dans `main` ; en ligne sur demo.ofunero.com depuis le 20 décembre. À faire :
   essayer sur un vrai Pi avec un clavier, bloquer les raccourcis du clavier de la borne. À relire
   par Kevin.
 

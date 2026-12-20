@@ -148,7 +148,7 @@ class OfuneroFamilyAccessRequest(models.Model):
             'last_name': self.last_name,
             'email': self.email,
             'relation': self.relation,
-            'portal_role': 'contributor',
+            'portal_role': 'photos',
         }
 
     def _set_decision(self, state, partner, member=None):

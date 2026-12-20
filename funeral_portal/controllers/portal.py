@@ -87,16 +87,19 @@ class FamilyPortal(CustomerPortal):
 
     # Access
 
-    def _get_family_member(self, case_id, manager=False):
+    def _get_family_member(self, case_id, manager=False, photos=False):
         """Return the visitor's membership (sudo-ed), or answer 404.
 
-        Every route of a family space starts here.
+        Every route of a family space starts here. A relative invited for the
+        photos only is refused unless the route says ``photos``.
         """
         Member = request.env['ofunero.family.member']
         member = Member._get_portal_member(request.env.user, case_id)
         if not member and request.httprequest.method == 'GET':
             member = Member._get_staff_preview_member(request.env.user, case_id)
         if not member or (manager and member.portal_role != 'manager'):
+            raise NotFound()
+        if member.portal_role == 'photos' and not photos:
             raise NotFound()
         return member
 
@@ -142,6 +145,9 @@ class FamilyPortal(CustomerPortal):
         """
         deceased = member.case_id
         family_url = '/my/defunt/%d' % deceased.id
+        # For the photos only, the home of the family space is the photos.
+        if back_path == '' and member.portal_role == 'photos':
+            back_path = None
         values = self._prepare_family_layout_values()
         values.update({
             'page_name': 'funeral_family',
@@ -265,6 +271,7 @@ class FamilyPortal(CustomerPortal):
             'manager': request.env._("Tout faire (responsable)"),
             'contributor': request.env._("Aider : voir et ajouter des photos"),
             'reader': request.env._("Regarder seulement"),
+            'photos': request.env._("Photos seulement"),
             'none': request.env._("Aucun accès"),
         }
 
@@ -274,11 +281,12 @@ class FamilyPortal(CustomerPortal):
         explanations = {
             'reader': request.env._("Lire les messages, voir les photos et les heures."),
             'contributor': request.env._("Comme « Regarder », et ajouter des photos à l'album."),
+            'photos': request.env._("Voir l'album et ajouter ses photos, rien d'autre."),
             'none': request.env._("Cette personne ne voit plus l'espace famille."),
         }
         return [{
             'value': role, 'label': labels[role], 'explanation': explanations[role],
-        } for role in ('reader', 'contributor', 'none') if role in MANAGER_ROLES and (with_none or role != 'none')]
+        } for role in ('reader', 'contributor', 'photos', 'none') if role in MANAGER_ROLES and (with_none or role != 'none')]
 
     def _get_family_accesses(self, member):
         """Rows of the people invited, for the family manager only."""
@@ -360,14 +368,16 @@ class FamilyPortal(CustomerPortal):
 
     @http.route('/my/defunt/<int:case_id>', type='http', auth='user', website=True, sitemap=False)
     def family_space(self, case_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
+        if member.portal_role == 'photos':
+            return request.redirect('/my/defunt/%d/photos' % case_id)
         values = self._prepare_family_values(member)
         values['todos'].sort(key=lambda todo: todo['sequence'])
         return self._render_screen('funeral_portal.portal_family_space', values)
 
     @http.route('/my/defunt/<int:case_id>/photo', type='http', auth='user', sitemap=False)
     def family_photo(self, case_id, **kwargs):
-        deceased = self._get_family_member(case_id).case_id
+        deceased = self._get_family_member(case_id, photos=True).case_id
         if not deceased.image_1920:
             raise NotFound()
         return get_portrait_stream(deceased.partner_id, 'image_512').get_response()
@@ -423,7 +433,7 @@ class FamilyPortal(CustomerPortal):
 
     @http.route('/my/defunt/<int:case_id>/aide', type='http', auth='user', website=True, sitemap=False)
     def family_help(self, case_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         values = self._prepare_family_screen_values(member, back_path='')
         return self._render_screen('funeral_portal.portal_family_help', values)
 
@@ -438,7 +448,7 @@ class FamilyPortal(CustomerPortal):
     @http.route('/my/defunt/<int:case_id>/merci', type='http', auth='user', website=True, sitemap=False)
     def family_done(self, case_id, **kwargs):
         """Tells how the last change went, then leads back home."""
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         values = self._prepare_family_screen_values(member)
         if not values['notice']:
             return request.redirect(values['family_url'])
@@ -843,7 +853,7 @@ class FamilyPortal(CustomerPortal):
                 else:
                     step = 3
             else:
-                if answers['portal_role'] not in ('reader', 'contributor'):
+                if answers['portal_role'] not in ('reader', 'contributor', 'photos'):
                     error = request.env._("Choisissez ce que cette personne pourra faire.")
                 else:
                     post = {**answers}

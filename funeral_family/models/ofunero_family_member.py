@@ -76,13 +76,14 @@ class OfuneroFamilyMember(models.Model):
             ('manager', 'Responsable'),
             ('contributor', 'Contributeur'),
             ('reader', 'Lecteur'),
+            ('photos', 'Photos seulement'),
             ('none', 'Aucun accès'),
         ],
         string='Accès portail',
         default='none',
         required=True,
         help="Responsable : gère les informations et l'album. Contributeur : ajoute des photos. "
-             "Lecteur : consulte seulement.",
+             "Lecteur : consulte seulement. Photos seulement : voit l'album et ajoute ses photos, rien d'autre.",
     )
     invitation_date = fields.Datetime(string='Invité le', readonly=True, copy=False)
 

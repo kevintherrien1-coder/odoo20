@@ -87,7 +87,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/photos', type='http', auth='user', website=True, sitemap=False)
     def family_photos(self, case_id, etape='', **kwargs):
         """Add photos, starting with one question: where are they?"""
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         if not member._can_add_photos():
             return request.redirect('/my/defunt/%d/album' % case_id)
         values = self._prepare_album_screen_values(member)
@@ -101,7 +101,7 @@ class FamilyAlbumPortal(FamilyPortal):
 
     @http.route('/my/defunt/<int:case_id>/album', type='http', auth='user', website=True, sitemap=False)
     def family_album(self, case_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         deceased = member.case_id
         values = self._prepare_album_screen_values(
             member, back_path='/photos' if member._can_add_photos() else '')
@@ -121,7 +121,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos', type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
     def family_album_upload(self, case_id, ajax=None, done=None, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         if not member._can_add_photos():
             raise NotFound()
         added = 0
@@ -153,7 +153,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/<string:size>', type='http',
                 auth='user', website=True, sitemap=False)
     def family_album_image(self, case_id, photo_id, size, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         photo = self._get_album_photo(member, photo_id)
         if size not in IMAGE_SIZES:
             raise NotFound()
@@ -162,7 +162,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>', type='http', auth='user',
                 website=True, methods=['POST'], sitemap=False)
     def family_album_caption(self, case_id, photo_id, caption='', **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -176,7 +176,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retrait', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
     def family_album_remove(self, case_id, photo_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_change_photo(photo):
             raise NotFound()
@@ -192,7 +192,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retouche', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
     def family_album_edit(self, case_id, photo_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -208,7 +208,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/photos/<int:photo_id>/retablir', type='http',
                 auth='user', website=True, methods=['POST'], sitemap=False)
     def family_album_restore(self, case_id, photo_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         photo = self._get_album_photo(member, photo_id)
         if not member._can_edit_photo(photo):
             raise NotFound()
@@ -277,7 +277,7 @@ class FamilyAlbumPortal(FamilyPortal):
     @http.route('/my/defunt/<int:case_id>/album/diaporama', type='http', auth='user',
                 website=True, sitemap=False)
     def family_slideshow(self, case_id, **kwargs):
-        member = self._get_family_member(case_id)
+        member = self._get_family_member(case_id, photos=True)
         album_url = '/my/defunt/%d/album' % member.case_id.id
         photos = [
             self._prepare_photo_values(member, photo, album_url)

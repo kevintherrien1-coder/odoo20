@@ -8,7 +8,7 @@ from odoo.fields import Domain
 from odoo.tools import email_normalize, html_sanitize
 
 # Roles the family manager may give: naming a manager stays with the funeral home.
-MANAGER_ROLES = ('contributor', 'reader', 'none')
+MANAGER_ROLES = ('contributor', 'reader', 'photos', 'none')
 # Limits of what a family manager can send from the portal.
 MAX_FAMILY_MEMBERS = 50
 INVITATION_DELAY = timedelta(minutes=10)

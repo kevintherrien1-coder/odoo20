@@ -35,3 +35,12 @@ class MailTemplate(models.Model):
     def write(self, vals):
         self._check_family_invitation_right(vals)
         return super().write(vals)
+
+    def send_mail(self, res_id, *args, **kwargs):
+        # The invitation already welcomed a relative: no second welcome email
+        # when they choose their password.
+        welcome = self.env.ref('auth_signup.mail_template_user_signup_account_created', raise_if_not_found=False)
+        if welcome and self.sudo() == welcome.sudo():
+            if self.env['res.users'].sudo().browse(res_id)._is_relative():
+                return False
+        return super().send_mail(res_id, *args, **kwargs)

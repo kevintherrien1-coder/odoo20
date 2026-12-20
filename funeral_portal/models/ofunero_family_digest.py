@@ -49,7 +49,7 @@ class OfuneroFamilyMember(models.Model):
         """
         members = self.search(Domain([
             ('digest_enabled', '=', True),
-            ('portal_role', '!=', 'none'),
+            ('portal_role', 'not in', ('photos', 'none')),
             ('partner_id.is_deceased', '=', False),
             ('partner_id.death_date', '=', False),
             ('partner_id.email', '!=', False),

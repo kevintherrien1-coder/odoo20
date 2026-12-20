@@ -26,7 +26,7 @@ class OfuneroFamilyMember(models.Model):
 
     def _can_add_photos(self):
         self.ensure_one()
-        return self.portal_role in ('manager', 'contributor')
+        return self.portal_role in ('manager', 'contributor', 'photos')
 
     def _can_change_photo(self, photo):
         """The manager changes the whole album; a contributor their own photos."""
@@ -35,7 +35,7 @@ class OfuneroFamilyMember(models.Model):
             return False
         if self.portal_role == 'manager':
             return True
-        return self.portal_role == 'contributor' and photo.uploaded_by_id == self.partner_id
+        return self.portal_role in ('contributor', 'photos') and photo.uploaded_by_id == self.partner_id
 
     def _can_edit_photo(self, photo):
         """A public photo changes only with the manager, who chose to publish it."""

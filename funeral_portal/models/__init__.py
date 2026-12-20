@@ -8,3 +8,4 @@ from . import ofunero_condolence
 from . import ofunero_funeral_case
 from . import mail_template
 from . import ofunero_family_access_request
+from . import res_users

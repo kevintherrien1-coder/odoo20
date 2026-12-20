@@ -144,7 +144,7 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
         self.assertEqual(access.state, 'accepted')
         self.assertEqual(access.decided_by_id, self.manager.partner_id)
         member = access.member_id
-        self.assertEqual(member.portal_role, 'contributor')
+        self.assertEqual(member.portal_role, 'photos')
         self.assertEqual(member.relation, 'grandchild')
         self.assertFalse(member.in_obituary)
         self.assertTrue(member.partner_id.user_ids)
@@ -197,7 +197,7 @@ class TestFamilyAccessRequest(FamilyCommon, HttpCase):
             self.env, login='conseiller', groups=staff_groups(self.env, 'base.group_user,base.group_partner_manager'))
         access.with_user(employee).action_accept()
         self.assertEqual(access.state, 'accepted')
-        self.assertEqual(access.member_id.portal_role, 'contributor')
+        self.assertEqual(access.member_id.portal_role, 'photos')
         self.assertTrue(access.member_id.invitation_date)
 
     def test_accepting_from_the_case_needs_contact_rights(self):

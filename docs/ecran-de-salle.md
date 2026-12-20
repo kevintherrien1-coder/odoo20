@@ -42,6 +42,13 @@ Salle libre : les écrans « Dans la salle » et « Devant la salle » alternent
 de l'écran ou de la salle, l'enlève pour tous les écrans de la salle. Aucune image pendant une
 réservation (délais compris), même si elle n'affiche rien, ni quand le réseau est coupé.
 
+## Après une mise à jour d'Odoo
+
+Un écran ouvert recharge sa page tout seul, en moins d'une minute, quand la version du module
+`funeral_screen` change (donc l'augmenter à chaque changement de page). Exceptions : la borne attend que le
+visiteur ait fini, et une tablette mise en plein écran avec le bouton n'est pas rechargée, car elle en
+sortirait. Dans ce cas, recharger la page à la main.
+
 ## Écran d'accueil
 
 « Écrans », « Écran d'accueil » : logo, image de fond et message du salon. Il paraît quand un écran

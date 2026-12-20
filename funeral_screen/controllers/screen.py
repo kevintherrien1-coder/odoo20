@@ -102,6 +102,12 @@ class RoomScreenController(http.Controller):
         # A record loaded by the installation may have no date.
         return int(record.write_date.timestamp()) if record.write_date else 0
 
+    def _get_page_version(self):
+        """Version of this module: a page opened with another one loads again."""
+        # sudo: the screen is not signed in; only a version number.
+        return request.env['ir.module.module'].sudo().search(
+            [('name', '=', 'funeral_screen')], limit=1).latest_version or ''
+
     def _prepare_welcome(self, token):
         """What a screen shows when it has nothing else."""
         company = self._get_screen_company()
@@ -274,6 +280,7 @@ class RoomScreenController(http.Controller):
             'room_name': room.name or '',
             'company_name': self._get_screen_company().name,
             'state_url': '/ecran/%s/etat' % token,
+            'version': self._get_page_version(),
             # The key is in the address: no third-party code on this page.
             'funeral_private_page': True,
         })
@@ -282,7 +289,7 @@ class RoomScreenController(http.Controller):
     @http.route('/ecran/<string:token>/etat', type='http', auth='public', sitemap=False)
     def room_screen_state(self, token, **kwargs):
         # The Raspberry Pi recognises our pages by the key 'session'.
-        state = {'session': None, 'welcome': None}
+        state = {'session': None, 'welcome': None, 'version': self._get_page_version()}
         room = self._find_screen_room(token)
         if room:
             booking = self._get_screen_booking(room)

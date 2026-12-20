@@ -4,6 +4,7 @@ import { PromoLoop } from "@funeral_screen/screen/promo_loop";
 const REFRESH_DELAY = 30000;
 // Seconds of the welcome before each round of promotional images.
 const WELCOME_DURATION = 10;
+const RELOADED_FOR_KEY = "funeral_screen.reloaded_for";
 
 /**
  * Page of a screen, left open for days: asks the server what to show every 30
@@ -50,10 +51,32 @@ export class ScreenPage extends Interaction {
             // No network: tried again at the next refresh.
         }
         this.protectSyncAfterAsync(() => {
+            if (this.isOutdated(answer) && this.canReload()) {
+                window.sessionStorage.setItem(RELOADED_FOR_KEY, answer.version);
+                window.location.reload();
+                return;
+            }
             this.applyIdle(answer);
             this.apply(answer);
         })();
         this.waitForTimeout(() => this.refresh(), REFRESH_DELAY);
+    }
+
+    /**
+     * The page stays open for weeks: after an update of the server, its script
+     * is the previous one. Only one reload per version, never a loop.
+     */
+    isOutdated(answer) {
+        return (
+            !!answer?.version &&
+            answer.version !== this.el.dataset.version &&
+            window.sessionStorage.getItem(RELOADED_FOR_KEY) !== answer.version
+        );
+    }
+
+    /** A tablet would leave the full screen, which only a touch gives back. */
+    canReload() {
+        return !document.fullscreenElement;
     }
 
     /**

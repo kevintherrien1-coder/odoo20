@@ -56,6 +56,11 @@ export class KioskScreen extends ScreenPage {
         clearTimeout(this.timer);
     }
 
+    /** Whoever is writing is not interrupted. */
+    canReload() {
+        return this.step === "choose" && super.canReload();
+    }
+
     apply(answer) {
         if (!answer) {
             return;

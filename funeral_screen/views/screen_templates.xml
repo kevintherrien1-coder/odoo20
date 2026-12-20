@@ -10,6 +10,7 @@
         <t t-call="web.frontend_layout" no_header="True" no_footer="True" head="head"
            title="room_name or company_name">
             <div t-attf-class="o_funeral_screen #{screen_class}" t-att-data-state-url="state_url"
+                 t-att-data-version="version"
                  t-att-data-message-url="message_url or None">
                 <!-- Shown when there is nothing else. -->
                 <div class="o_funeral_screen_idle">

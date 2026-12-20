@@ -98,6 +98,16 @@ class TestScreenTypes(HttpCase):
                 # The Raspberry Pi looks for this key.
                 self.assertIn('session', self._state(screen))
 
+    def test_page_reloads_after_an_update(self):
+        self.room._ensure_screen_token()
+        module = self.env.ref('base.module_funeral_screen')
+        for token in (self.room.screen_token, self._screen('kiosk').token):
+            base = '/ecran/' + token
+            version = self.url_open(base + '/etat').json()['version']
+            self.assertEqual(version, module.latest_version)
+            # The same on the page, or it would reload for nothing.
+            self.assertIn('data-version="%s"' % version, self.url_open(base).text)
+
     def test_room_and_free_screens_have_no_page_of_their_own(self):
         screen = self._screen('room', room_id=self.room.id)
         self.assertFalse(screen.token)

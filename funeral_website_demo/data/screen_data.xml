@@ -36,20 +36,18 @@
         <field name="screen_type">kiosk</field>
     </record>
 
-    <!-- Only on the demo screen: never on the reception screens of a real funeral home. -->
+    <!-- On every reception screen: one added during a demonstration is not left empty. -->
     <record id="screen_image_prearrangement" model="ofunero.screen.image">
         <field name="name">Démo – Préarrangements</field>
         <field name="sequence">10</field>
         <field name="duration">10</field>
         <field name="image_1920" type="base64" file="funeral_website_demo/static/src/img/promo_prearrangement.jpg"/>
-        <field name="screen_ids" eval="[(6, 0, [ref('screen_reception')])]"/>
     </record>
     <record id="screen_image_obituaries" model="ofunero.screen.image">
         <field name="name">Démo – Avis de décès en ligne</field>
         <field name="sequence">20</field>
         <field name="duration">10</field>
         <field name="image_1920" type="base64" file="funeral_website_demo/static/src/img/promo_avis.jpg"/>
-        <field name="screen_ids" eval="[(6, 0, [ref('screen_reception')])]"/>
     </record>
 
 </data>

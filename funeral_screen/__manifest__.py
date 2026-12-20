@@ -1,6 +1,6 @@
 {
     'name': 'Écrans du salon',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.5.0',
     'category': 'Website/Website',
     'summary': "Écrans du salon : salle, porte, accueil, prochains décès et borne de messages",
     'description': """

@@ -66,3 +66,11 @@ class TestFuneralWebsiteDemo(HttpCase):
         urls = website.menu_id.child_id.mapped('url')
         for url in ('/avis-de-deces', '/services', '/a-propos', '/nous-joindre'):
             self.assertIn(url, urls)
+
+    def test_new_reception_screen_shows_the_demo_images(self):
+        screen = self.env['ofunero.screen'].create({
+            'name': 'Écran ajouté', 'state': 'paired', 'screen_type': 'promo'})
+        slides = self.url_open('/ecran/%s/etat' % screen.token).json()['slides']
+        for name in ('screen_image_prearrangement', 'screen_image_obituaries'):
+            image = self.env.ref('funeral_website_demo.' + name)
+            self.assertTrue([slide for slide in slides if '/promo/%d?' % image.id in slide['url']], name)

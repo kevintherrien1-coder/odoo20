@@ -217,6 +217,21 @@ class TestScreenTypes(HttpCase):
             self.assertEqual(self._status('/ecran/%s/promo/%d' % (screen.token, image.id)), 404, image.name)
         self.assertEqual(len(self._state(other)['slides']), 3)
 
+    def test_promo_screen_without_image_says_so(self):
+        self.env.user.tz = TZ.zone
+        screen, other = self._screen('room', room_id=self.room.id), self._screen('promo')
+        image = self._promo('Ailleurs', screen_ids=other.ids)
+        # The form tells it as soon as the type is chosen.
+        with Form(screen) as form:
+            form.screen_type = 'promo'
+            self.assertEqual(form.promo_image_count, 0)
+        self.assertFalse(self._state(screen)['slides'])
+        self.assertEqual(other.promo_image_count, 1)
+        image.screen_ids = False
+        screen.invalidate_recordset(['promo_image_count'])
+        self.assertEqual(screen.promo_image_count, 1)
+        self.assertEqual(len(self._state(screen)['slides']), 1)
+
     def test_promo_day_is_the_one_of_the_funeral_home(self):
         screen = self._screen('promo')
         self._promo('Aujourd’hui', date_end='2026-12-15')

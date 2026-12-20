@@ -60,6 +60,8 @@ class OfuneroScreen(models.Model):
     url = fields.Char(string='Adresse libre', help="Page affichée par un écran de type « Adresse libre ».")
     token = fields.Char(
         string='Clé de la page', readonly=True, copy=False, groups='base.group_user')
+    promo_image_count = fields.Integer(
+        string="Images affichées aujourd'hui", compute='_compute_promo_image_count')
     page_url = fields.Char(string='Adresse de la page', compute='_compute_page_url')
     upcoming_days = fields.Integer(
         string='Nombre de jours', default=7, help="Aujourd'hui compris.")
@@ -108,6 +110,14 @@ class OfuneroScreen(models.Model):
         for screen in self:
             address = screen._get_address()
             screen.page_url = screen.get_base_url() + address if address.startswith('/') else address
+
+    @api.depends('screen_type')
+    def _compute_promo_image_count(self):
+        today = fields.Date.context_today(self)
+        for screen in self:
+            # _origin: the images point to the saved screen, also while it is edited.
+            screen.promo_image_count = screen.screen_type == 'promo' \
+                and len(self.env['ofunero.screen.image']._search_shown(screen._origin, today))
 
     @api.depends('last_seen', 'page_state', 'key_hash')
     def _compute_status(self):

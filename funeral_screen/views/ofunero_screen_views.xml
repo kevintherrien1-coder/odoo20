@@ -39,6 +39,12 @@
                             confirm="Le Raspberry Pi va redémarrer : l'écran sera noir environ une minute. Continuer?"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="screen_type != 'promo' or promo_image_count">
+                        Aucune image pour cet écran aujourd'hui : il montre seulement l'écran d'accueil. Dans
+                        « Images promotionnelles » (liste des écrans), ajoutez une image, ou vérifiez ses dates et
+                        ses écrans.
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
@@ -49,6 +55,7 @@
                                    required="screen_type in ('room', 'door')"/>
                             <field name="url" invisible="screen_type != 'url'" required="screen_type == 'url'"
                                    placeholder="https://"/>
+                            <field name="promo_image_count" invisible="screen_type != 'promo'"/>
                             <field name="upcoming_days" invisible="screen_type != 'upcoming'"/>
                             <field name="location_id" invisible="screen_type != 'upcoming'" placeholder="Tous les lieux"/>
                             <field name="show_operations" invisible="screen_type not in ('upcoming', 'door', 'kiosk')"/>

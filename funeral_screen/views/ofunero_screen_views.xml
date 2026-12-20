@@ -4,19 +4,24 @@
         <field name="name">ofunero.screen.view.list</field>
         <field name="model">ofunero.screen</field>
         <field name="arch" type="xml">
-            <list string="Écrans" create="false">
+            <list string="Écrans">
                 <header>
                     <button name="%(ofunero_screen_pair_action)d" type="action" string="Ajouter un écran"
                             class="btn-primary" display="always" groups="funeral_screen.group_screen_manager"/>
+                    <button name="%(ofunero_screen_image_action)d" type="action" string="Images promotionnelles"
+                            display="always" groups="funeral_screen.group_screen_manager"/>
+                    <button name="%(ofunero_screen_welcome_action)d" type="action" string="Écran d'accueil"
+                            display="always" groups="funeral_screen.group_screen_manager"/>
                 </header>
                 <field name="name"/>
+                <field name="screen_type"/>
                 <field name="room_id"/>
                 <field name="url" optional="hide"/>
                 <field name="status" widget="badge"
                        decoration-success="status == 'online'" decoration-warning="status == 'silent'"
                        decoration-danger="status == 'offline'"/>
                 <field name="last_seen"/>
-                <button name="action_reload" type="object" string="Recharger"/>
+                <button name="action_reload" type="object" string="Recharger" invisible="status == 'manual'"/>
             </list>
         </field>
     </record>
@@ -25,11 +30,12 @@
         <field name="name">ofunero.screen.view.form</field>
         <field name="model">ofunero.screen</field>
         <field name="arch" type="xml">
-            <form string="Écran" create="false">
+            <form string="Écran">
                 <header>
-                    <button name="action_reload" type="object" string="Recharger" class="btn-primary"/>
-                    <button name="action_screenshot" type="object" string="Capture d'écran"/>
-                    <button name="action_reboot" type="object" string="Redémarrer"
+                    <button name="action_reload" type="object" string="Recharger" class="btn-primary"
+                            invisible="status == 'manual'"/>
+                    <button name="action_screenshot" type="object" string="Capture d'écran" invisible="status == 'manual'"/>
+                    <button name="action_reboot" type="object" string="Redémarrer" invisible="status == 'manual'"
                             confirm="Le Raspberry Pi va redémarrer : l'écran sera noir environ une minute. Continuer?"/>
                 </header>
                 <sheet>
@@ -38,19 +44,54 @@
                     </div>
                     <group>
                         <group>
-                            <field name="room_id"/>
-                            <field name="url" invisible="room_id" placeholder="https://"/>
+                            <field name="screen_type"/>
+                            <field name="room_id" invisible="screen_type not in ('room', 'door', 'kiosk')"
+                                   required="screen_type in ('room', 'door')"/>
+                            <field name="url" invisible="screen_type != 'url'" required="screen_type == 'url'"
+                                   placeholder="https://"/>
+                            <field name="upcoming_days" invisible="screen_type != 'upcoming'"/>
+                            <field name="location_id" invisible="screen_type != 'upcoming'" placeholder="Tous les lieux"/>
+                            <field name="show_operations" invisible="screen_type not in ('upcoming', 'door', 'kiosk')"/>
+                            <field name="page_url" widget="CopyClipboardChar"
+                                   invisible="screen_type == 'url' or not page_url"/>
+                            <button name="action_renew_token" type="object" string="Remplacer l'adresse"
+                                    class="btn-secondary" colspan="2" groups="funeral_screen.group_screen_manager"
+                                    invisible="screen_type in ('room', 'url') or not page_url"
+                                    confirm="L'adresse actuelle cessera de fonctionner. Continuer?"/>
                         </group>
                         <group>
                             <field name="status" widget="badge"
                                    decoration-success="status == 'online'" decoration-warning="status == 'silent'"
                                    decoration-danger="status == 'offline'"/>
-                            <field name="page_state"/>
-                            <field name="last_seen"/>
+                            <field name="page_state" invisible="status == 'manual'"/>
+                            <field name="last_seen" invisible="status == 'manual'"/>
                             <field name="command" invisible="not command"/>
                         </group>
                     </group>
-                    <p class="text-muted">
+                    <p class="text-muted" invisible="screen_type != 'room'">
+                        Pendant une réservation, l'album du défunt ; le reste du temps, l'écran d'accueil. Les délais
+                        et le code QR se règlent sur la fiche de la salle.
+                    </p>
+                    <p class="text-muted" invisible="screen_type != 'promo'">
+                        Les images se gèrent avec « Images promotionnelles », dans la liste des écrans.
+                    </p>
+                    <p class="text-muted" invisible="screen_type != 'upcoming'">
+                        Tous les événements des défunts, que leur avis soit publié ou non et même si l'événement
+                        n'est pas annoncé sur l'avis : toute personne devant l'écran les voit.
+                    </p>
+                    <p class="text-muted" invisible="screen_type != 'door'">
+                        La photo, le nom et les heures du défunt de la salle, avec les mêmes délais que l'écran de la
+                        salle, même si l'avis n'est pas publié.
+                    </p>
+                    <p class="text-muted" invisible="screen_type != 'kiosk'">
+                        Les visiteurs écrivent, avec un clavier branché, à la famille d'un défunt qui a un événement
+                        aujourd'hui, même si son avis n'est pas publié. Leurs messages arrivent en brouillon dans « Messages de sympathie » : rien ne paraît avant votre approbation.
+                    </p>
+                    <p class="text-muted" invisible="status != 'manual'">
+                        Sans Raspberry Pi : ouvrez l'adresse de la page en plein écran sur l'appareil. Toute personne
+                        qui la connaît voit ce que l'écran montre : gardez-la pour vous.
+                    </p>
+                    <p class="text-muted" invisible="status == 'manual'">
                         L'écran reçoit un changement ou une commande en moins d'une minute. Actualisez
                         ensuite la page pour voir la capture.
                     </p>
@@ -70,12 +111,15 @@
         <field name="res_model">ofunero.screen</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('state', '=', 'paired')]</field>
+        <!-- A screen created by hand has no device to pair. -->
+        <field name="context">{'default_state': 'paired'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aucun écran</p>
-            <p>Branchez un Raspberry Pi : il affiche un code. La Direction l'entre avec « Ajouter un écran ».</p>
+            <p>Branchez un Raspberry Pi : il affiche un code. La Direction l'entre avec « Ajouter un écran ».
+               Pour une tablette, sans Raspberry Pi, utilisez « Nouveau ».</p>
         </field>
     </record>
 
-    <menuitem id="ofunero_screen_menu" name="Écrans des salles" parent="funeral_room.ofunero_room_menu_root"
+    <menuitem id="ofunero_screen_menu" name="Écrans" parent="funeral_room.ofunero_room_menu_root"
               action="ofunero_screen_action" sequence="35"/>
 </odoo>

@@ -1,0 +1,246 @@
+// What a screen shows when there is nothing else: logo, picture and message of
+// the funeral home.
+
+.o_funeral_screen_idle {
+    position: relative;
+
+    > :not(.o_funeral_screen_idle_image) {
+        z-index: 1;
+    }
+}
+
+.o_funeral_screen_idle_image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+// The words stay readable over any picture.
+.o_funeral_screen_idle:has(.o_funeral_screen_idle_image:not(.d-none)) {
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+    }
+}
+
+.o_funeral_screen_idle_logo {
+    max-width: 60vw;
+    max-height: 30vh;
+    margin-bottom: 4vmin;
+    object-fit: contain;
+}
+
+.o_funeral_screen_idle_text {
+    max-width: 80vw;
+    font-size: 5vmin;
+    text-wrap: balance;
+}
+
+// Reception: promotional images
+
+.o_funeral_screen_promo .o_funeral_screen_stage {
+    position: relative;
+}
+
+.o_funeral_screen_promo_image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1s;
+
+    &.o_active {
+        opacity: 1;
+    }
+}
+
+// Services to come
+
+.o_funeral_screen_upcoming .o_funeral_screen_stage {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 4vmin;
+    text-align: left;
+}
+
+.o_funeral_screen_upcoming_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 4vmin;
+    margin-bottom: 3vmin;
+
+    h1 {
+        margin: 0;
+        color: inherit;
+        font-family: inherit;
+        font-size: 5vmin;
+    }
+}
+
+.o_funeral_screen_today,
+.o_funeral_screen_page,
+.o_funeral_screen_person_years,
+.o_funeral_screen_event_place {
+    margin: 0;
+    color: #C9D3CC;
+}
+
+.o_funeral_screen_today {
+    font-size: 3.5vmin;
+}
+
+.o_funeral_screen_people {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 3vmin;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (orientation: landscape) {
+        // One person takes the whole width, two or more share it.
+        &:has(> :nth-child(2)) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}
+
+.o_funeral_screen_person {
+    display: flex;
+    align-items: center;
+    gap: 3vmin;
+    min-height: 0;
+    padding: 2.5vmin;
+    border-radius: 2vmin;
+    background: #1B2421;
+    overflow: hidden;
+}
+
+.o_funeral_screen_person_photo {
+    flex: none;
+    width: 24vmin;
+    height: 100%;
+    max-height: 32vmin;
+    border-radius: 1.5vmin;
+    object-fit: cover;
+    object-position: center 25%;
+}
+
+.o_funeral_screen_person_text {
+    flex: 1;
+    min-width: 0;
+}
+
+.o_funeral_screen_person_name {
+    margin: 0;
+    font-size: 4.4vmin;
+    line-height: 1.15;
+}
+
+.o_funeral_screen_person_years {
+    font-size: 2.6vmin;
+}
+
+.o_funeral_screen_events {
+    margin: 1.5vmin 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: $o-funeral-font-body;
+}
+
+.o_funeral_screen_event {
+    margin-top: 1vmin;
+    font-size: 2.8vmin;
+    line-height: 1.25;
+}
+
+.o_funeral_screen_event_day {
+    margin: 0;
+}
+
+.o_funeral_screen_event_place {
+    font-size: 2.5vmin;
+}
+
+.o_funeral_screen_page {
+    padding-top: 2vmin;
+    font-size: 2.5vmin;
+    text-align: center;
+}
+
+// Door of a room
+
+.o_funeral_screen_door .o_funeral_screen_stage {
+    gap: 5vmin;
+    padding: 5vmin;
+
+    @media (orientation: landscape) {
+        flex-direction: row;
+    }
+
+    .o_funeral_screen_portrait {
+        max-width: 100%;
+        max-height: 55vh;
+        margin: 0;
+
+        @media (orientation: landscape) {
+            max-width: 45vw;
+            max-height: 90vh;
+        }
+    }
+}
+
+.o_funeral_screen_door_room {
+    font-size: 4vmin;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.o_funeral_screen_door_event {
+    margin: 5vmin 0 0;
+    color: #D9C29A;
+    font-size: 5vmin;
+}
+
+.o_funeral_screen_door_hours {
+    margin: 0;
+    font-size: 5.5vmin;
+}
+
+// One person alone takes the whole screen, in larger letters.
+.o_funeral_screen_person:only-child {
+    justify-content: center;
+    gap: 6vmin;
+
+    .o_funeral_screen_person_photo {
+        width: 45vmin;
+        max-height: 60vmin;
+    }
+
+    .o_funeral_screen_person_text {
+        flex: 0 1 auto;
+    }
+
+    .o_funeral_screen_person_name {
+        font-size: 7vmin;
+    }
+
+    .o_funeral_screen_person_years,
+    .o_funeral_screen_event {
+        font-size: 4vmin;
+    }
+
+    .o_funeral_screen_event_place {
+        font-size: 3.5vmin;
+    }
+}

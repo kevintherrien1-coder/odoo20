@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_screen_welcome_view_form" model="ir.ui.view">
+        <field name="name">ofunero.screen.welcome.view.form</field>
+        <field name="model">ofunero.screen.welcome</field>
+        <field name="arch" type="xml">
+            <form string="Écran d'accueil">
+                <p class="text-muted">
+                    Montré par les écrans du salon quand ils n'ont rien d'autre à afficher.
+                </p>
+                <group>
+                    <field name="screen_welcome_message" placeholder="Bienvenue. Notre équipe est là pour vous."/>
+                    <field name="screen_welcome_logo"/>
+                    <field name="screen_welcome_image" widget="image" options="{'size': [0, 200]}"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Enregistrer" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Annuler" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_screen_welcome_action" model="ir.actions.act_window">
+        <field name="name">Écran d'accueil</field>
+        <field name="res_model">ofunero.screen.welcome</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -27,6 +27,11 @@ class OfuneroRoom(models.Model):
         help="Pendant une réservation, l'écran montre un petit code QR : un proche qui le balaie "
              "demande au responsable de la famille de l'inviter pour ajouter ses photos.")
 
+    screen_show_welcome = fields.Boolean(
+        string="Écran d'accueil quand la salle est libre", default=True,
+        help="Sans défunt exposé, l'écran montre le logo, l'image et le message du salon "
+             "(« Écran d'accueil » dans la liste des écrans). Sinon, seulement le nom du salon et de la salle.")
+
     _unique_screen_token = models.Constraint(
         'UNIQUE (screen_token)', "Cette clé d'écran est déjà utilisée.")
     _screen_margins = models.Constraint(
@@ -58,9 +63,20 @@ class OfuneroRoom(models.Model):
         """Return the booking whose album the screen shows at ``now``, or an
         empty recordset.
 
+        When the booking of the moment shows no album, the screen stays idle
+        rather than taking a neighbour's.
+        """
+        booking = self._get_current_booking(now)
+        if not booking.show_album_on_screen or not booking.case_id.is_deceased:
+            return self.env['ofunero.room.booking']
+        return booking
+
+    def _get_current_booking(self, now):
+        """Return the booking of the room at ``now``, within the delays of its
+        screen, or an empty recordset.
+
         The booking in progress wins over the next one, which wins over the one
-        that just ended. When the chosen booking shows no album, the screen
-        stays idle rather than taking a neighbour's.
+        that just ended.
         """
         self.ensure_one()
         before = timedelta(minutes=self.screen_before_minutes)
@@ -74,7 +90,4 @@ class OfuneroRoom(models.Model):
         ]), order='date_start, id')
         current = bookings.filtered(lambda b: b.date_start <= now <= b.date_end)
         upcoming = bookings.filtered(lambda b: b.date_start > now)
-        chosen = (current or upcoming)[:1] or bookings[-1:]
-        if not chosen.show_album_on_screen or not chosen.case_id.is_deceased:
-            return Booking
-        return chosen
+        return (current or upcoming)[:1] or bookings[-1:]

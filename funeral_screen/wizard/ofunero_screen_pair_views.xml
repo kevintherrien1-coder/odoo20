@@ -11,8 +11,11 @@
                 <group>
                     <field name="code" placeholder="123 456"/>
                     <field name="name" placeholder="Salon Érable"/>
-                    <field name="room_id"/>
-                    <field name="url" invisible="room_id" placeholder="https://"/>
+                    <field name="screen_type"/>
+                    <field name="room_id" invisible="screen_type not in ('room', 'door', 'kiosk')"
+                           required="screen_type in ('room', 'door')"/>
+                    <field name="url" invisible="screen_type != 'url'" required="screen_type == 'url'"
+                           placeholder="https://"/>
                 </group>
                 <footer>
                     <button name="action_pair" type="object" string="Ajouter" class="btn-primary" data-hotkey="q"/>

@@ -24,6 +24,8 @@ UtmpMode=user
 # A screen may have no input device at all, the mouse being ignored: without this,
 # cage refuses to start and the screen stays black.
 Environment=WLR_LIBINPUT_NO_DEVICES=1
+# The keyboard of a kiosk is a French Canadian one (accents).
+Environment=XKB_DEFAULT_LAYOUT=ca
 # Only the empty cursor theme made by install.sh: no cursor on a screen.
 Environment=XCURSOR_PATH=/opt/ofunero-screen/cursors
 # -d: no window decorations; -s: Ctrl+Alt+F2 still reaches a console.

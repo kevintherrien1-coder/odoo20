@@ -1,0 +1,287 @@
+// Screen where the visitors write, with a real keyboard: light, with large
+// letters and buttons, on a 10 inch screen standing or lying down.
+
+.o_funeral_screen_kiosk {
+    background: #F7F4EE;
+    color: #1F2624;
+    font-family: $o-funeral-font-body;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+
+    .o_funeral_screen_idle {
+        background: #000;
+        color: #fff;
+    }
+
+    .o_funeral_screen_stage {
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .o_funeral_screen_fullscreen {
+        top: 12px;
+        bottom: auto;
+        border-color: currentcolor;
+        color: inherit;
+    }
+
+    // No room for it beside the buttons of the form.
+    .o_funeral_screen_stage:has(.o_funeral_kiosk_form:not(.d-none)) + .o_funeral_screen_fullscreen {
+        display: none;
+    }
+
+    h1 {
+        margin: 0;
+        color: inherit;
+        font-family: $o-funeral-font-title;
+        font-size: clamp(24px, 4vmin, 44px);
+        text-wrap: balance;
+    }
+}
+
+.o_funeral_kiosk_help {
+    margin: 8px 0 0;
+    color: #5B655F;
+    font-size: 24px;
+}
+
+.o_funeral_kiosk_choose,
+.o_funeral_kiosk_thanks {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 32px;
+}
+
+.o_funeral_kiosk_people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: safe center;
+    gap: 24px;
+    width: 100%;
+    min-height: 0;
+    margin-top: 28px;
+    overflow-y: auto;
+    touch-action: pan-y;
+}
+
+.o_funeral_kiosk_person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 300px;
+    min-height: 160px;
+    padding: 20px;
+    border: 2px solid #E4E0D5;
+    border-radius: 18px;
+    background: #fff;
+    color: inherit;
+
+    &:active,
+    &:focus-visible {
+        border-color: #2F3E3A;
+        background: #EEF1EA;
+    }
+}
+
+.o_funeral_kiosk_photo {
+    width: 200px;
+    height: 240px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    object-fit: cover;
+    object-position: center 25%;
+}
+
+.o_funeral_kiosk_name {
+    font-family: $o-funeral-font-title;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.o_funeral_kiosk_years {
+    color: #5B655F;
+    font-size: 20px;
+}
+
+.o_funeral_kiosk_form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    .o_funeral_kiosk_step {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+        padding: 18px 24px;
+        overflow-y: auto;
+    }
+}
+
+.o_funeral_kiosk_footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+}
+
+.o_funeral_kiosk_btn {
+    min-height: 60px;
+    padding: 10px 24px;
+    border: 2px solid #2F3E3A;
+    border-radius: 14px;
+    background: transparent;
+    color: #2F3E3A;
+    font-size: 22px;
+    font-weight: 600;
+
+    &:active {
+        background: #DCE5D8;
+    }
+
+    &:focus-visible {
+        outline: 4px solid #B8935A;
+        outline-offset: 2px;
+    }
+}
+
+.o_funeral_kiosk_btn_main {
+    background: #2F3E3A;
+    color: #fff;
+
+    &:active {
+        background: #24302D;
+    }
+
+    &:disabled {
+        border-color: transparent;
+        background: #D5D6CF;
+        color: #5B655F;
+    }
+}
+
+.o_funeral_kiosk_field {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #8A928D;
+    border-radius: 12px;
+    background: #fff;
+    color: inherit;
+    font-size: 26px;
+    user-select: text;
+
+    &:focus {
+        border-color: #2F3E3A;
+        outline: 3px solid #D9C29A;
+    }
+}
+
+textarea.o_funeral_kiosk_field {
+    flex: 1;
+    min-height: 110px;
+    resize: none;
+}
+
+.o_funeral_kiosk_presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: #5B655F;
+    font-size: 20px;
+
+    .o_funeral_kiosk_btn {
+        min-height: 52px;
+        padding: 6px 18px;
+        border-width: 1px;
+        font-size: 20px;
+        font-weight: 500;
+    }
+}
+
+.o_funeral_kiosk_fields {
+    display: grid;
+    // As text: the compiler would compute min() itself.
+    grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 420px)"}, 1fr));
+    gap: 14px 24px;
+    text-align: left;
+
+    label {
+        margin-bottom: 6px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+}
+
+.o_funeral_kiosk_small {
+    margin: 6px 0 0;
+    color: #5B655F;
+    font-size: 18px;
+}
+
+.o_funeral_kiosk_check {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    font-size: 22px;
+    text-align: left;
+
+    input {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        accent-color: #2F3E3A;
+    }
+}
+
+.o_funeral_kiosk_error {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #F8E4DF;
+    color: #7A1F12;
+    font-size: 22px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.o_funeral_kiosk_thanks {
+    gap: 12px;
+    font-size: 28px;
+
+    .o_funeral_kiosk_btn {
+        margin-top: 24px;
+    }
+}
+
+.o_funeral_kiosk_still_there {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(31, 38, 36, 0.7);
+    font-size: 26px;
+
+    > div {
+        padding: 40px 56px;
+        border-radius: 20px;
+        background: #F7F4EE;
+    }
+
+    p {
+        margin: 12px 0 0;
+    }
+}

@@ -3,7 +3,6 @@ from datetime import timedelta
 from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
-from odoo.tools import email_normalize
 
 from odoo.addons.funeral_condolences.models.ofunero_condolence import (
     AUTHOR_NAME_MAX_LENGTH,
@@ -16,7 +15,6 @@ from odoo.addons.funeral_deceased.controllers.obituary import (
 
 # Hidden field that humans never see nor fill: a value means a bot.
 HONEYPOT_FIELD = 'website_url'
-EMAIL_MAX_LENGTH = 254
 # Brakes against a flood of messages (a bot, or the same person again and
 # again): moderation stays possible. The reCAPTCHA and nginx come first.
 MAX_PENDING_PER_CASE = 50
@@ -86,27 +84,7 @@ class CondolenceObituaryController(DeceasedObituaryController):
 
     def _get_condolence_values(self, post):
         """Validate the public form and return the values to create, or None."""
-        author_name = (post.get('author_name') or '').strip()
-        message = (post.get('message') or '').strip()
-        email = email_normalize((post.get('author_email') or '').strip())
-        if not author_name or len(author_name) > AUTHOR_NAME_MAX_LENGTH:
-            return None
-        if not message or len(message) > MESSAGE_MAX_LENGTH:
-            return None
-        if not email or len(email) > EMAIL_MAX_LENGTH:
-            return None
-        # Optional: an unknown value is ignored rather than rejecting the message.
-        relation = post.get('relation')
-        if relation not in dict(self._get_relation_selection()):
-            relation = False
-        return {
-            'author_name': author_name,
-            'author_email': email,
-            'relation': relation,
-            'message': message,
-            'visibility': 'family' if post.get('is_private') else 'public',
-            'state': 'draft',
-        }
+        return request.env['ofunero.condolence']._prepare_public_values(post)
 
     @http.route('/avis-de-deces/<string:slug>/message', type='http', auth='public',
                 website=True, methods=['POST'])

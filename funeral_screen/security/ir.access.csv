@@ -1,4 +1,7 @@
 id,name,model_id,group_id/id,operation,domain
 access_ofunero_screen_internal,ofunero.screen.internal,ofunero.screen,base.group_user,r,
 access_ofunero_screen_manager,ofunero.screen.manager,ofunero.screen,funeral_screen.group_screen_manager,crud,
+access_ofunero_screen_image_internal,ofunero.screen.image.internal,ofunero.screen.image,base.group_user,r,
+access_ofunero_screen_image_manager,ofunero.screen.image.manager,ofunero.screen.image,funeral_screen.group_screen_manager,crud,
+access_ofunero_screen_welcome_manager,ofunero.screen.welcome.manager,ofunero.screen.welcome,funeral_screen.group_screen_manager,crud,
 access_ofunero_screen_pair_manager,ofunero.screen.pair.manager,ofunero.screen.pair,funeral_screen.group_screen_manager,crud,

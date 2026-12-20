@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ofunero_screen_image_view_list" model="ir.ui.view">
+        <field name="name">ofunero.screen.image.view.list</field>
+        <field name="model">ofunero.screen.image</field>
+        <field name="arch" type="xml">
+            <list string="Images promotionnelles">
+                <field name="sequence" widget="handle"/>
+                <field name="image_1920" widget="image" options="{'size': [0, 60]}"/>
+                <field name="name"/>
+                <field name="duration"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="screen_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ofunero_screen_image_view_form" model="ir.ui.view">
+        <field name="name">ofunero.screen.image.view.form</field>
+        <field name="model">ofunero.screen.image</field>
+        <field name="arch" type="xml">
+            <form string="Image promotionnelle">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Préarrangements"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="image_1920" widget="image" options="{'size': [0, 240]}"/>
+                        </group>
+                        <group>
+                            <field name="duration"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="screen_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   placeholder="Tous les écrans à l'accueil"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Image couchée conseillée : 1920 × 1080 pixels. Elle est montrée en entier, sans être coupée.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ofunero_screen_image_action" model="ir.actions.act_window">
+        <field name="name">Images promotionnelles</field>
+        <field name="res_model">ofunero.screen.image</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune image</p>
+            <p>Les écrans « À l'accueil » les montrent une après l'autre, dans l'ordre de la liste.</p>
+        </field>
+    </record>
+</odoo>

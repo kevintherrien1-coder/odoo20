@@ -14,6 +14,13 @@ class ResCompany(models.Model):
     _inherit = 'res.company'
 
     @api.model
+    def _funeral_demo_setup_screens(self):
+        """Give the idle screens a message, unless the company has its own."""
+        company = self.env.ref('base.main_company')
+        if not company.screen_welcome_message:
+            company.screen_welcome_message = "Bienvenue. Notre équipe est là pour vous."
+
+    @api.model
     def _funeral_demo_setup_ca_accounting(self, company=None, products=None):
         """Load the Canadian chart (l10n_ca) on the demo company and put the
         Québec taxes (GST + QST) on the demo items.

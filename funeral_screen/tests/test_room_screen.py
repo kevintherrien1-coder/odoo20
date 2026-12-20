@@ -185,6 +185,7 @@ class TestRoomScreen(HttpCase):
         self._book(-10)
         response = self.url_open(self.url)
         self.assertIn('Salle Érable', response.text)
+        self.assertIn('class="o_funeral_screen o_funeral_screen_album"', response.text)
         self.assertNotIn('Jeanne', response.text)
         self.assertIn('noindex', response.headers['X-Robots-Tag'])
         self.assertEqual(response.headers['Cache-Control'], 'no-store')

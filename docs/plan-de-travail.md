@@ -1,11 +1,19 @@
 # Plan de travail : page d'avis de décès Odoo 20
 
-## État au 19 décembre 2026 (à lire en premier)
+## État au 20 décembre 2026 (à lire en premier)
 
 On commite après chaque étape. Tests :
 `--test-tags /funeral_deceased,/funeral_family,/funeral_room,/funeral_condolences,/funeral_shop,/funeral_portal,/funeral_album,/funeral_portal_shop,/funeral_screen,/funeral_prearrangement,/funeral_trust,/funeral_meeting,/funeral_contract_sign,/funeral_online_request,/funeral_forms,/funeral_project,/funeral_staffing,/funeral_timeline,/funeral_map,/funeral_website_demo,/ofunero_roles`.
 
 ### Fait
+
+- **Types d'écran** (20 décembre, plan validé par Kevin) : dans la salle, accueil avec images
+  promotionnelles, prochains décès, devant la salle, borne de messages de sympathie avec un clavier
+  branché (aucun clavier à l'écran). Les trois derniers montrent tous les événements, même non
+  publiés ; transferts et préparations sur demande (case de l'écran). Guide :
+  `docs/ecran-de-salle.md`. Commit local sur `feat/screen-types`, **pas poussé**. À faire :
+  essayer sur un vrai Pi avec un clavier, bloquer les raccourcis du clavier de la borne. À relire
+  par Kevin.
 
 - **Plan comptable numéroté et droits de la Direction** (19 décembre, « oui et oui » de Kevin) :
   nouveau module `ofunero_l10n_ca`, qui donne un numéro de 4 chiffres aux 149 comptes du plan

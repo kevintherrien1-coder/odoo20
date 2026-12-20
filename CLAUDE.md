@@ -79,7 +79,7 @@ de base ne lit jamais les modèles d'un module qui dépend de lui.
 | `funeral_condolences` | Condoléances modérées | `funeral_deceased` |
 | `funeral_portal` | Espace famille `/my/defunt/<id>`, invitations | `funeral_family`, `funeral_room`, `funeral_condolences` |
 | `funeral_album` | Album photo, diaporama | `funeral_portal`, `partner_image_editor` |
-| `funeral_screen` | Écran de salle `/ecran/<clé>` | `funeral_album`, `funeral_room` |
+| `funeral_screen` | Écrans du salon `/ecran/<clé>` : salle, accueil promo, prochains décès, porte, borne de messages | `funeral_album`, `funeral_room`, `funeral_condolences` |
 | `funeral_shop` / `funeral_portal_shop` | Fleurs (dropship) et pont avec l'espace famille | `funeral_room`, `website_sale` |
 | `funeral_prearrangement` | Forfaits, préarrangements, demande en ligne | `funeral_deceased`, `sale_management` |
 | `funeral_trust` | Fidéicommis (loi A-23.001) | `funeral_prearrangement`, `account` |

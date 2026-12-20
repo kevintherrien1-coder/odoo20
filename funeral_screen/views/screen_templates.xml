@@ -1,41 +1,185 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- The page left open on the device of a room. Everything about the
-         booking comes from the state address, read by the script. -->
-    <template id="room_screen" name="Écran de salle">
-        <t t-call="web.frontend_layout" no_header="True" no_footer="True">
-            <t t-set="title" t-value="room_name"/>
-            <t t-set="head">
-                <meta name="robots" content="noindex, nofollow"/>
-                <meta name="referrer" content="no-referrer"/>
-            </t>
-            <div class="o_funeral_screen" t-att-data-state-url="state_url">
+    <!-- The pages left open on the screens. Everything about the deceased comes
+         from the state address, read by the script. -->
+    <template id="screen_layout" name="Écran : page">
+        <t t-set="head">
+            <meta name="robots" content="noindex, nofollow"/>
+            <meta name="referrer" content="no-referrer"/>
+        </t>
+        <t t-call="web.frontend_layout" no_header="True" no_footer="True" head="head"
+           title="room_name or company_name">
+            <div t-attf-class="o_funeral_screen #{screen_class}" t-att-data-state-url="state_url"
+                 t-att-data-message-url="message_url or None">
+                <!-- Shown when there is nothing else. -->
                 <div class="o_funeral_screen_idle">
+                    <img class="o_funeral_screen_idle_image d-none" alt=""/>
+                    <img class="o_funeral_screen_idle_logo d-none" t-att-alt="company_name"/>
                     <p class="o_funeral_screen_company" t-out="company_name"/>
                     <p class="o_funeral_screen_room" t-out="room_name"/>
+                    <p class="o_funeral_screen_idle_text"/>
                     <p class="o_funeral_screen_message" role="status"/>
                 </div>
                 <div class="o_funeral_screen_stage d-none">
-                    <div class="o_funeral_screen_welcome d-none">
-                        <img class="o_funeral_screen_portrait d-none" alt=""/>
-                        <p class="o_funeral_screen_heading"/>
-                        <p class="o_funeral_screen_name"/>
-                        <p class="o_funeral_screen_years"/>
-                    </div>
-                    <figure class="o_funeral_screen_photo d-none">
-                        <img class="o_funeral_screen_image" alt=""/>
-                        <figcaption class="o_funeral_screen_caption"/>
-                    </figure>
-                    <!-- Leads to the page where a relative asks to add photos. -->
-                    <div class="o_funeral_screen_request d-none">
-                        <img class="o_funeral_screen_request_qr" alt=""/>
-                        <p class="o_funeral_screen_request_text"/>
-                    </div>
+                    <t t-out="0"/>
                 </div>
                 <!-- For a tablet: a browser only goes full screen on a touch. -->
                 <button type="button" class="o_funeral_screen_fullscreen btn btn-sm btn-outline-light">
                     Plein écran
                 </button>
+            </div>
+        </t>
+    </template>
+
+    <template id="room_screen" name="Écran de salle">
+        <t t-call="funeral_screen.screen_layout">
+            <div class="o_funeral_screen_welcome d-none">
+                <img class="o_funeral_screen_portrait d-none" alt=""/>
+                <p class="o_funeral_screen_heading"/>
+                <p class="o_funeral_screen_name"/>
+                <p class="o_funeral_screen_years"/>
+            </div>
+            <figure class="o_funeral_screen_photo d-none">
+                <img class="o_funeral_screen_image" alt=""/>
+                <figcaption class="o_funeral_screen_caption"/>
+            </figure>
+            <!-- Leads to the page where a relative asks to add photos. -->
+            <div class="o_funeral_screen_request d-none">
+                <img class="o_funeral_screen_request_qr" alt=""/>
+                <p class="o_funeral_screen_request_text"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="promo_screen" name="Écran à l'accueil">
+        <t t-call="funeral_screen.screen_layout">
+            <img class="o_funeral_screen_promo_image" alt=""/>
+            <img class="o_funeral_screen_promo_image" alt=""/>
+        </t>
+    </template>
+
+    <template id="upcoming_screen" name="Écran des prochains décès">
+        <t t-call="funeral_screen.screen_layout">
+            <header class="o_funeral_screen_upcoming_header">
+                <h1>Au salon, ces prochains jours</h1>
+                <p class="o_funeral_screen_today"/>
+            </header>
+            <ul class="o_funeral_screen_people"/>
+            <p class="o_funeral_screen_page"/>
+            <template class="o_funeral_screen_person_template">
+                <li class="o_funeral_screen_person">
+                    <img class="o_funeral_screen_person_photo" alt=""/>
+                    <div class="o_funeral_screen_person_text">
+                        <p class="o_funeral_screen_person_name"/>
+                        <p class="o_funeral_screen_person_years"/>
+                        <ul class="o_funeral_screen_events"/>
+                    </div>
+                </li>
+            </template>
+            <template class="o_funeral_screen_event_template">
+                <li class="o_funeral_screen_event">
+                    <p class="o_funeral_screen_event_day"/>
+                    <p class="o_funeral_screen_event_place"/>
+                </li>
+            </template>
+        </t>
+    </template>
+
+    <template id="door_screen" name="Écran devant la salle">
+        <t t-call="funeral_screen.screen_layout">
+            <img class="o_funeral_screen_portrait d-none" alt=""/>
+            <div class="o_funeral_screen_door_text">
+                <p class="o_funeral_screen_door_room" t-out="room_name"/>
+                <p class="o_funeral_screen_heading"/>
+                <p class="o_funeral_screen_name"/>
+                <p class="o_funeral_screen_years"/>
+                <p class="o_funeral_screen_door_event"/>
+                <p class="o_funeral_screen_door_hours"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="kiosk_screen" name="Borne de messages">
+        <t t-call="funeral_screen.screen_layout">
+            <section class="o_funeral_kiosk_step o_funeral_kiosk_choose" data-step="choose">
+                <h1>Laissez un message de sympathie à la famille</h1>
+                <p class="o_funeral_kiosk_help">Choisissez la personne.</p>
+                <div class="o_funeral_kiosk_people"/>
+                <template class="o_funeral_kiosk_person_template">
+                    <button type="button" class="o_funeral_kiosk_person">
+                        <img class="o_funeral_kiosk_photo" alt=""/>
+                        <span class="o_funeral_kiosk_name"/>
+                        <span class="o_funeral_kiosk_years"/>
+                    </button>
+                </template>
+            </section>
+
+            <form class="o_funeral_kiosk_form d-none" autocomplete="off" novalidate="novalidate">
+                <section class="o_funeral_kiosk_step" data-step="message">
+                    <h1><label for="o_funeral_kiosk_message">Votre message pour la famille de <span class="o_funeral_kiosk_for"/></label></h1>
+                    <textarea id="o_funeral_kiosk_message" name="message" class="o_funeral_kiosk_field"
+                              spellcheck="false" t-att-maxlength="message_max_length" placeholder="Écrivez ici…"/>
+                    <div class="o_funeral_kiosk_presets">
+                        <span>Besoin d'aide? Choisissez un texte :</span>
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_preset"
+                                data-text="Nos pensées les plus douces vous accompagnent dans cette épreuve. Recevez l'expression de nos plus sincères sympathies.">
+                            Classique
+                        </button>
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_preset"
+                                data-text="Je garde un souvenir chaleureux de sa générosité et de son sourire. Toutes mes pensées vous accompagnent.">
+                            Souvenir
+                        </button>
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_preset"
+                                data-text="Sincères condoléances à toute la famille.">
+                            Court
+                        </button>
+                    </div>
+                    <footer class="o_funeral_kiosk_footer">
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_restart">Annuler</button>
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_btn_main o_funeral_kiosk_go o_funeral_kiosk_next"
+                                data-go="signature">Continuer</button>
+                    </footer>
+                </section>
+
+                <section class="o_funeral_kiosk_step" data-step="signature">
+                    <h1>Signez votre message</h1>
+                    <p class="o_funeral_kiosk_error" role="alert"/>
+                    <div class="o_funeral_kiosk_fields">
+                        <div>
+                            <label for="o_funeral_kiosk_author">Votre nom</label>
+                            <input type="text" id="o_funeral_kiosk_author" name="author_name" class="o_funeral_kiosk_field"
+                                   autocomplete="off" spellcheck="false" t-att-maxlength="name_max_length"/>
+                        </div>
+                        <div>
+                            <label for="o_funeral_kiosk_email">Votre courriel (facultatif)</label>
+                            <input type="email" id="o_funeral_kiosk_email" name="author_email" class="o_funeral_kiosk_field"
+                                   autocomplete="off" spellcheck="false" t-att-maxlength="email_max_length"/>
+                            <p class="o_funeral_kiosk_small">Jamais publié. La famille pourra vous répondre.</p>
+                        </div>
+                    </div>
+                    <label class="o_funeral_kiosk_check">
+                        <input type="checkbox" name="is_private" value="1"/>
+                        Pour la famille seulement : ne pas publier sur l'avis de décès
+                    </label>
+                    <footer class="o_funeral_kiosk_footer">
+                        <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_go" data-go="message">Retour</button>
+                        <button type="submit" class="o_funeral_kiosk_btn o_funeral_kiosk_btn_main o_funeral_kiosk_send">Envoyer</button>
+                    </footer>
+                </section>
+            </form>
+
+            <section class="o_funeral_kiosk_step o_funeral_kiosk_thanks" data-step="thanks" role="status">
+                <h1>Merci</h1>
+                <p>Votre message pour la famille de <span class="o_funeral_kiosk_for"/> est envoyé.</p>
+                <p class="o_funeral_kiosk_help">Notre équipe le lira avant de le transmettre.</p>
+                <button type="button" class="o_funeral_kiosk_btn o_funeral_kiosk_btn_main o_funeral_kiosk_restart">Terminer</button>
+            </section>
+
+            <div class="o_funeral_kiosk_still_there d-none" role="alertdialog" aria-label="Êtes-vous toujours là?">
+                <div>
+                    <h1>Êtes-vous toujours là?</h1>
+                    <p>Touchez l'écran ou une touche du clavier pour continuer.</p>
+                </div>
             </div>
         </t>
     </template>

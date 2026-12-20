@@ -1,6 +1,6 @@
 {
     'name': 'Site de démonstration : maison funéraire',
-    'version': '20.0.1.9.0',
+    'version': '20.0.1.10.0',
     'category': 'Website/Website',
     'summary': "Thème et pages d'une maison funéraire fictive, vitrine d'Ofunero",
     'description': """
@@ -20,13 +20,15 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
   funéraire ») créées à la confirmation du contrat, avec leurs échéances ;
 - personnel et véhicules fictifs, postes requis par les items (exposition,
   cérémonie, transfert, cimetière) ;
+- un écran de chaque type (salle, accueil, prochains décès, porte, borne
+  tactile) et deux images promotionnelles ;
 - à propos et nous joindre (formulaire envoyé au courriel de la société).
 
 À installer dans une base de démonstration ; jamais dans celle d'Ofunero.
     """,
     'author': 'Ofunero',
     'depends': ['ofunero_l10n_ca', 'funeral_deceased', 'funeral_prearrangement', 'funeral_project', 'funeral_staffing', 'funeral_task_assist',
-                'funeral_online_request'],
+                'funeral_online_request', 'funeral_screen'],
     'data': [
         'views/layout_templates.xml',
         'views/page_templates.xml',
@@ -35,6 +37,7 @@ Maison funéraire fictive « Les Trois-Saules », pour montrer Ofunero aux clien
         'data/project_data.xml',
         'data/staffing_data.xml',
         'data/transport_data.xml',
+        'data/screen_data.xml',
     ],
     'assets': {
         'web.assets_frontend': [

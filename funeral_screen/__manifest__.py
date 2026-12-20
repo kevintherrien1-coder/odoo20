@@ -1,11 +1,21 @@
 {
-    'name': 'Écran de salle',
-    'version': '20.0.1.3.0',
+    'name': 'Écrans du salon',
+    'version': '20.0.1.4.0',
     'category': 'Website/Website',
-    'summary': "Diaporama de l'album du défunt sur l'écran d'une salle réservée",
+    'summary': "Écrans du salon : salle, porte, accueil, prochains décès et borne de messages",
     'description': """
-Écran de salle
-==============
+Écrans du salon
+===============
+Cinq types d'écran, chacun avec son adresse secrète :
+
+- dans la salle : l'album du défunt pendant la réservation ;
+- à l'accueil : images promotionnelles, avec ordre, durée et dates ;
+- prochains décès : événements des prochains jours, avec photo, salle et heures ;
+- devant la salle : photo et heures du défunt exposé ;
+- borne : message de sympathie écrit avec un clavier branché, modéré comme ceux du site.
+
+Sans rien à montrer, un écran affiche l'accueil du salon (logo, image, message).
+
 Chaque salle peut recevoir une adresse secrète, à ouvrir en plein écran sur un
 Raspberry Pi ou une tablette. Pendant une réservation, de quelques minutes avant
 le début à quelques minutes après la fin, l'écran montre l'album du défunt ; le
@@ -19,7 +29,7 @@ docs/ecran-de-salle.md.
     """,
     'author': 'Maison Aurore',
     'website': 'https://www.maison-aurore.com',
-    'depends': ['funeral_album', 'funeral_room'],
+    'depends': ['funeral_album', 'funeral_condolences', 'funeral_room'],
     'data': [
         'security/funeral_screen_groups.xml',
         'security/ir.access.csv',
@@ -27,12 +37,21 @@ docs/ecran-de-salle.md.
         'views/ofunero_room_booking_views.xml',
         'views/screen_templates.xml',
         'wizard/ofunero_screen_pair_views.xml',
+        'wizard/ofunero_screen_welcome_views.xml',
+        'views/ofunero_screen_image_views.xml',
         'views/ofunero_screen_views.xml',
     ],
     'assets': {
         'web.assets_frontend': [
+            'funeral_screen/static/src/screen/screen_page.js',
             'funeral_screen/static/src/screen/room_screen.js',
+            'funeral_screen/static/src/screen/promo_screen.js',
+            'funeral_screen/static/src/screen/upcoming_screen.js',
+            'funeral_screen/static/src/screen/door_screen.js',
+            'funeral_screen/static/src/screen/kiosk_screen.js',
             'funeral_screen/static/src/screen/room_screen.scss',
+            'funeral_screen/static/src/screen/other_screens.scss',
+            'funeral_screen/static/src/screen/kiosk_screen.scss',
         ],
     },
     'installable': True,

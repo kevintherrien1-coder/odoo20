@@ -1,7 +1,9 @@
 from odoo import api, fields, models
+from odoo.tools import email_normalize
 
 AUTHOR_NAME_MAX_LENGTH = 128
 MESSAGE_MAX_LENGTH = 5000
+EMAIL_MAX_LENGTH = 254
 
 
 class OfuneroCondolence(models.Model):
@@ -107,6 +109,37 @@ class OfuneroCondolence(models.Model):
             deceased = msg.case_id.deceased_name or 'un défunt'
             author = msg.author_name or 'un proche'
             msg.name = 'Message de %s — %s' % (author, deceased)
+
+    @api.model
+    def _prepare_public_values(self, post, email_required=True):
+        """Validate a message written without signing in (website, touch screen).
+
+        :return: the values to create, always a draft to moderate, or None
+        """
+        def read(key):
+            value = post.get(key)
+            return value.strip() if isinstance(value, str) else ''
+
+        author_name, message, raw_email = read('author_name'), read('message'), read('author_email')
+        email = email_normalize(raw_email)
+        if not author_name or len(author_name) > AUTHOR_NAME_MAX_LENGTH:
+            return None
+        if not message or len(message) > MESSAGE_MAX_LENGTH:
+            return None
+        if (raw_email or email_required) and (not email or len(email) > EMAIL_MAX_LENGTH):
+            return None
+        # Optional: an unknown value is ignored rather than rejecting the message.
+        relation = read('relation')
+        if relation not in dict(self._fields['relation']._description_selection(self.env)):
+            relation = False
+        return {
+            'author_name': author_name,
+            'author_email': email,
+            'relation': relation,
+            'message': message,
+            'visibility': 'family' if post.get('is_private') else 'public',
+            'state': 'draft',
+        }
 
     def action_publish(self):
         self.ensure_one()

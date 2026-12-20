@@ -86,7 +86,7 @@ class TestScreenDevice(HttpCase):
         self.assertEqual(self._call()['url'], '')
 
     def test_paired_screen_shows_a_free_address(self):
-        screen = self._paired_screen(url='https://example.com/menu')
+        screen = self._paired_screen(screen_type='url', url='https://example.com/menu')
         self.assertEqual(self._call()['url'], 'https://example.com/menu')
         with self.assertRaises(ValidationError):
             screen.url = 'file:///etc/passwd'

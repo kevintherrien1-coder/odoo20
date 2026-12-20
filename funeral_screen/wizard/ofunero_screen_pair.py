@@ -10,8 +10,11 @@ class OfuneroScreenPair(models.TransientModel):
 
     code = fields.Char(string="Code affiché à l'écran", required=True)
     name = fields.Char(string="Nom de l'écran", required=True)
+    screen_type = fields.Selection(
+        lambda self: self.env['ofunero.screen']._fields['screen_type']._description_selection(self.env),
+        string='Type', required=True, default='room')
     room_id = fields.Many2one('ofunero.room', string='Salle')
-    url = fields.Char(string='Adresse libre', help="Page affichée quand aucune salle n'est choisie.")
+    url = fields.Char(string='Adresse libre')
 
     def action_pair(self):
         self.ensure_one()
@@ -28,6 +31,7 @@ class OfuneroScreenPair(models.TransientModel):
             raise UserError(self.env._("Aucun écran n'affiche ce code. Vérifiez le code à l'écran."))
         Screen.browse(screen.id).write({
             'name': self.name,
+            'screen_type': self.screen_type,
             'room_id': self.room_id.id,
             'url': self.url,
             'state': 'paired',

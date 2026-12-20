@@ -1,14 +1,64 @@
-# Écran de salle
+# Écrans du salon
 
-Module `funeral_screen`. Un appareil laissé allumé dans une salle montre l'album du défunt
-pendant la réservation de cette salle.
+Module `funeral_screen`. Un appareil laissé allumé montre une page d'Odoo, selon le type choisi
+sur la fiche de l'écran (menu « Écrans »).
+
+| Type | Ce que l'écran montre | À régler |
+|---|---|---|
+| Dans la salle | L'album du défunt pendant la réservation, sinon l'écran d'accueil | La salle |
+| À l'accueil (images promotionnelles) | Un diaporama d'images, sinon l'écran d'accueil | Les images |
+| Prochains décès | Photo, nom et événements des prochains jours | Nombre de jours (7), lieu |
+| Devant la salle | Photo, nom et heures du défunt de la salle, sinon l'écran d'accueil | La salle |
+| Borne de messages de sympathie | Un formulaire en trois étapes, avec un clavier branché | Une salle (facultatif) |
+| Adresse libre | Un autre site | L'adresse |
+
+Adresses : `/ecran/<clé>` pour tous. La clé d'un écran « Dans la salle » est celle de la salle ;
+les quatre autres types ont la leur, affichée sur la fiche de l'écran et remplaçable.
+
+## Créer un écran
+
+- Avec un Raspberry Pi : « Ajouter un écran », le code affiché, puis le type (voir plus bas).
+- Avec une tablette ou un ordinateur : « Nouveau », le type, puis ouvrir l'adresse de la page en
+  plein écran. Le statut reste « Sans Raspberry Pi ».
+
+## Ce qui paraît à l'écran
+
+- Les écrans « Prochains décès », « Devant la salle » et la borne montrent **tous** les événements
+  confirmés, même ceux qui ne sont pas sur l'avis et même si l'avis n'est pas publié (choix de
+  Kevin, 20 décembre 2026). Toute personne devant l'écran voit le nom.
+- Les transferts et les préparations n'y sont pas, sauf si « Montrer aussi les transferts et les
+  préparations » est coché sur l'écran.
+- Le nom interne et les notes d'une réservation ne sortent jamais.
+- « Album sur l'écran de la salle » ne concerne que l'écran dans la salle.
+
+## Images promotionnelles
+
+« Écrans », « Images promotionnelles » : image, durée en secondes, dates de début et de fin, ordre
+par glisser-déposer. Sans écran choisi, une image paraît sur tous les écrans d'accueil.
+
+## Écran d'accueil
+
+« Écrans », « Écran d'accueil » : logo, image de fond et message du salon. Il paraît quand un écran
+n'a rien à montrer. Pour l'enlever dans une salle, décocher
+« Écran d'accueil quand la salle est libre » sur la fiche de la salle.
+
+## Borne de messages
+
+Le visiteur choisit la personne (celles qui ont un événement aujourd'hui), écrit son message, puis
+son nom ; le courriel est facultatif. Le message arrive en brouillon dans « Messages de
+sympathie » : rien ne paraît avant l'approbation. Au-delà de 300 messages en attente pour un
+défunt, la borne refuse les suivants. Un formulaire abandonné s'efface tout seul.
+
+Brancher un clavier ordinaire (USB). Le Pi utilise la disposition « français canadien » ; un Pi
+déjà installé doit être mis à jour pour l'avoir. Les raccourcis du clavier (Ctrl+T, Ctrl+W,
+Ctrl+Alt+F2) ne sont pas bloqués. Pas encore essayé avec un vrai clavier sur un Pi.
 
 ## Jumeler un Raspberry Pi (recommandé)
 
 1. Installer le Pi avec l'adresse du site (voir plus bas). Il affiche un code à 6 chiffres.
-2. Dans Odoo, « Écrans » puis « Ajouter un écran » : le code, un nom, la salle (ou une
-   adresse libre).
-3. En moins d'une minute, le Pi montre la salle.
+2. Dans Odoo, « Écrans » puis « Ajouter un écran » : le code, un nom, le type et la salle (ou
+   une adresse libre).
+3. En moins d'une minute, le Pi montre sa page.
 
 La fiche de l'écran donne son statut et offre « Recharger », « Capture d'écran » et
 « Redémarrer ». Le Pi appelle Odoo toutes les 30 secondes : aucun port à ouvrir au salon.
@@ -25,11 +75,11 @@ affiche : une télé éteinte ou sur la mauvaise entrée ne paraît pas.
 | Hors ligne | Aucun appel depuis 2 minutes (débranché, réseau, gel) |
 
 La Direction (et les administrateurs) jumelle et configure, dans « Réglages du salon » ; toute
-l'équipe voit le statut (« Ma journée », « Écrans des salles ») et peut recharger ou redémarrer.
+l'équipe voit le statut (« Ma journée », « Écrans ») et peut recharger ou redémarrer.
 Une commande non reçue en 5 minutes est abandonnée. Retirer un écran coupe son accès : le Pi
 affiche de nouveau un code.
 
-## Sans jumelage : une adresse par salle
+## Écran dans la salle, sans jumelage
 
 1. Ouvrir la salle (menu « Salles »), section « Écran de la salle ».
 2. « Générer l'adresse de l'écran », puis copier l'adresse (`/ecran/<clé>`).
@@ -37,7 +87,7 @@ affiche de nouveau un code.
 
 | Situation | Écran |
 |---|---|
-| Aucune réservation dans la plage | Nom de la société et de la salle |
+| Aucune réservation dans la plage | Écran d'accueil (ou nom de la société et de la salle) |
 | Réservation avec un défunt | « En souvenir de », photo, puis tout l'album (8 secondes par vue) |
 | Case « Album sur l'écran de la salle » décochée | Accueil |
 | Réservation annulée | Accueil, au plus 30 secondes plus tard |

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data noupdate="1">
+    <record id="screen_room" model="ofunero.room">
+        <field name="name">Salon des Saules (fictif)</field>
+        <field name="location_id" ref="place_funeral_home"/>
+        <field name="capacity">60</field>
+    </record>
+
+    <!-- One screen of each type, without a Raspberry Pi: open its address in a browser. -->
+    <record id="screen_in_room" model="ofunero.screen">
+        <field name="name">Démo – Dans le Salon des Saules</field>
+        <field name="state">paired</field>
+        <field name="screen_type">room</field>
+        <field name="room_id" ref="screen_room"/>
+    </record>
+    <record id="screen_reception" model="ofunero.screen">
+        <field name="name">Démo – Accueil</field>
+        <field name="state">paired</field>
+        <field name="screen_type">promo</field>
+    </record>
+    <record id="screen_upcoming" model="ofunero.screen">
+        <field name="name">Démo – Prochains décès</field>
+        <field name="state">paired</field>
+        <field name="screen_type">upcoming</field>
+    </record>
+    <record id="screen_door" model="ofunero.screen">
+        <field name="name">Démo – Porte du Salon des Saules</field>
+        <field name="state">paired</field>
+        <field name="screen_type">door</field>
+        <field name="room_id" ref="screen_room"/>
+    </record>
+    <record id="screen_kiosk" model="ofunero.screen">
+        <field name="name">Démo – Borne de messages</field>
+        <field name="state">paired</field>
+        <field name="screen_type">kiosk</field>
+    </record>
+
+    <!-- Only on the demo screen: never on the reception screens of a real funeral home. -->
+    <record id="screen_image_prearrangement" model="ofunero.screen.image">
+        <field name="name">Démo – Préarrangements</field>
+        <field name="sequence">10</field>
+        <field name="duration">10</field>
+        <field name="image_1920" type="base64" file="funeral_website_demo/static/src/img/promo_prearrangement.jpg"/>
+        <field name="screen_ids" eval="[(6, 0, [ref('screen_reception')])]"/>
+    </record>
+    <record id="screen_image_obituaries" model="ofunero.screen.image">
+        <field name="name">Démo – Avis de décès en ligne</field>
+        <field name="sequence">20</field>
+        <field name="duration">10</field>
+        <field name="image_1920" type="base64" file="funeral_website_demo/static/src/img/promo_avis.jpg"/>
+        <field name="screen_ids" eval="[(6, 0, [ref('screen_reception')])]"/>
+    </record>
+
+</data>
+    <!-- Each time: a function is skipped by an update when noupdate. -->
+    <function model="res.company" name="_funeral_demo_setup_screens"/>
+</odoo>

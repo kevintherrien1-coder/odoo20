@@ -2,8 +2,9 @@
 <odoo>
     <record id="base.default_website" model="website">
         <field name="name">Maison funéraire Les Trois-Saules</field>
-        <field name="favicon" type="base64" file="funeral_website_demo/static/src/img/favicon.png"/>
     </record>
+    <!-- Logo of the company and favicon: each time, the website and the company may be noupdate. -->
+    <function model="res.company" name="_funeral_demo_setup_logo"/>
 
     <record id="services_page" model="website.page">
         <field name="url">/services</field>

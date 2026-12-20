@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Header logo: the funeral home's SVG instead of the website.logo field. -->
+    <!-- Header logo: the funeral home's image instead of the website.logo field. -->
     <template id="header_brand" name="Trois-Saules: Header logo" inherit_id="website.option_header_brand_logo">
         <xpath expr="//span[@t-field='website.logo']" position="replace">
-            <img src="/funeral_website_demo/static/src/img/logo.svg" class="o_ts_logo" width="248" height="54"
+            <img src="/funeral_website_demo/static/src/img/logo.png" class="o_ts_logo" width="205" height="46"
                  alt="Maison funéraire Les Trois-Saules"/>
         </xpath>
     </template>
@@ -48,7 +48,7 @@
                     <div class="container">
                         <div class="row g-4">
                             <div class="col-lg-4">
-                                <img src="/funeral_website_demo/static/src/img/logo_light.svg" class="o_ts_footer_logo" width="248" height="54"
+                                <img src="/funeral_website_demo/static/src/img/logo_light.png" class="o_ts_footer_logo" width="240" height="54"
                                      alt="Maison funéraire Les Trois-Saules"/>
                                 <p class="mt-3">Depuis 1962, nous accompagnons les familles de la région avec respect, simplicité et douceur.</p>
                             </div>

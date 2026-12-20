@@ -1,6 +1,6 @@
 {
     'name': 'Site de démonstration : maison funéraire',
-    'version': '20.0.1.11.0',
+    'version': '20.0.1.12.0',
     'category': 'Website/Website',
     'summary': "Thème et pages d'une maison funéraire fictive, vitrine d'Ofunero",
     'description': """

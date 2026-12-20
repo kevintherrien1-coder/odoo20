@@ -74,3 +74,11 @@ class TestFuneralWebsiteDemo(HttpCase):
         for name in ('screen_image_prearrangement', 'screen_image_obituaries'):
             image = self.env.ref('funeral_website_demo.' + name)
             self.assertTrue([slide for slide in slides if '/promo/%d?' % image.id in slide['url']], name)
+
+    def test_logo(self):
+        response = self.url_open('/')
+        self.assertIn('/funeral_website_demo/static/src/img/logo.png', response.text)
+        self.assertIn('/funeral_website_demo/static/src/img/logo_light.png', response.text)
+        self.assertIn('/funeral_website_demo/static/src/img/emblem.png', response.text)
+        self.assertEqual(self.url_open('/funeral_website_demo/static/src/img/logo.png').status_code, 200)
+        self.assertTrue(self.env.ref('base.main_company').logo)

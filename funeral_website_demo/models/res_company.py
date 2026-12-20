@@ -1,7 +1,9 @@
+import base64
 import logging
 
 from odoo import api, models
 from odoo.fields import Command
+from odoo.tools import file_open
 
 _logger = logging.getLogger(__name__)
 
@@ -19,6 +21,20 @@ class ResCompany(models.Model):
         company = self.env.ref('base.main_company')
         if not company.screen_welcome_message:
             company.screen_welcome_message = "Bienvenue. Notre équipe est là pour vous."
+
+    @api.model
+    def _funeral_demo_setup_logo(self):
+        """Logo of the demo funeral home on the company (backend, documents,
+        screens) and the website, and its favicon."""
+        def image(name):
+            with file_open('funeral_website_demo/static/src/img/' + name, 'rb') as f:
+                return base64.b64encode(f.read()).decode()
+
+        logo = image('company_logo.png')
+        self.env.ref('base.main_company').logo = logo
+        website = self.env.ref('base.default_website', raise_if_not_found=False)
+        if website:
+            website.write({'logo': logo, 'favicon': image('favicon.png')})
 
     @api.model
     def _funeral_demo_setup_ca_accounting(self, company=None, products=None):
